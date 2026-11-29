@@ -630,27 +630,45 @@ role policies, and 278 student permission lists containing `foreign_language_pra
 The pre-migration backup of the three RBAC tables is in `/data/backups/prod-college-language-rbac-20261128T075535Z`
 on the Banking production VM. The application rollback snapshot is in `/data/backups/prod-college-language-20261128T080002Z`.
 
-### Individual German practice on UAT (2026-11-29)
+### Individual German practice on UAT and PROD (2026-11-29)
 
-The learner whose mobile ends in **5335** can open **Curriculum & Modules → Foreign Language Practice** on UAT.
-**Private German practice** opens Robo Faculty with German selected. The 15-minute demo covers greetings,
-introductions and farewells. The learner can start a topic or continue the greetings class. Semester learning
-still lists the 13 courses in Rajeev Gandhi’s MMS Finance 2026 batch, Semester 1.
+The learner whose mobile ends in **5335** can open **Curriculum & Modules → Foreign Language Practice** on
+both environments. UAT opens **Private German practice** directly. On PROD, select **German I** and open
+the subject. **University syllabus for practice** shows three expandable units with six topics each.
+Select a unit and topic in Robo Faculty to start a class in German. The original greetings warm-up and its
+class history are also accessible.
 
-The demo uses a one-student section in the learner’s existing college and a zero-credit offering with code
-`PL-PRACTICE-DE`. A direct student assignment links the published trainer curriculum to that learner.
-Robo Faculty checks the current course role, curriculum access, language entitlement and the learner and offering IDs
-in `metadata.private_language_practice` when loading the demo or resuming a class. A demo offering has no academic
-build. The Academic Curriculum page lists the learner’s formal subjects separately from the demo.
+The Curriculum Agent mapped **UC25F01 Deutsch I** from Anna University’s R2025 B.E. Civil Engineering
+syllabus. The three units cover basics and introductions, grammar and everyday vocabulary, and everyday
+communication. The practice page links to the original document. The PDF downloaded through the learner’s
+LMS account matched the university copy byte for byte. [Anna University syllabus, pp. 54–55](https://cac.annauniv.edu/aidetails/afug_2025_fu/Civil/B.E.%20Civil%20Engineering%20.pdf#page=54)
 
-UAT revision `ea0bd67ac` serves bundle `index-CzODdAMx.js`. The signed-in browser opened the German conversation
-and listed all 13 original subjects. A second student’s access check excluded the demo. The deployment snapshot is
-`~/banking-sb/snapshots/20261129T015853Z` on UAT. Its `private-german-demo/remove-private-access.sql` revokes
-the individual assignment and removes the practice section membership while preserving the learner’s class history.
+| Environment | Individual zero-credit practice | Regular semester courses |
+|---|---|---|
+| UAT | `PL-PRACTICE-DE` | 13 at Rajeev Gandhi, MMS Finance |
+| PROD | `PL-DEMO-LANG-DE` | 11 at SRM Easwari, B.E. AUTO |
 
-On PROD, the same learner is enrolled in SRM Easwari’s 11 B.E. AUTO courses and has a separate, single-learner
-German I demo linked to SRM’s approved elective. A signed-in browser verified that **Foreign Language Practice**
-lists **German I**. At `/my-courses?robo=1`, choose `PL-DEMO-LANG-DE`, then **Continue** to resume the German class.
+The PROD demo had pointed to the general Foreign Language slot in the programme table. That slot has no
+units. The selected subject now reads the outline from its assigned, published practice curriculum.
+The outline is scoped to the learner and offering, with the existing course-access and language-entitlement
+checks. The elective’s source and headings are stored in `trainer_curricula.metadata.practice_syllabus`.
+
+For formal publication at SRM Easwari, the Curriculum Agent prepared **AU R2025 – Deutsch I elective v1**.
+An independent authorised reviewer can open it through **Institute Journey → Academic set-up → Curriculum
+agent → B.E. Civil Engineering**. The elective is in draft in both environments. The individual practice
+is already live and carries zero academic credit.
+
+UAT revision `871c6b52c` serves `index-DJApVbYH.js`. PROD release `v1.1.68`, revision `6da497a6d`,
+serves `index-Bgu72DD-.js`. Signed-in browser checks on both environments opened Foreign Language Practice,
+expanded the three units, matched all 18 topic labels to the Robo Faculty selector, and started a German
+directions lesson. The learner’s semester course counts were also checked.
+
+UAT has the pre-mapping data and rollback SQL in
+`/home/ubuntu/banking-sb/snapshots/20261129T024153Z/german-outline`. PROD has the corresponding data
+snapshot in `/data/backups/prod-german-outline-data-20261129T024236Z` and the application rollback snapshot
+in `/data/backups/prod-german-syllabus-20261129T024622Z`. The earlier UAT snapshot
+`~/banking-sb/snapshots/20261129T015853Z/private-german-demo/remove-private-access.sql` contains the
+procedure for revoking the individual assignment while preserving class history.
 
 ## SRM Semester 1 journey verification and repairs (UAT 2026-11-21; PROD 2026-11-22)
 
