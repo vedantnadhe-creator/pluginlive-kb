@@ -42,6 +42,14 @@ curriculum management) and 11 dead route declarations.
   restored on header + browser Back; `BASE=` for UAT; local dev needs `--disable-web-security`, UAT CORS rejects
   localhost). 75/75 on UAT; the previous build failed 14.
 
+### Phone navigation
+
+On small screens the header keeps the page title, Back and language selector visible. **More options** holds the plan, Home, Logout and eligible teacher shortcuts. The navigation drawer closes when a destination opens. Student pages reserve space for the bottom navigation so the last lesson action is reachable in portrait and landscape.
+
+Robo Teacher’s tabs wrap, and the active tab takes up the available space. The language selectors stack on a narrow phone, including the swap control. The Family Home child selector and the family communication tabs wrap. Admin search sits below the phone toolbar, and the dashboard date filters fit side by side at a 320-pixel width. In School Operations, the Back button and page heading wrap onto separate rows when needed. The admin school selector takes the available width. This also applies to the Principal Brief. [Mobile layout release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/40dd122c4e58f82546c67515a455327759b57a93)
+
+The 29 November 2026 UAT check signed in as a principal and opened the Principal Brief at 320 pixels. The School Operations heading and page fit the viewport. The same check measured a 367-pixel page on the preceding build. The teacher’s assignment list and the linked guardian’s consent settings also fit at 320 pixels. [School Operations browser regression](https://github.com/PluginLive-Technologies/eduspeak-india/blob/40dd122c4e58f82546c67515a455327759b57a93/frontend/tests/e2e/school-operations-mobile.spec.ts)
+
 ## Roles and two-factor
 - `platform_admin_roles` (super_admin, sales, support, content, finance). **An admin with no row is a super admin.**
 - `admin_areas()` → areas: sales = schools, onboarding, renewals, health, messages; support = schools, health, support,
