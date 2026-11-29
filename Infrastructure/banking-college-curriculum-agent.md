@@ -575,7 +575,7 @@ The original UAT snapshot is `/home/ubuntu/banking-sb/snapshots/20261128T072359Z
   Faculty class in the course language (German `de-DE`, French `fr-FR`, Spanish `es-ES` or Japanese `ja-JP`), while
   retaining the existing Indian-language guidance choices. Validation-pending syllabi remain hidden from students.
   The college retains assessment authority: Robo Faculty is practice, not a certificate, grade or credit service.
-- Student access requires all three server-side conditions: enrollment in the offering, an approved/validated language
+- Student access to an academic language elective requires all three server-side conditions: enrollment in the offering, an approved/validated language
   syllabus, and the `foreign_language_practice` entitlement. The Robo Faculty outline, class start and existing-class
   read/continue actions enforce that entitlement. The user sees a clear account-access message when it is disabled.
 - The migration `20261128100000_foreign_language_practice_rbac.sql` registers the entitlement for the student,
@@ -629,6 +629,28 @@ role policies, and 278 student permission lists containing `foreign_language_pra
 
 The pre-migration backup of the three RBAC tables is in `/data/backups/prod-college-language-rbac-20261128T075535Z`
 on the Banking production VM. The application rollback snapshot is in `/data/backups/prod-college-language-20261128T080002Z`.
+
+### Individual German practice on UAT (2026-11-29)
+
+The learner whose mobile ends in **5335** can open **Curriculum & Modules → Foreign Language Practice** on UAT.
+**Private German practice** opens Robo Faculty with German selected. The 15-minute demo covers greetings,
+introductions and farewells. The learner can start a topic or continue the greetings class. Semester learning
+still lists the 13 courses in Rajeev Gandhi’s MMS Finance 2026 batch, Semester 1.
+
+The demo uses a one-student section in the learner’s existing college and a zero-credit offering with code
+`PL-PRACTICE-DE`. A direct student assignment links the published trainer curriculum to that learner.
+Robo Faculty checks the current course role, curriculum access, language entitlement and the learner and offering IDs
+in `metadata.private_language_practice` when loading the demo or resuming a class. A demo offering has no academic
+build. The Academic Curriculum page lists the learner’s formal subjects separately from the demo.
+
+UAT revision `ea0bd67ac` serves bundle `index-CzODdAMx.js`. The signed-in browser opened the German conversation
+and listed all 13 original subjects. A second student’s access check excluded the demo. The deployment snapshot is
+`~/banking-sb/snapshots/20261129T015853Z` on UAT. Its `private-german-demo/remove-private-access.sql` revokes
+the individual assignment and removes the practice section membership while preserving the learner’s class history.
+
+On PROD, the same learner is enrolled in SRM Easwari’s 11 B.E. AUTO courses and has a separate, single-learner
+German I demo linked to SRM’s approved elective. A signed-in browser verified that **Foreign Language Practice**
+lists **German I**. At `/my-courses?robo=1`, choose `PL-DEMO-LANG-DE`, then **Continue** to resume the German class.
 
 ## SRM Semester 1 journey verification and repairs (UAT 2026-11-21; PROD 2026-11-22)
 
