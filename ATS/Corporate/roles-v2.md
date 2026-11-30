@@ -585,6 +585,18 @@ vanishes). No evaluation at all, a draft, or the untouched seeded placeholder �
 `b6d5f01` (UAT `0d17b94`, 11-26) hid it for drafts only; a role with no evaluation still showed "1 (Applied) · 0
 (Offered)" (UAT role d49ae26f, 11-27) → corporate-react-v2 DEV `8f87500` / UAT `acf5e3b`.
 
+**Old (v1) roles show their interview rounds on the role page (since 2026-11-30, DEV + UAT; PROD pending).** A role
+with `job_roles.interview_workflow.rounds` and no v2 workflow (or only the untouched seeded placeholder) gets
+`workflowStatus: "legacy"` from corporate-node `GET /evaluation` (`helpers/legacyRounds.js`), with the rounds as
+stages. The roles list (`usePipelineDetails`, anything but `draft`) drew them, but the role page only drew stages for
+`"live"` — so the list showed e.g. "Assessment - Communication and Role based: 20" while the role page showed only
+Applied and "No rounds sent yet" (PROD Relationship Associate bb141b20, 2026-11-30). Now `hasActiveRounds()`
+(`src/lib/types/evaluation.ts`: `live` or `legacy`, never `draft`) gates the KPI row stages and `ApplicantsTab`'s
+bar/filters/move targets; corporate-node already moves legacy candidates by round id (`legacyMovePlan`). Final round,
+Performance column and the "Manage evaluation" header label stay live-only (old roles still say "Setup evaluation").
+PROD scope: 808 of 810 roles with v1 rounds. corporate-react-v2 DEV `28639a6`, UAT `67cd3e6`; FE-only (PROD
+corporate-node `release-v1.43-hotfix-7` already has the legacy adapter).
+
 **Cancel on Setup evaluation leaves no draft (since 2026-11-26, DEV + UAT; PROD pending).** Opening Setup evaluation
 applies the AI-tailored process and autosaves it as a DRAFT workflow 1.5 s later (`useWorkflow.autosave`, PUT
 `autosave: true`). Cancel used to only close the dialog, so a role that had no process was left with a draft: the
