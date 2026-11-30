@@ -2217,3 +2217,9 @@ retries** — the tell-tale that thinking is now off.
 > already sets `thinkingConfig.thinkingBudget=0`, so DEV only needed the model switch.
 
 **2026-11-04 (UAT):** API, worker, cron and export-worker all run `datanormalization:api` (commit f798804, the CV link alias). Rollback images: `central-llm/datanormalization:21d0646a7863`, `central-llm/datanormalization-worker:21d0646a7863`, `central-llm/datanormalization-cron:21d0646a7863`.
+
+### Old-data backfill: CGPA / fraction marks (2026-11-30)
+
+Marks stored before the CGPA fix were converted with the worker's own rule (`cgpa_marks_to_percentage`: below 1 → ×100, 4–10 → ×10) by `~/scripts/master_dedup/marks_backfill.py` (dry run by default, `apply` to write). UAT 2026-11-30: `current_course.average_marks` 204, `education_profile.marks` 381, `role_application_current_course` 132, `role_application_education_profile` 156 rows; backups in `master_dedup_bk.20261130T061417Z_marks_*`. Values 1–4 (e.g. 1.0, 2.97) are ambiguous and left for manual review. DEV had none. PROD not run.
+
+Bulk uploads made before the 2026-11-26 intake fix sent only the form-mapped columns to normalization (extra sheet columns such as Diploma Stream / Diploma Marks / Year of Passing stayed only in `job_role_response`), so those candidates have empty course data. They need a re-ingest from `job_role_response`; not done yet.
