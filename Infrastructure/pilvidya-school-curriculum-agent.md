@@ -73,6 +73,14 @@ Observed: 2–9 s per call; 76-page book drafted in ~90 s, 176-page book in ~95 
   - `ui-sources.cjs`: 6/6.
   - vitest `bookSources.test.ts`: 8 tests.
 
+## Google Books academic-source connector (`76d983fa`, live on UAT 2026-11-30)
+
+- **Credential:** `GOOGLE_BOOKS_API_KEY` is a non-LLM source credential, not a direct model key. It appears in the shared **LLM API Keys, Secret Keys & Base URLs** panel on both Platform Admin → LLM and System Config and School LLM Config. The platform admin sets the global default; a school can set a masked override. The server resolves school override → global `app_secrets` row → private environment value. The browser never receives the full key. The panel's **Test** action calls the Google Books Volumes search endpoint from the server.
+- **Discovery:** Curriculum Setup now has **Search Google Books** alongside Upload and Link. It sends the selected board, class, subject, medium and optional title/author search text to `school-curriculum-agent` action `search_google_books`; only a principal or a platform admin working in that school passes the existing `can_manage_school_curriculum` check.
+- **Licensing boundary:** catalogue records can be viewed, but **Use source** is enabled only when Google Books reports both `accessInfo.publicDomain = true` and a direct PDF or EPUB `downloadLink`. Preview-only, paid, and otherwise restricted records remain reference-only; staff must upload an authorised copy or use a publisher link instead. A Google Books key alone is not proof that a school may import a commercial textbook.
+- **Import:** `fetch_google_book { volume_id }` retrieves the current volume details and downloads the permitted source server-side through the existing SSRF/file-size checks, stores it privately, and then reuses `register_book` → `read_book` → review → publish. The returned display URL has its query/hash stripped so access tokens or keys are not exposed in the UI.
+- **No schema migration:** this uses the existing `app_secrets`, textbook storage and curriculum-agent tables. Focused UAT release checks: frontend lint, 11 existing provider/book-source Vitest checks, production build/route manifest, authenticated endpoint smoke (unauthenticated callers receive 401), and container health.
+
 ## End-to-end curriculum journey (`84f1aec7`, UAT 2026-11-17)
 
 - **Journey run in Test School A:**
