@@ -44,9 +44,9 @@ how-to + rollback in `deploy/RELEASE.md`. Builds arm64 image `<ref>-<sha8>` from
 writes backend `.env.prod` from Vault, re-applies the `oci-uploads` S3_ENDPOINT edits (corporate/student `v2-release`
 lack them), fails a frontend whose bundle has non-`*.v2` pluginlive hosts, `helm upgrade --atomic` + host check with
 auto `helm rollback`, updates matching worker containers on pl-v2-app. Deployer SA `pl-release/v2-deployer`
-(only pl-api/pl-web/pl-ai). Proven 2026-11-27 with admin-react-v2 (same commit, Helm rev 5). Before first use:
-add repo secret **`V2_SOURCE_TOKEN`** (fine-grained, Contents: read on the app repos) and start the runner
-(`python3 tools/runner.py start`). fast-api needs `retinaface.h5` + `credentials.json` in `~/build-extras/fast-api/`
+(only pl-api/pl-web/pl-ai). Proven 2026-11-27 with admin-react-v2 (same commit, Helm rev 5). Secret **`V2_SOURCE_TOKEN`** (the RajPluginLive org token, expires 2027-02-25; rotate it here too) added and verified
+2026-11-30 (dry run, institute-node, run #4 Succeeded). Run it from **Actions → v2 release** (a copy on `main` makes it
+visible there and always runs the `release-v2` code). Start the runner first (`python3 tools/runner.py start`) and stop it after. fast-api needs `retinaface.h5` + `credentials.json` in `~/build-extras/fast-api/`
 on the runner; institute-node uses a stored `package-lock.json` in `~/build-extras/institute-node/`;
 student-node's Dockerfile runs `prisma migrate deploy` against the v2 DB during the build (same as PROD's build).
 
