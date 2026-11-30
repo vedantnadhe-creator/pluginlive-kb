@@ -797,6 +797,13 @@ send. Callbacks: `https://api-auth.<env>.pluginlive.com/auth/google/callback` (m
 the Google OAuth client; PROD had 5 connected users on 2026-11-27). corporate-node DEV `ec0d4477` / UAT `9ee71270`;
 corporate-react-v2 DEV `97e6178` / UAT `4d1d3ad`.
 
+**Subject encoding (since 2026-11-30, DEV + UAT; PROD pending).** user-management `helpers/googleCustomEmail.sendGmailAsUser`
+wrote `Subject:` as raw UTF-8, so clients read non-ASCII as Windows-1252 — the default invite subject "Hiring at …:
+<role> — invitation for <campus>" showed `â€"` for the em dash (also ₹, Tamil/Hindi, emoji; affects v1 Role Links'
+Send Email too). Now `encodeHeader` writes RFC 2047 `=?UTF-8?B?…?=` encoded words (10 code points each, ≤75 chars,
+folded); ASCII subjects pass unchanged; CR/LF become a space (no header injection). Mails already sent keep the
+symbols. user-management-node DEV `f9e9823` / UAT `737b734`; test `test/helpers/gmailSubjectEncoding.spec.js`.
+
 ## 2026-11-27 fixes: big roles, bulk actions, Gmail reconnect (DEV + UAT; PROD pending)
 
 - **Role page loads every candidate.** `useApplicants` used to read one page of 1,000, so a bigger role (PROD Operating
