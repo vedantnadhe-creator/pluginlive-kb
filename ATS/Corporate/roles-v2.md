@@ -585,6 +585,15 @@ vanishes). No evaluation at all, a draft, or the untouched seeded placeholder �
 `b6d5f01` (UAT `0d17b94`, 11-26) hid it for drafts only; a role with no evaluation still showed "1 (Applied) · 0
 (Offered)" (UAT role d49ae26f, 11-27) → corporate-react-v2 DEV `8f87500` / UAT `acf5e3b`.
 
+**No Screening stage: full roles wait for the recruiter (since 2026-11-30, DEV + UAT; PROD pending).** `screenRole`
+(`advanceScreening.js`) used to send every new applicant of a workflow with no Screening stage straight to stage 1
+(`sendToFirstStage`, move reason "applied — this workflow has no Screening stage"), assessment invites included and
+regardless of Auto-Pilot — PROD 2026-11-30 a 1,499-row bulk upload on a full role was scheduled into its Communication
+round. Now only **Quick Evaluation** (`evaluation_workflows.mode = 'quick'`: the recruiter picked the candidates and
+pressed Start evaluation) does that; a **full** role leaves applicants in Applied for Move to a Stage / Advance (note
+"No Screening stage — applicants wait in Applied…"). Roles with a Screening stage are unchanged. corporate-node DEV
+`a4b4cb3f` / UAT `4ad328ea`.
+
 **Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending).** On the role page an
 offered candidate with a recorded answer shows ↻ **Undo offer answer** on hover (back to Offered, awaiting answer); the
 bulk bar has **Offer accepted (n)** / **Offer rejected (n)** counting every offered candidate whose answer would change
