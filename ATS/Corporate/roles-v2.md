@@ -585,6 +585,38 @@ vanishes). No evaluation at all, a draft, or the untouched seeded placeholder �
 `b6d5f01` (UAT `0d17b94`, 11-26) hid it for drafts only; a role with no evaluation still showed "1 (Applied) · 0
 (Offered)" (UAT role d49ae26f, 11-27) → corporate-react-v2 DEV `8f87500` / UAT `acf5e3b`.
 
+**Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending).** On the role page an
+offered candidate with a recorded answer shows ↻ **Undo offer answer** on hover (back to Offered, awaiting answer); the
+bulk bar has **Offer accepted (n)** / **Offer rejected (n)** counting every offered candidate whose answer would change
+(so accepted ↔ rejected switches directly) and **Undo offer answer (n)**. Accept, Reject and Undo all confirm; nothing
+is emailed. **Move to a Stage** shows for every selection, offered and rejected included. Routing: candidates in a live
+evaluation's final round → `POST /final-round/decision` (`accepted|rejected|offered`); everyone else →
+`POST /applicants/offers`. corporate-node `isDecisionApplicable` (`services/evaluation/rounds.js`): `accepted` from
+`offered|offer_sent|offer_declined`, `rejected` from `offered|offer_sent|offer_accepted`, `offered` (undo) from anything
+but `rejected|offer_sent`; the same answer twice is still refused. Build guard `tests/offer-marks-confirm.test.cjs`
+(prebuild). DESIGN's BFF calls corporate-node-v2, which still mails a new offer on Undo and refuses switches — test on
+DEV/UAT only. corporate-node DEV `b69a4435` / UAT `94685918`; corporate-react-v2 DEV `19bbfdb` `cf3a012` `840aea0` / UAT
+`0bf5a66` `6ea5a00` `0c76962`.
+
+**Old (v1) roles: move a candidate out of Offer (since 2026-11-30, DEV + UAT; PROD pending).** v1
+`updateStudentStatus` pins an Offer candidate's stage to `offer`, so `legacyMovePlan` used to refuse Offer → round.
+Now it returns `{ leaveOffer: true, nextStage: <round> }` and `applyLegacyPlans` writes it directly (`leaveOffer` in
+`corporateRoleApplicantsV2Actions.js`): jrsm + `student.student_role_mapping` stage = the round, status
+`TO_BE_SCHEDULED` (mapping `ACTIVE`), `_offerStatus` = `NOT_RELEASED`, the last `{to: "offer"}` entry leaves
+`stage_history` (a `{from, to: round}` entry is added when the round differs), role metrics recounted
+(`BulkUpdateJobRoleMetrics`). The mapping row is written with a parameterised query (round names may hold quotes).
+Offer → Offer is "already in Offer"; Offer → not selected goes through v1 as before. corporate-node DEV `367b6be7` /
+UAT `4ecd4f7f`.
+
+**Role page speed for big roles (since 2026-11-30, DEV + UAT; PROD pending).** PROD role 7e27310f (2,691 candidates)
+took 6–12 s per 1,000-row `/applicants` page. The `baseCte` skills lookup joined `jsonb_array_elements_text` to
+`student.skills`; the planner guessed 100 ids and hash-joined all 19.7k skills per candidate. Now
+`sk.id = ANY(ARRAY(SELECT jsonb_array_elements_text(...)))` probes `skills_pkey`: page query 2,576 → 106 ms, facets
+(CTE materialised for every candidate) 6,671 → 225 ms, output identical. The candidates table draws 100 rows and
+reveals 100 more on scroll (`useInfiniteScroll` from assessments, reset on search/filter/sort); select-all, counts,
+filters, export and bulk actions still use the whole list. Hover still re-renders the drawn rows (ponytail note).
+corporate-node DEV `5f325289` / UAT `c2cab620`; corporate-react-v2 DEV `61fdfde` / UAT `ed2a798`.
+
 **Old (v1) roles show their interview rounds on the role page (since 2026-11-30, DEV + UAT; PROD pending).** A role
 with `job_roles.interview_workflow.rounds` and no v2 workflow (or only the untouched seeded placeholder) gets
 `workflowStatus: "legacy"` from corporate-node `GET /evaluation` (`helpers/legacyRounds.js`), with the rounds as
