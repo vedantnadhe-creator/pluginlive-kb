@@ -101,6 +101,12 @@ How it fits together:
   for its own session. No PluginLive token or cookie is issued for an LMS pick.
 - An LMS **admin** account is not offered at sign-in to someone who is also a PluginLive admin (2026-11-19): they
   land in the PluginLive admin portal and use its LMS tab. LMS-only admins and LMS candidates are unchanged.
+- Likewise an LMS **candidate** account is not offered to a PluginLive **student** with the same email
+  (2026-11-30, DEV + UAT): they land in student-react and use its **LMS** tab. `/issue` and `/check` take
+  `surface: "candidate"` for this: the LMS student account by email (never mobile; ambiguous records = none,
+  blocked/deactivated = none), set up exactly as `/signin` does (so a pre-provisioned ATS learner with no login
+  yet gets one and its pending access is released), then a candidate code. Default surface stays `admin`.
+  Details: `ATS/auth-react-login-app.md` "Students get an LMS tab too".
 - `/signin` for a trainer or candidate runs the same account set-up as the LMS's own code login
   (`_shared/login-otp-session.ts`, shared with `candidate-otp-login`): trainer-row backfill, find/create the Auth
   user (mobile identity `<mobile>@bankready.app`), link records, institute plan sync, email confirm.

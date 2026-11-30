@@ -220,7 +220,36 @@ account"** when the email/mobile has several accounts — including the **LMS** 
 an LMS account with `surface = "admin"` is dropped when the person also has a PluginLive admin account — they open
 the LMS from the admin menu's **LMS** tab instead (`POST /user/lms/handoff`). Admins given LMS access from Users are
 no longer added to the list either (the old `lmsProvider.issue(email)` fallback is gone). LMS **candidate** accounts
-still join "Choose an account" (candidates have no LMS tab), and LMS-only people still go straight to the LMS.
+still join "Choose an account" for people with no PluginLive student account, and LMS-only people still go straight to the LMS.
+
+**Students get an LMS tab too (2026-11-30, DEV + UAT, PROD not deployed).** The rule is now "drop the LMS account
+when the person's PluginLive account of the same kind has an LMS tab": an LMS **candidate** account is dropped for
+a PluginLive **student** (same email), who signs straight in to student-react and opens the LMS from its **LMS**
+tab. Who is what is decided by `lmsSurfaceFor(user)` in `app/handlers/user.js`: a real `student_id` (not the
+`"OAuth User"` placeholder) → candidate, checked **first**; otherwise `admin_role_id` → admin; else none.
+`admin_role_id` alone does **not** mean "PluginLive admin" — every account carries its role there (≈37k students
+have the student role in it), which is why students are checked first.
+
+| Student is… | Result |
+|---|---|
+| only on PluginLive | student-react, no LMS tab |
+| on PluginLive **and** an LMS candidate (same email) | student-react with an **LMS** tab (top navigation, after Assessments); no "Choose an account" |
+| only an LMS candidate | straight to `<LMS candidate URL>/oauth/callback` (unchanged) |
+
+- `GET /user/lms/access` → `{ hasAccess }` and `POST /user/lms/handoff` → `{ redirectLink }` serve admins **and**
+  students; corporate / institute users get `hasAccess:false` / 403. Matching is by **email only** (a PluginLive
+  student's mobile is not proven). `lmsProvider.issue(email, surface)` / `check(emails, surface)` pass
+  `surface: "admin" | "candidate"` to the LMS (`pluginlive-oauth`, see `Infrastructure/lmsv2.md`).
+- student-react: `src/modules/Page/Components/Partials/useLmsTab.js` (cached in `sessionStorage.studentLmsAccess`,
+  the click posts `/user/lms/handoff` and leaves for the link) + `TopNavigation.js` + `components/icons/LmsIcon.js`.
+- Commits: user-management-node DEV `2b0c90d` + `b856d83`, UAT `03b69d2` + `4bd3f3f`; student-react DEV `841d7060`,
+  UAT `3adf2385`; lmsv2 DEV `579a13b72`, UAT `708655f6e`. Tests: `test/handlers/signInOtp.spec.js` ("LMS tab access
+  and hand-off"), `test/services/lmsProvider.spec.js`.
+- Test students: DEV `prabha+001feb19o1@pluginlive.com` (both), `blesston.samuel+10092@pluginlive.com` (PluginLive
+  only); UAT `ravi.kotadiya+tnar100@pluginlive.com` (both: its LMS row was created for this test, `metadata.source =
+  "qa-student-lms-tab"`), `ashifa+f2t10@pluginlive.com` (PluginLive only), `jershini.y+stulms3@pluginlive.com` (LMS only).
+  A student who has not finished PluginLive onboarding lands on `/onboarding/activate`, where the navigation (and
+  the tab) is not shown yet.
 
 | Piece | Where |
 |---|---|
