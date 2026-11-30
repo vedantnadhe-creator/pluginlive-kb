@@ -745,6 +745,13 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   `age in years` form answer × 12, so the Age filter matches the age the drawer shows (UAT role
   60534466: the two age-25 candidates were excluded by 23y 11m–25y 6m; now returned). `age cq` answers
   ("0 years 0 months 22 days") are not ages and are ignored.
+- A `dob` is used only if it is `YYYY-MM-DD` **and** `pg_input_is_valid(dob, 'date')` (since 2026-11-30;
+  corporate-node DEV `6102f07a` / UAT `6b8b8503`; PROD pending). Profiles hold impossible dates such as
+  `1997-20-11` (day/month swapped) or `1999-09-31`; they passed the shape check, made `dob::date` throw
+  (Postgres 22008) and 500'd the whole applicant list ("Couldn't load candidates" on the role page; PROD
+  role fb9d5152 and others). Such a DOB now falls back to the Age answer like a missing one. The same guard
+  covers the four age-filter branches in `DriveRoleCandidateMap`. PROD on 2026-11-30: 377 live profiles
+  and 67 applied snapshots with invalid DOBs; UAT: 0. Needs Postgres 16+ (DEV 17, UAT 16.14, PROD 16.15).
 - `institute_location` falls back to the current course's `city, state` when the candidate has no campus link
   (form/bulk candidates); normalization now stamps that from the matched campus.
 - The Skills filter (`s.skill_ids` names) only matches once normalization/create-full fill `skill_ids` (see
