@@ -585,14 +585,19 @@ vanishes). No evaluation at all, a draft, or the untouched seeded placeholder �
 `b6d5f01` (UAT `0d17b94`, 11-26) hid it for drafts only; a role with no evaluation still showed "1 (Applied) · 0
 (Offered)" (UAT role d49ae26f, 11-27) → corporate-react-v2 DEV `8f87500` / UAT `acf5e3b`.
 
-**No Screening stage: full roles wait for the recruiter (since 2026-11-30, DEV + UAT; PROD pending).** `screenRole`
-(`advanceScreening.js`) used to send every new applicant of a workflow with no Screening stage straight to stage 1
-(`sendToFirstStage`, move reason "applied — this workflow has no Screening stage"), assessment invites included and
-regardless of Auto-Pilot — PROD 2026-11-30 a 1,499-row bulk upload on a full role was scheduled into its Communication
-round. Now only **Quick Evaluation** (`evaluation_workflows.mode = 'quick'`: the recruiter picked the candidates and
-pressed Start evaluation) does that; a **full** role leaves applicants in Applied for Move to a Stage / Advance (note
-"No Screening stage — applicants wait in Applied…"). Roles with a Screening stage are unchanged. corporate-node DEV
-`a4b4cb3f` / UAT `4ad328ea`.
+**Full roles: nothing moves until the recruiter moves it (since 2026-11-30, DEV + UAT; PROD pending).** For a
+**full** (Sourcing + Evaluation) role, `screenRole` (`advanceScreening.js`) leaves every Applied candidate untouched —
+no jrsm stage, no AI match, no screening verdict, no Auto-Pilot advance/close — whatever round 1 is:
+- **No Screening stage:** applicants wait in Applied (was: straight to stage 1 via `sendToFirstStage`, invites
+  included; PROD 2026-11-30 a 1,499-row bulk upload was scheduled into a Communication round).
+- **Screening stage:** only candidates the recruiter **moved into Screening** (an active `stage_dispatches` row on the
+  screening stage) are screened: AI match → verdict against the pass bar (default 75%) → with Screening Auto-Pilot on,
+  strong fits advance to the next stage and weak ones close; off, all are held for the recruiter. A move into
+  Screening queues the role's screening pass at once (`moveApplicantsAndScreen` in `evaluation/index.js`). Before,
+  every applicant was auto-screened and a manual move into Screening made the candidate "settled" — never screened.
+- **Quick Evaluation** (`evaluation_workflows.mode = 'quick'`: the recruiter picked the candidates and pressed Start
+  evaluation) keeps the old behaviour: no Screening → straight to stage 1; Screening → every applicant screened.
+corporate-node DEV `a4b4cb3f` + `1059fa5b` / UAT `4ad328ea` + `28a0d213`.
 
 **Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending).** On the role page an
 offered candidate with a recorded answer shows ↻ **Undo offer answer** on hover (back to Offered, awaiting answer); the
