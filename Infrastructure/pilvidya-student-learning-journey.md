@@ -7,6 +7,18 @@
 - **Subjects & Topics → Lessons button** (a4d3a202): expands the topic's lesson choices inline directly under that topic (`aria-expanded`, panel `topic-lessons-<id>`); before, the list rendered after the whole topic list so the button looked dead. Each choice requests its own subtopic lesson (`topic-lesson` mode standard, cached in `topic_lesson_cache`; first uncached open takes ~20–40 s).
 - **My Portal** (`/student/portal`): published curriculum lessons + the school's teacher uploads for the student's board/class, **My goals**, completion and subject progress.
 
+## Assigned MCQ assessment integrity (UAT `015cca3e`, 2026-11-30)
+
+- An assigned MCQ opens through the authenticated `assessment-attempt` Edge Function, not a browser read of
+  `assessment_assignments` / `question_bank`. It confirms that the JWT belongs to the assigned learner, the assessment
+  is published, school scope and deadline are valid, and every published question id is valid for that school.
+- The initial response contains only question text, options and difficulty. Answer keys and explanations remain on the
+  server until `submit`; the function validates answer indexes, scores against the server-side bank, records status and
+  score, then returns the reviewed questions. The student UI shows a secure-submission state while this completes.
+- Learners no longer have direct `question_bank` access or an answer-key offline cache. Teachers retain scoped bank
+  access; assessment owners and platform admins retain scoped assignment management. Descriptive/video submissions
+  remain available through the explicitly limited written-assignment path.
+
 ## Teacher uploads → students
 - Teacher → Lesson Content → Upload (`TeacherContentUploadPanel`) inserts `teacher_content` (`pending_review`, unpublished) → the teacher Approves then Publishes (`teacher-360` `manage_content`, own school only; admins any).
 - Students see approved + published rows for their board (aliases cbse/CBSE…), class and school (or `school_id` NULL) in Curriculum and My Portal; Start opens `/student/lesson/teacher/<id>` (written notes = `body_markdown`, quiz = `quiz`).

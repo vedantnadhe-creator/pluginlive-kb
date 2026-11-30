@@ -1,7 +1,7 @@
 # PilVidya (aividya) — School plans and plan access
 
 Plans belong to a **school**, not to a person. Every student, teacher and parent in a school gets the school's plan
-automatically. Live on UAT `dc1a74b9` (2026-11-12); PROD has no aividya yet.
+automatically. Live on UAT `015cca3e` (2026-11-30); PROD has no aividya yet.
 
 ## Plans
 | Plan | Price (per student per year) | Includes |
@@ -31,7 +31,27 @@ automatically. Live on UAT `dc1a74b9` (2026-11-12); PROD has no aividya yet.
 ## Enforcement
 - Sidebar and route guard (`PlanRouteGuard`) lock menus by the school plan.
 - Server: `robo-teacher` (start), `robo-speech`, `sim-attempt` (start) call `_shared/plan.ts` → 403
-  "… is not included in your school's plan". The check **fails closed**. Other modules are still client-side only.
+  "… is not included in your school's plan". The check **fails closed**.
+- `language_teacher_courses()` also uses the server-side `school_menu_enabled(school, 'teacher',
+  'teacher.robo-classes')` decision. A teacher cannot bypass a disabled plan menu by calling the course RPC directly.
+
+## Entitlement and roster hardening (UAT `015cca3e`, 2026-11-30)
+
+Migration `20261205040000_p0_p2_school_rbac_hardening.sql` makes a school term authoritative for a school-affiliated
+learner.
+
+- `subscription_access_snapshot(student)` first resolves the student's school (stored id, then legacy exact-name
+  fallback) and evaluates `school_subscriptions`. A school with no paid term gets the free baseline; an active,
+  expiring, grace or lapsed term returns `source = school_subscription`. Personal and institute records are considered
+  only when no school is resolved, so they cannot override the school's entitlement.
+- The RPC is `service_role` only. The authenticated `subscription-access` Edge Function resolves the caller's own
+  student profile and rejects a supplied `studentId` for any other learner. School-managed learners cannot create a
+  personal renewal request; the expired-access page instead notifies the school once per day.
+- `school_menu_enabled` and its `student_menu_enabled` wrapper are service-only plan decisions. This avoids a direct
+  browser RPC becoming a way to probe another school's menus.
+- `school_seat_usage` now reports `ready`, `identity_unlinked`, `student_role_missing` and `overage` alongside seats.
+  The School Plans panel warns a school administrator to reconcile missing sign-ins and missing Student roles before
+  expanding seats or launching a learner module.
 
 ## What was removed
 - Per-person plans: plan dropdowns on Admin → Students / Teachers, the plan picker on Admin → Roles (role-only now),
