@@ -61,7 +61,7 @@ old PROD. Not covered: files uploaded to v2 buckets after cut-over, v2-only sche
 - `POST /assessment/assign-practice-assessment` — all SQL is Prisma tagged templates (parameterised), no injection. But it has no auth: anyone can create practice assignments for any email. Caller: Assessment-React `src/utils/assignPracticeAssessment.js` (axios without a token). Fix = send the student token and check the body email against it; needs a frontend + backend change.
 - `GET /admin/curd/export/:key` — Prisma ORM only, `key` picks a `switch` branch; no injection. Exports system-config tables (screens/events/sub-events). No auth because admin-react opens it with `window.open` (no token). Low risk.
 
-**Cost (actual OCI usage, 2026-11-23 → 26)** — ≈ **₹1,075/day ≈ ₹32,300/month**, above the ₹30k budget
+**Cost (actual OCI usage, 2026-11-23 → 26)** — ≈ **₹1,075/day ≈ ₹32,300/month**. Budget raised ₹30k → **₹35k** on 2026-11-30 (Terraform `71bab6a`), keeping the 2-OCPU DB; it was above the old ₹30k budget
 and the old ₹21–23k estimate (which assumed 1 OCPU DB). PostgreSQL ≈ ₹684/day (64 %; 2 OCPU/16 GB E5
 plus the per-OCPU service fee), compute A1 ≈ ₹281/day, block storage ≈ ₹66/day, LB ≈ ₹28/day, logging ≈ ₹14/day.
 Add after go-live: `pl-prod-uploads` storage (~69 GB + versions) and the build runner when it runs.
