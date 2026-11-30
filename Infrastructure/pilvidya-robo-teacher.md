@@ -174,6 +174,12 @@ French, German, Spanish, Japanese, Mandarin, Russian, Portuguese and Arabic, at 
 - Fix: a final system message "Format: answer with the JSON object only — keys reply, advance, answer_assessment, misconception" (replay 10/10 valid), and `callSimTask(..., proseFallback)`: if the second answer is still prose (not starting with `{`, `[` or a fence, ≤ 1500 chars) it becomes `{reply: text, advance: false, answer_assessment: "none"}` — the class continues without advancing or scoring that turn. Log line `gateway_prose_fallback`. Malformed JSON is never masked; other sim tasks are unchanged.
 - Check: `~/pilvidya-checks/chatsim-e2e/robo-prose-check.mjs` (live, 8 rambling answers; 2026-11-13: 8/8 turns ok, 9/9 calls valid first time).
 
+### Typed response recovery (UAT `69ef4c04`, 2026-11-30)
+
+- LiteLLM-compatible providers can return the assistant content as OpenAI-style text parts rather than one string. The shared gateway now reads `text` and `output_text` parts, ignores non-text/reasoning parts, then performs the same JSON parsing and schema validation. This prevents a typed answer being coerced to `[object Object]` and reported as an unusable Robo Teacher reply.
+- A schema-invalid first response is retried with an explicit instruction to return exactly one JSON object matching the requested schema. The existing prose fallback remains constrained to valid caller schemas; raw malformed content is never shown to a learner or treated as a scored/advancing turn.
+- The release changed no database schema or plan/access policy. Focused gateway and Robo Teacher tests passed 8/8. UAT serves frontend image `eduspeakreact:69ef4c04`; the active edge-function `gateway.ts` matched the GitHub source hash and `OPTIONS /sb/functions/v1/robo-teacher` returned 204.
+
 ## Plan gating
 Robo Teacher and Robo Classes are Enterprise; see `Infrastructure/pilvidya-school-plans.md`.
 
