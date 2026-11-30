@@ -250,7 +250,9 @@ have the student role in it), which is why students are checked first.
   `qa.lmstab.plonly@pluginlive.com` (PluginLive student only → no tab), `qa.lmstab.lmsonly@pluginlive.com` (LMS student
   only → straight to the LMS). The two PluginLive students are clones of an onboarded UAT student (MBA, campus "demo
   replica naralkar"); every LMS row carries `metadata.source = "qa-student-lms-tab"`. The mailboxes do not exist, so
-  the one-time code cannot be received: use the password. Also used once in testing: UAT
+  the one-time code cannot be received: use the password. **For code sign-in** (codes go to Ravi's inbox):
+  `ravi.kotadiya+lt7d03both@pluginlive.com` (both → tab), `ravi.kotadiya+lt7d03pl@pluginlive.com` (PluginLive only),
+  `ravi.kotadiya+lt7d03lms@pluginlive.com` (LMS only); the first two also take the same QA password. Also used once in testing: UAT
   `ravi.kotadiya+tnar100@pluginlive.com` (an LMS row was added for it), DEV `prabha+001feb19o1@pluginlive.com` (both),
   `blesston.samuel+10092@pluginlive.com` (PluginLive only).
   A student who has not finished PluginLive onboarding lands on `/onboarding/activate`, where the navigation (and
