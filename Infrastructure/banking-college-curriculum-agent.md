@@ -9,12 +9,16 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
-## Learning-source discovery and Google Books configuration (UAT, 2026-11-30)
+## Learning-source discovery and Google Books configuration (UAT + PROD, 2026-11-30)
 
 GitHub **`UAT`** and the live UAT application are at `4d7e2de26` (snapshot
-`~/banking-sb/snapshots/20261130T172216Z`). This includes the source-discovery implementation
-(`957416678`) and its administrator-managed Google Books credential (`4d7e2de26`). No database
-migration was needed: the existing feature-scoped `llm_provider_configs` table stores the setting.
+`~/banking-sb/snapshots/20261130T172216Z`). PROD release **`v1.1.69`** is
+`release/prod-v1.1` `01167f9b5` (the two UAT commits cherry-picked onto `v1.1.68`), live on
+`https://lms.pluginlive.com`; rollback snapshot
+`/data/backups/prod-google-books-source-20261130T173804Z`. This includes the source-discovery
+implementation (`957416678` / PROD `d7c4ade56`) and its administrator-managed Google Books
+credential (`4d7e2de26` / PROD `01167f9b5`). No database migration was needed: the existing
+feature-scoped `llm_provider_configs` table stores the setting.
 
 - **Admin → LLM Config** has a separate **Learning source search · Google Books API** card. It is
   intentionally not a chat-model provider. An admin can add/rotate, test and delete the key; the
@@ -31,6 +35,11 @@ migration was needed: the existing feature-scoped `llm_provider_configs` table s
 - UAT verification: the deployed checkout is `4d7e2de26`; the deployed
   `manage-llm-providers` and `college-curriculum-agent` function files match the release hashes,
   and the rebuilt public bundle returned HTTP 200 with no DEV or hosted-Supabase address leakage.
+- PROD verification: the deployed release marker is `01167f9b55aa3161b650e77ba466ac846e8a4cf8`;
+  both changed Edge-function files match the staged release hashes. Home, admin sign-in, the LLM
+  Config route and Academic Curriculum returned HTTP 200 in browser smoke checks with no page or
+  server errors. Anonymous calls to both protected functions return 401, and the PROD bundle has
+  the Google Books/source-search markers with no DEV, UAT or hosted-Supabase address leakage.
 
 
 ## Topic completion and saved AI starter lessons (UAT + PROD 2026-11-25)
