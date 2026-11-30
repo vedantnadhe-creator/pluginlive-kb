@@ -746,7 +746,7 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   60534466: the two age-25 candidates were excluded by 23y 11m–25y 6m; now returned). `age cq` answers
   ("0 years 0 months 22 days") are not ages and are ignored.
 - A `dob` is used only if it is `YYYY-MM-DD` **and** `pg_input_is_valid(dob, 'date')` (since 2026-11-30;
-  corporate-node DEV `6102f07a` / UAT `6b8b8503`; PROD pending). Profiles hold impossible dates such as
+  corporate-node DEV `6102f07a` / UAT `6b8b8503` / PROD `release-v1.43-hotfix-8` `143733cf`, image `2026-11-30-16-58-20-release-v1.43-hotfix-8`, live 2026-11-30). Profiles hold impossible dates such as
   `1997-20-11` (day/month swapped) or `1999-09-31`; they passed the shape check, made `dob::date` throw
   (Postgres 22008) and 500'd the whole applicant list ("Couldn't load candidates" on the role page; PROD
   role fb9d5152 and others). Such a DOB now falls back to the Age answer like a missing one. The same guard
