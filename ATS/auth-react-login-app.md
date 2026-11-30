@@ -245,9 +245,14 @@ have the student role in it), which is why students are checked first.
 - Commits: user-management-node DEV `2b0c90d` + `b856d83`, UAT `03b69d2` + `4bd3f3f`; student-react DEV `841d7060`,
   UAT `3adf2385`; lmsv2 DEV `579a13b72`, UAT `708655f6e`. Tests: `test/handlers/signInOtp.spec.js` ("LMS tab access
   and hand-off"), `test/services/lmsProvider.spec.js`.
-- Test students: DEV `prabha+001feb19o1@pluginlive.com` (both), `blesston.samuel+10092@pluginlive.com` (PluginLive
-  only); UAT `ravi.kotadiya+tnar100@pluginlive.com` (both: its LMS row was created for this test, `metadata.source =
-  "qa-student-lms-tab"`), `ashifa+f2t10@pluginlive.com` (PluginLive only), `jershini.y+stulms3@pluginlive.com` (LMS only).
+- **UAT QA accounts (password sign-in, "Sign in with a password instead"; password with the QA team):**
+  `qa.lmstab.both@pluginlive.com` (PluginLive student + LMS student → student-react with the LMS tab),
+  `qa.lmstab.plonly@pluginlive.com` (PluginLive student only → no tab), `qa.lmstab.lmsonly@pluginlive.com` (LMS student
+  only → straight to the LMS). The two PluginLive students are clones of an onboarded UAT student (MBA, campus "demo
+  replica naralkar"); every LMS row carries `metadata.source = "qa-student-lms-tab"`. The mailboxes do not exist, so
+  the one-time code cannot be received: use the password. Also used once in testing: UAT
+  `ravi.kotadiya+tnar100@pluginlive.com` (an LMS row was added for it), DEV `prabha+001feb19o1@pluginlive.com` (both),
+  `blesston.samuel+10092@pluginlive.com` (PluginLive only).
   A student who has not finished PluginLive onboarding lands on `/onboarding/activate`, where the navigation (and
   the tab) is not shown yet.
 
