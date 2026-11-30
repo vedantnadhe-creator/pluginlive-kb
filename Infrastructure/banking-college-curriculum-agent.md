@@ -9,6 +9,29 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Learning-source discovery and Google Books configuration (UAT, 2026-11-30)
+
+GitHub **`UAT`** and the live UAT application are at `4d7e2de26` (snapshot
+`~/banking-sb/snapshots/20261130T172216Z`). This includes the source-discovery implementation
+(`957416678`) and its administrator-managed Google Books credential (`4d7e2de26`). No database
+migration was needed: the existing feature-scoped `llm_provider_configs` table stores the setting.
+
+- **Admin → LLM Config** has a separate **Learning source search · Google Books API** card. It is
+  intentionally not a chat-model provider. An admin can add/rotate, test and delete the key; the
+  page shows only a masked value and links to Google Cloud's Books API enablement page. The test
+  performs one metadata-only catalogue lookup and never imports, downloads or extracts a book.
+- The row is `provider_key = google_books`, `application_feature = learning_source_search`.
+  `college-curriculum-agent` reads that enabled stored key on the server for source discovery and
+  automatic public-domain PDF mapping. An existing deployment-only `GOOGLE_BOOKS_API_KEY` remains
+  a backwards-compatible fallback, but no key is returned to the browser.
+- Source discovery always queries Open Library and additionally queries Google Books when the key
+  is available. Catalogue records remain reviewable; only an edition Google Books explicitly marks
+  public-domain with a direct PDF can be automatically mapped. Commercial previews/e-books cannot
+  be extracted or distributed automatically.
+- UAT verification: the deployed checkout is `4d7e2de26`; the deployed
+  `manage-llm-providers` and `college-curriculum-agent` function files match the release hashes,
+  and the rebuilt public bundle returned HTTP 200 with no DEV or hosted-Supabase address leakage.
+
 
 ## Topic completion and saved AI starter lessons (UAT + PROD 2026-11-25)
 
