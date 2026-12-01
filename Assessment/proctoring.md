@@ -109,8 +109,14 @@ DEV/UAT `proctoring/simulate` scores: screenshot 80 Review, second display 80 Re
 Review, split screen 85 Review, occluded 88 Clean. `screenshot_attempt` is counted as `summary.screenshotAttemptCount`,
 shown in the PDF metrics / incident table / concerns line, and labelled "Screenshot attempt" on the admin
 timeline (student-node DEV `99cd0f74` / UAT `833fe185`, admin-node DEV `0c268e5` / UAT `a7aae72`).
-**Known double count:** client `no_face` (collector) and server `no_face` (snapshot CV) both add into the same
-timed rule, so an absence reaches the 45 cap at roughly half the real time. Not yet resolved.
+**Overlapping time counts once (DEV + UAT 2026-12-01; PROD pending).** Client `no_face` (collector) and server
+`no_face` (snapshot CV) describe the same absence (UAT `e885a75c`: browser 1,387 s, server 1,401 s, 1,387 s overlapping)
+and used to be summed, so an absence cost twice. `_buildReport` now takes the **union of `[startMs, endMs]` spans per
+type** (`app/helpers/proctoringIntervals.js` `unionMs` / `longestSpanMs`; both sources use ms since session start) for every
+timed penalty, `noFaceMs` / eye-contact % and `longestAbsenceMs`. A 30 s shared absence now costs 17.4, not 35.4. On the
+UAT DB 41 of 163 attempts with both sources get a lower `no_face` penalty; rebuilt in memory, `7d2f538b` moves from 55
+review to 65 clean. **Stored reports keep their old score until re-finalized.** Commits: student-node DEV `1c6615da`, UAT
+`51a886ae`. Test: `test/proctoringIntervals.spec.js`.
 
 The one-minute proctoring cron is now recovery-only. It performs no CV or report calculation itself: it re-enqueues up to 500 `face_detected=-1` snapshots and sessions of COMPLETED attempts missing validity/report output (since 2026-10-26 the session no longer has to carry `session_end` — see *Snapshot evidence for unclosed sessions* below). Finalization recovery is restricted to the report-supported types (`Aptitude`, `AI_Interview`, `Communication`, `Role_Based`, and `Custom_Assessment` since 2026-10-06), preventing unsupported Hinglish rows from churning forever. Stable job IDs make upload, submit, worker follow-up and sweep recovery safe to repeat. The separate ten-minute task resets orphaned `-2` processing locks after a crashed worker; the next recovery sweep re-enqueues them.
 
