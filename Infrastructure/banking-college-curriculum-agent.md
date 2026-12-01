@@ -1,6 +1,9 @@
 # Banking LMS — College curriculum agent
 
-Current code: **UAT `7be6da98d`** and **PROD `9ffb360b5`**, `release/prod-v1.1`, tag **`v1.1.32`** (2026-11-22). PROD: `https://lms.pluginlive.com/academic-curriculum`. SRM Python's 49 approved topic packages and their files are published in both environments; see the production scope below.
+Current tracked release: **UAT `ca14a70da`** and **PROD `d61f8f96c`** on
+`release/prod-v1.1`, tag **`v1.1.73`** (2026-12-01). PROD:
+`https://lms.pluginlive.com/academic-curriculum`. SRM Python's 49 approved topic packages and
+their files are published in both environments; see the production scope below.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,
 `src/components/college/CurriculumAgentPanel.tsx`, `src/lib/curriculumAgentApi.ts`. Migrations `20261116150000_college_curriculum_agent.sql`,
 `20261116160000_curriculum_agent_offering_link_no_fk.sql` (DB-Scripts folder *Banking LMS College Mode*).
@@ -9,10 +12,12 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
-## Contributor draft creation and console hygiene (UAT, 2026-12-01)
+## Contributor draft creation and console hygiene (UAT + PROD, 2026-12-01)
 
 GitHub `UAT` and the live UAT application are at `ca14a70da` (snapshot
-`~/banking-sb/snapshots/20261201T092726Z`). This fixes a false `409 Conflict` from
+`~/banking-sb/snapshots/20261201T092726Z`). PROD release **`v1.1.73`** is
+`release/prod-v1.1` `d61f8f96c`, live with rollback snapshot
+`/data/backups/prod-curriculum-build-20261201T093947Z`. This fixes a false `409 Conflict` from
 `college-curriculum-agent` when an authorised curriculum contributor pressed **Build curriculum**:
 the function could verify a contributor but row-level security still blocked its attempt to create
 the draft in `public.curriculum_builds`.
@@ -32,9 +37,10 @@ the draft in `public.curriculum_builds`.
   technology. This does not start AI extraction merely by opening the page.
 - Trainer Profile’s password inputs now belong to a submitted password form with stable field names
   and autocomplete hints, removing Chrome’s “password field is not contained in a form” warning.
-- Verification on UAT: the policy exists as `INSERT`, the deployed function contains the contributor
-  guard, the rebuilt bundle contains the disabled-state explanation, login and Academic Curriculum
-  return HTTP 200, and the bundle contains no DEV endpoint. Targeted contract tests pass (8/8).
+- Verification on both environments: the policy exists as `INSERT`, the deployed function contains
+  the contributor guard, the rebuilt bundle contains the disabled-state explanation and Trainer
+  password-form marker, the relevant routes return HTTP 200, and the bundle contains no DEV/UAT or
+  hosted-Supabase endpoint. Targeted contract tests pass (8/8) on each release candidate.
 
 The third-party Metabase inline CSP warnings and the browser’s report-only `data:audio` CSP notice
 are not caused by this curriculum release; neither requires weakening the LMS CSP. The audio
