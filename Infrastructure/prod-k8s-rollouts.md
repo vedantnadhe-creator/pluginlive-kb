@@ -1,5 +1,7 @@
 # PROD Kubernetes rollouts: deploy path and zero-downtime rules
 
+> **Since 2026-12-02 this is OLD PROD (frozen, maintenance page on, rollback baseline).** Live PROD is v2 on OCI (`130.210.5.156`); deploy through the v2 release workflow — see `Infrastructure/oci-prod-v2-migration.md`. Do not run `autodeploy.sh` on 140.245.25.134.
+
 PROD runs on OCI Kubernetes (namespaces `api`, `frontend`). Access is via the PROD box (`ssh ubuntu@140.245.25.134`). Non-interactive shells need `export PATH=$HOME/bin:$HOME/.local/bin:$PATH` for the `oci` kubectl credential plugin.
 
 ## Deploy path

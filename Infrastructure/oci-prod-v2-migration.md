@@ -1,11 +1,49 @@
-# OCI PROD v2 — isolated migration copy
+# OCI PROD v2 — LIVE PROD since 2026-12-02
 
-Updated **2026-11-27**. The `*.v2.pluginlive.com` test hostnames reach the new
-OCI environment, **not the earlier GCP copy**. Real PROD has not cut over; go-live
-is planned for **Monday 2026-11-30** (see *Status and go-live checklist* below —
-read that first; the sections after it are the history of how v2 got here).
+**v2 is PROD.** Cut over on the night of 2026-12-01/02 (IST). All live `*.pluginlive.com` app/API hosts point at
+the v2 load balancer **130.210.5.156**. Old PROD (OKE behind 152.67.29.77, DB 10.0.6.104, builder 140.245.25.134) is
+**frozen with a maintenance page** and is the rollback baseline — do not deploy to it or unfreeze it.
+Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive/` (RUNBOOK.md); DEV logs `~/golive/logs/`.
 
-## Status and go-live checklist (2026-11-27)
+## Go-live 2026-12-02 (what was done)
+
+| IST | Step | Result |
+|---|---|---|
+| 01:21 | Maintenance page on old PROD (`maintenance.py on`, 27 ingresses; backup `~/golive/ingress-backup.json`) | every app/API host 503; lmsv2 `/lms` left untouched |
+| 01:26–01:32 | Freeze old PROD (`freeze.sh`) | writers scaled 0, CronJobs suspended, 0 app DB connections. Script reported 7 "pods left" — old Completed/Error leftovers on node 10.0.6.201, not running |
+| 01:34 | Final dump (`golive-db.sh dump`) | 3.2 GB, 82 s |
+| 01:35 | Transfer + uploads delta (`delta-copy.sh`) | 53 s; 39 objects |
+| 01:41 | Restore + verify | 0 pg_restore errors, 379 s; VERIFY 12/12 exact (users 113,746; assigned 424,892; 612 tables, 1,158 indexes, 256 functions) |
+| 01:41 | `post` on new DB | eligibility function md5 `e661a5fd…`, 9 perf indexes valid, Drive webhook cleared |
+| 01:42 | Rollback change log + snapshot | 297 triggers, `changelog=True`; state `~/golive/rb-state` (copy on pl-v2-app `~/golive-rb-state`) |
+| 01:43 | Swap | `prod_pluginlive` = PROD copy; previous v2 DB kept as **`prod_pluginlive_v2_old`** (drop after the rollback window) |
+| 01:44–01:50 | Live hostnames/config/frontend images (`live_config.py apply`), messaging on (`messaging-on.py`), v2 workers started | SMS/WhatsApp/OTP on, mail domain allowlist + `[v2]` tag removed, Slack env PROD |
+| ~01:55 | DNS: 14 Route 53 A records → 130.210.5.156; `call-interview.prod` + `data-normalization.prod` changed in **OCI DNS** | all 16 live hosts 200 / valid TLS from v2 |
+| 02:41 | GO, cleanup | dump files removed |
+
+**Gotchas hit (fixed or worked around)**
+- `prod.pluginlive.com` is a delegated **OCI DNS** zone (compartment `…mwbmc6q`), not Route 53. `call-interview.prod`,
+  `data-normalization.prod`, `vector-search.prod`, `ai-gateway.prod`, `grafana.prod` live there. Old records backed up in `~/golive/oci-dns-prod-backup.json`.
+- Swap: `pg_terminate_backend` over all sessions aborted on an OCI superuser session → now terminates only non-superuser roles (`2f9b844`).
+- `messaging-on.py` force-syncs ExternalSecrets before the new Vault version is CURRENT, so the pods kept old values.
+  Fix used: re-annotate `force-sync` on the ExternalSecret, then `rollout restart` (verify in the pod).
+- Browsers with a connection still open to the old IP see the maintenance page until they reconnect (flush Chrome sockets / DNS).
+- Between 01:50 and 02:04 a few requests hung 10 s (ingress upstream connect 5 s timeout ×2 to pods on node 10.40.2.230) during the frontend swap; none after.
+
+**Still open after go-live**
+- Jev PROD sanity not run: `CORPORATE_EMAIL_PROD` missing in `~/jev-qa/.env`.
+- AI latency 2026-12-02 night: `gemini-3.8-flash` 30–55 s for `pl/corporate-jd-generation`, `pl/corp-stage-prefill` 504 at 60 s
+  (PROD normal 5–6 s). Same key/config/network as old PROD; to re-check in the morning (option: move both tasks to `gemini-3-flash-preview`).
+- `~/scripts/ro-query.sh prod` now reads v2 (backup `ro-query.sh.pre-golive`); the 10-min Meesho `prod_activity.py` query (~40 s) now runs on v2's 2-OCPU DB.
+- Watchers on DEV cron until 12-04: `~/golive/{usage,db,app}.log`.
+- Drop `prod_pluginlive_v2_old` + `./rollback.sh remove` once rollback is no longer an option; decide old PROD retirement.
+- v2-only code (admin-node auth on 40 routes, dashboard cache, role-metrics fix `74b77e60`, worker split) still has to go through Development → UAT.
+
+**Rollback (after DNS moved)**: DNS back to 152.67.29.77 (14 Route 53 + 2 OCI DNS) → stop v2 writes → `rollback.sh diff/replay/check/apply` → `unfreeze.sh && maintenance.py off` → copy post-switch uploads back to AWS. See RUNBOOK.md *No-go path*.
+
+**Deploying to PROD now** = the v2 release workflow (below, *Release workflow*), not `autodeploy.sh` on 140.245.25.134.
+
+## Status and go-live checklist (2026-11-27, pre-cut-over history)
 
 **Done**
 
