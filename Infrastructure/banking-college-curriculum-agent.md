@@ -702,7 +702,7 @@ in `/data/backups/prod-german-syllabus-20261129T024622Z`. The earlier UAT snapsh
 `~/banking-sb/snapshots/20261129T015853Z/private-german-demo/remove-private-access.sql` contains the
 procedure for revoking the individual assignment while preserving class history.
 
-### Guided Robo Faculty language practice (UAT 2026-12-01)
+### Guided Robo Faculty language practice (UAT and PROD 2026-12-01)
 
 An approved foreign-language elective now presents a focused practice flow above the existing Robo Faculty
 class controls. It reuses the existing class modes and session history rather than creating a second language
@@ -736,6 +736,13 @@ There is no schema migration, new provider, or new entitlement: the flow uses th
 `/home/ubuntu/banking-sb/snapshots/20261201T022222Z`. The deployed `robo-faculty`, shared Robo Faculty prompt
 helper and `elevenlabs-tts` sources match that revision byte-for-byte; both Edge Function CORS preflights return
 200.
+
+Production is **v1.1.70**, release-branch revision `e61b528b4` (tag `v1.1.70`), bundle
+`index-WNU-tzse.js`. The atomic release made rollback snapshot
+`/data/backups/prod-guided-language-practice-20261201T023210Z` before updating source, edge functions and the
+frontend. The public candidate login, Academic Curriculum foreign-language route and My Courses each returned 200;
+the public bundle has the activity picker, microphone disclosure and slow-listening control, and the three changed
+Robo Faculty/TTS runtime files match the signed release manifest.
 
 ## SRM Semester 1 journey verification and repairs (UAT 2026-11-21; PROD 2026-11-22)
 
