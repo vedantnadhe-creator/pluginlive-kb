@@ -5974,3 +5974,29 @@ The form resolves the signed-in student's college record through `student_record
 UAT received this change on 28 November 2026 at revision `96627c952`, with rollback snapshot `20261128T153709Z`. A browser test using fixture data covered the sidebar profile, the student journey profile and the old bookmark on a mobile viewport. A synthetic college student also saved and reopened IDs and guardian details on the UAT database, then opted out of alerts. The test transaction rolled back. [GitHub change](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/96627c952d3884b178d81c2cf7b45f65de67d697)
 
 Production v1.1.67 went live at 15:50 UTC on 28 November 2026 at commit `8a3705ab1`. The same browser test passed against the deployed frontend. Signed-out profile links opened sign-in, and a read-only database check confirmed the academic profile columns, row-level security policies and authenticated access. The release changed the frontend only. The production rollback snapshot is `/data/backups/prod-ids-parent-20261128T155011Z`. [GitHub release v1.1.67](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.67)
+
+## Generate Topics with AI: valid partial batches stay reviewable (UAT, 2026-12-01)
+
+Trainer Journey → Curriculum Setup → Modules and Admin → Modules both call
+`generate-topics`. A 120-minute module now requests four full lessons (the bounded range is
+three to four, based on module duration), rather than always requesting five. Each lesson remains
+source-grounded, contains the existing case-study structure, and is saved only through the normal
+human review/publish flow.
+
+Previously, the provider could return four complete, grounded lessons after reaching its output
+limit, but the function required exactly five and returned HTTP 422. The function now permits one
+or more grounded results (`minItems: 1`) and returns HTTP 200 with `requires_review: true`,
+`partial: true`, `requested_count`, `generated_count`, and a review notice. It still returns 422
+for empty, duplicate, off-topic, or otherwise ungrounded results; it never fills a batch with
+placeholder topics. The module description is labelled as required and explains that it must carry
+the concepts, outcomes, and domain boundaries used as evidence.
+
+The server-audio path uses a CSP-safe `blob:` URL rather than a `data:audio` URL, and cancelling a
+playback settles its promise so a normal pause does not surface an unhandled `AbortError`. The
+browser-extension `content-all.js` slow-message warning is outside the LMS bundle.
+
+UAT is live at GitHub commit `4f0556782b0695ed08ed58b80451e58e8fa2e513`, snapshot
+`~/banking-sb/snapshots/20261201T112412Z`, bundle `index-DKJQF_6A.js`. The deployed edge runtime
+contains the partial-batch guard and the public bundle contains the required-description guidance.
+Focused regression coverage: 25 tests for batch sizing, grounding rejection, partial-return
+handling, CSP-safe audio URLs, and interrupted playback.
