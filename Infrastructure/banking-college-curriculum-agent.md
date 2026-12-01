@@ -702,6 +702,41 @@ in `/data/backups/prod-german-syllabus-20261129T024622Z`. The earlier UAT snapsh
 `~/banking-sb/snapshots/20261129T015853Z/private-german-demo/remove-private-access.sql` contains the
 procedure for revoking the individual assignment while preserving class history.
 
+### Guided Robo Faculty language practice (UAT 2026-12-01)
+
+An approved foreign-language elective now presents a focused practice flow above the existing Robo Faculty
+class controls. It reuses the existing class modes and session history rather than creating a second language
+learner record or academic-grade system:
+
+- **Learn phrases** (`teach`) provides up to three useful course-topic phrases and a short response; **Read &
+  listen** (`revision`) provides a short original dialogue and comprehension check; **Speak with Robo** (`viva`)
+  provides a short conversational cue; **Write it** (`example`) asks for one or two lines then gives a corrected
+  version with at most two explained changes; and **Role-play** (`case_study`) provides a practical, topic-linked
+  exchange. The prompt explicitly keeps each activity within the approved syllabus topic or essential beginner
+  language needed to use it.
+- The course language remains the target practice language. The learner's **Explanation language** selector
+  changes Robo Faculty's explanation and feedback language only. The short assessment checks vocabulary and
+  comprehension from that class and is not labelled as CEFR, proficiency, credit, grade, or speaking-pronunciation
+  scoring.
+- The activity header has Reading, Listening, Speaking and Writing indicators. Each is calculated only from
+  completed existing Robo Faculty sessions for a real syllabus topic; it is topic coverage, not a proficiency
+  claim. A language class loads up to 100 prior sessions so the coverage remains accurate beyond the usual recent
+  history window.
+- **Speak with Robo** adds explicit microphone disclosure before a conversation starts. Audio is sent to
+  speech-to-text; the resulting text (not an audio recording) is stored in the class conversation. It has live
+  captions, a Pause control, automatic pause when the tab becomes hidden, and a typed-response fallback. Transcript
+  feedback may suggest a more natural phrase but does not claim phoneme, accent, or pronunciation scoring.
+- Faculty narration has **Listen slowly** for language classes. The server TTS path receives `slow: true`, uses a
+  separate cached rendition, and browser fallback lowers its speaking rate. This does not change standard course
+  narration.
+
+There is no schema migration, new provider, or new entitlement: the flow uses the existing
+`robo_faculty_sessions`, `robo-faculty`, speech-to-text and `elevenlabs-tts` access controls. UAT is revision
+`a069b19cf`, bundle `index-DZ4lUdsT.js`, snapshot
+`/home/ubuntu/banking-sb/snapshots/20261201T022222Z`. The deployed `robo-faculty`, shared Robo Faculty prompt
+helper and `elevenlabs-tts` sources match that revision byte-for-byte; both Edge Function CORS preflights return
+200.
+
 ## SRM Semester 1 journey verification and repairs (UAT 2026-11-21; PROD 2026-11-22)
 
 UAT revisions `fe7dc5cf6` and `7e6cab441` repair extraction and recover completed textbook builds after a lost
