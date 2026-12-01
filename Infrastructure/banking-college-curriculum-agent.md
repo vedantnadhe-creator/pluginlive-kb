@@ -9,6 +9,38 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Contributor draft creation and console hygiene (UAT, 2026-12-01)
+
+GitHub `UAT` and the live UAT application are at `ca14a70da` (snapshot
+`~/banking-sb/snapshots/20261201T092726Z`). This fixes a false `409 Conflict` from
+`college-curriculum-agent` when an authorised curriculum contributor pressed **Build curriculum**:
+the function could verify a contributor but row-level security still blocked its attempt to create
+the draft in `public.curriculum_builds`.
+
+- Migration `20261201090628_curriculum_build_contributor_insert.sql` adds the deliberately
+  insert-only `curriculum_builds_contributor_insert` policy. It requires
+  `private.can_contribute_curriculum(program_id)`, makes the caller the `created_by` user, and
+  requires the build's institute to equal the programme's institute. Existing administrators retain
+  their policy; contributors do **not** gain publish, edit, or delete rights outside the existing
+  maker-checker flow.
+- `start_build` now performs the same contributor authorization before inserting, so a genuine
+  access denial returns a clear 403 rather than an ambiguous database conflict. A unique draft race
+  remains a 409; other failures are reported as retry-or-contact-admin errors without exposing
+  database details.
+- The curriculum screen explains why **Build curriculum** is disabled (missing regulation, no
+  selected ready syllabus, or an active extraction) and exposes the explanation to assistive
+  technology. This does not start AI extraction merely by opening the page.
+- Trainer Profile’s password inputs now belong to a submitted password form with stable field names
+  and autocomplete hints, removing Chrome’s “password field is not contained in a form” warning.
+- Verification on UAT: the policy exists as `INSERT`, the deployed function contains the contributor
+  guard, the rebuilt bundle contains the disabled-state explanation, login and Academic Curriculum
+  return HTTP 200, and the bundle contains no DEV endpoint. Targeted contract tests pass (8/8).
+
+The third-party Metabase inline CSP warnings and the browser’s report-only `data:audio` CSP notice
+are not caused by this curriculum release; neither requires weakening the LMS CSP. The audio
+`AbortError` is a benign browser race when playback is paused before `play()` resolves and should be
+handled separately in the player if it recurs for users.
+
 ## Learning-source discovery and Google Books configuration (UAT + PROD, 2026-11-30)
 
 GitHub **`UAT`** and the live UAT application are at `4d7e2de26` (snapshot
