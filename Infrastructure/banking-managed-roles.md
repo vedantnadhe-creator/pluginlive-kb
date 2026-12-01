@@ -25,6 +25,12 @@ When an administrator types a genuinely new organisation, the selected type is p
 
 UAT is live at `f5497ae5a` (bundle `index-BFDHIX8Z.js`; snapshot `~/banking-sb/snapshots/20261201T033811Z`). Production is [v1.1.71](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.71), commit `f6de6c15a`, bundle `index-kdKCb0c4.js`; rollback snapshot: `/data/backups/prod-admin-org-filter-20261201T035039Z`. Each environment's signed-in browser check verified that Corporate shows a real corporate organisation but not an institute, and Institute does the reverse, with no page or `/sb` API errors. Targeted component coverage is in `src/test/managedRoleSelectors.test.tsx`.
 
+## Staff-to-candidate role guard (UAT 2026-12-01)
+
+The role menu no longer offers an actionable **Candidate** conversion for a known Trainer, Faculty / Teacher, Institute Admin, HOD, Principal, Vice Principal, Dean or Director. Instead, it shows a disabled **“Candidate — create a separate account”** choice. The same guard also rejects a forced client-side selection before it can call `admin-user-actions`, so the admin does not receive a misleading `400` toast or console error.
+
+This is shared by **All Users**, the **Roles & Access → RBAC** grid and **Admin journey → Users → System Role Access**. It preserves the server-side `admin_assign_managed_role` protection: accounts with retained trainer, teaching or mentoring authority must use a separate learner account rather than losing or retaining staff access incorrectly. The UAT patch is [`1d7f0a0f7`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/1d7f0a0f76920c970d50acc073c4fd198b2e21f4); the later current UAT revision `d166bdd5b` contains it. Its initial UAT release snapshot is `~/banking-sb/snapshots/20261201T084717Z`. A signed-in UAT check opened a real staff member’s menu, verified the disabled choice, and observed no page or failed API requests. Targeted coverage is in `src/test/managedRoleSelectors.test.tsx`.
+
 The combined admin Users page renders 50 candidate rows per page. Search, CSV export and bulk selection continue to cover all matching candidates; the count shows selections across pages. This prevents a large roster from blocking the role controls above it. Missing legacy name/email/contact values are normalized on roster load; unmatched searches no longer crash on null email addresses.
 
 ## Account and authorization wiring
