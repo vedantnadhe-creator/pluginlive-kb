@@ -23,6 +23,10 @@ tags: [service, frontend, uat, supabase, lovable]
 `https://<banking host>/v2/` (DEV, UAT, and `lms.pluginlive.com/v2` on PROD) is **not this app**: it is `lmsv2`, a separate copy with its own repo (`PluginLive-Technologies/lmsv2`), stack (`lmsv2-sb-*`), database and files. The banking nginx sites only `include snippets/lmsv2-v2.conf`. Do not deploy banking code to `/v2` or lmsv2 code to `/`. See [lmsv2.md](lmsv2.md).
 
 
+## Job Readiness Journey POC at `/jr-poc/` (DEV 2026-11-30, UAT 2026-12-01; not merged)
+
+The BRD journey (psychometric → JD gate → AI interviews → Role Fit → jobs, orchestrated by n8n) runs as an **isolated copy** at `https://banking.<env>.pluginlive.com/jr-poc/` from branch `poc/job-readiness-journey`. It is not in `Development`/`UAT`/`main`; normal deploys keep its functions via `function-fixups`. Everything about it: [banking-job-readiness-journey-poc.md](banking-job-readiness-journey-poc.md).
+
 ## Trainer Portal fixes: simulations, track switch, usage report, candidate detail (DEV `124e48c95`, UAT `d166bdd5b` + `2161b1728`, 2026-12-01; PROD not done)
 
 - **Simulation generation (`sim-generate-pack`, `_shared/content-quality.ts`)**: every fact in a draft must cite a verbatim quote (≥20 chars) from a source loaded server-side. The model sometimes copies a quote correctly but labels it with the wrong `source_id`, which failed every fact at once (422 "facts could not be verified"). `keepVerifiedSimulationFacts` now re-points such a link to the loaded source that actually contains the quote; the quote is still checked verbatim, so nothing unverified is stored. Approval (`checkSimulationEvidence`) is unchanged and strict. If generation still fails, the message tells the trainer to click Generate draft again or upload a source document; the error toast shows the first 3 checker issues + "…and N more" (`src/lib/simulationClient.ts`).
