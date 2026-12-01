@@ -6020,3 +6020,16 @@ commit `24dc9f46a1002faf8332fdb076eb951c8f1fcebe`, bundle `index-Dw98_rUW.js`; r
 topic-generation and regression-test files, no migration and none of the held student-LMS or
 video-watch code. The live function source, entry bundle, environment-origin audit and anonymous
 authentication gate were checked after activation.
+
+## Trainer topic generation for a broad module description (1 December 2026)
+
+A 120-minute finance module produced three drafts, including lessons on GDP and RBI policy. The checker compared each lesson with the first 24 keywords from the broad brief and rejected the batch with HTTP 422. When a lesson has little overlap with those keywords, the checker now looks for its concepts in the full module description and any readable curriculum supplied with the request. A focused lesson with supporting evidence can reach the trainer as an editable draft. The review notice identifies lessons needing a closer look before publication. Duplicate titles, missing learning outcomes and lessons with no supporting evidence still block generation.
+
+| Environment | GitHub revision | Live entry bundle | Rollback snapshot |
+| --- | --- | --- | --- |
+| UAT | [`89fc113bc`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/89fc113bcce0e8f2974cdb3005b6d22369a025a5) | `index-mldkBSTi.js` | `~/banking-sb/snapshots/20261201T124637Z` |
+| PROD | [`v1.1.76`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.76) at `b0b3b7e8b` | `index-4V_6lYV2.js` | `/data/backups/prod-focused-topic-review-20261201T125349Z` |
+
+The 29 focused tests passed. An isolated replay used the original three drafts as the provider response against the installed function on each VM. Both handlers returned HTTP 200 with all three marked for review and returned HTTP 422 for unrelated and duplicate examples. A separate authenticated UAT request to the live AI provider generated a lesson on real and nominal GDP. Both environments served the expected trainer Modules and Module Groups pages and required sign-in at the generation endpoint.
+
+A signed-in Chromium test entered the original 120-minute brief on the UAT Trainer Journey and clicked **Generate Topics with AI**. The live request returned HTTP 200 and displayed four editable topics. The test stopped before saving. Chromium reported zero page errors and zero audio CSP or interrupted-playback warnings on the signed-in UAT routes and the production trainer sign-in pages.
