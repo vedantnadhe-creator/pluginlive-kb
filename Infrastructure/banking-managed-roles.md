@@ -23,7 +23,7 @@ Create User and Edit User accept complete saved location addresses, including th
 
 When an administrator types a genuinely new organisation, the selected type is persisted with it (`Institute` under All/Institute, `corporate` under Corporate), so later admin suggestions and role eligibility use the same classification. The selector uses native radio semantics and an `aria-live` status for the current filter.
 
-UAT is live at `f5497ae5a` (bundle `index-BFDHIX8Z.js`; snapshot `~/banking-sb/snapshots/20261201T033811Z`). The signed-in browser check verified that Corporate shows a real corporate organisation but not an institute, and Institute does the reverse, with no page or `/sb` API errors. Targeted component coverage is in `src/test/managedRoleSelectors.test.tsx`.
+UAT is live at `f5497ae5a` (bundle `index-BFDHIX8Z.js`; snapshot `~/banking-sb/snapshots/20261201T033811Z`). Production is [v1.1.71](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.71), commit `f6de6c15a`, bundle `index-kdKCb0c4.js`; rollback snapshot: `/data/backups/prod-admin-org-filter-20261201T035039Z`. Each environment's signed-in browser check verified that Corporate shows a real corporate organisation but not an institute, and Institute does the reverse, with no page or `/sb` API errors. Targeted component coverage is in `src/test/managedRoleSelectors.test.tsx`.
 
 The combined admin Users page renders 50 candidate rows per page. Search, CSV export and bulk selection continue to cover all matching candidates; the count shows selections across pages. This prevents a large roster from blocking the role controls above it. Missing legacy name/email/contact values are normalized on roster load; unmatched searches no longer crash on null email addresses.
 
