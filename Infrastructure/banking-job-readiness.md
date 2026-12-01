@@ -2249,12 +2249,9 @@ The repo already had the fix (JWT + `user_roles` admin check). Synced it. Verifi
 non-admin candidate **403 "Admin role required"**, spoofed `x-admin-email` with no JWT **401**. The
 old gate was trivially bypassable by setting one request header, so this closes that too.
 
-### 3. YouTube `postMessage` origin warnings — benign, not ours
+### 3. YouTube player handshake
 
-`Failed to execute 'postMessage' on 'DOMWindow': target origin (https://www.youtube.com) does not
-match recipient window's origin` comes from YouTube's own `www-widgetapi.js` handshake on embedded
-players. It is noise from the third-party iframe API, appears on every page with an embed, and has
-no effect on playback. Nothing to fix.
+The YouTube widget sends its handshake to the embed frame. A new iframe initially shares the LMS origin. Since v1.1.79 the module player starts the YouTube API handshake after the embed loads, sets the LMS origin on the embed URL, and enables its controls when the player reports ready. See the 1 December release entry below.
 
 **Also still open (not touched):** `InstituteAnalytics.tsx`, `InstituteDashboard.tsx` and
 `InstituteStudentManager.tsx` all filter `student_module_progress` on **`institute_id`**, which does
@@ -6036,7 +6033,7 @@ A signed-in Chromium test entered the original 120-minute brief on the UAT Train
 
 ## Trainer Module Groups save and student visibility (1 December 2026)
 
-The trainer editor used to count saved links to deleted modules without showing them. In the reported TNS group, four visible modules and two deleted links produced a six-ID save request and HTTP 400. The editor now shows every saved selection, labels entries outside the published list, and displays validation errors inside the dialog. Editing a group moves keyboard focus to its name and returns focus to the Edit button when the dialog closes. The release also corrects AI Auto-Group's module-ID format and suppresses stale profile reads during logout.
+The trainer editor used to count saved links to deleted modules without showing them. In the reported TNS group, four visible modules and two deleted links produced a six-ID save request and HTTP 400. Version 1.1.78 exposed these entries so a trainer could deselect them and displayed validation errors inside the dialog. Version 1.1.79 checks the catalog and omits confirmed deletions on save. Editing a group moves keyboard focus to its name and returns focus to the Edit button when the dialog closes. The release also corrects AI Auto-Group's module-ID format and suppresses stale profile reads during logout.
 
 The catalog repair removes a group link when neither module catalog contains its ID. When a module exists in both catalogs, the link lasts until its final catalog entry is removed. Unlinking a module also updates its current group in both catalogs. Learner assignments are stored separately. [Reviewed repair SQL](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/ef25680dd236160028ec6a72cc52ced56060917b/supabase/migrations/20261201141800_module_group_catalog_membership.sql)
 
@@ -6052,8 +6049,31 @@ The first production check also found that the learner page requested every grou
 
 Production first received the editor and Auto-Group edge function in [v1.1.77](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.77). Its rollback snapshot is `/data/backups/prod-trainer-group-save-20261201T150803Z`. The final build passed 142 focused tests across 23 suites. UAT type-checking reports the same 26 diagnostics as the prior revision.
 
-**Production database status on 1 December at 15:20 UTC.** Automatic cleanup is pending operator execution. The live check found zero installed catalog cleanup triggers and four dangling links across the database. Two are in the trainer-owned **TNS - Curriculum** group. Its three existing student assignments are present. Before automatic cleanup is enabled, a trainer can open the group, deselect the two entries marked **(saved outside the published list)**, select the four current modules and click **Update**. The production browser test used this exact sequence on a private QA group.
+**Production database status on 1 December.** At 15:20 UTC, four links referenced deleted modules across the database. Two belonged to the trainer-owned **TNS - Curriculum** group. By the v1.1.79 release, that group contained four current modules and three learner assignments. The editor now checks saved membership in both catalogs before an update, including when database cleanup triggers are absent.
 
 The operator can run `/opt/banking/staged-trainer-group-save-ef25680dd/apply-catalog-repair.sh` on the Banking PROD VM. The script checks the release branch and SQL checksum, takes a fresh database backup, applies just this migration in one transaction and verifies two triggers and zero dangling links. Running it with `--check` reports the current state. A pre-release database backup is also available at `/data/backups/prod-group-db-before-20261201T1501Z/banking_prod.dump`.
 
 The final authenticated browser run passed on UAT and PROD. Each QA trainer created a group, removed two test modules from the catalog, saved four replacements for three learners and reopened the group. Each learner signed in separately and saw all four titles. The learner page took 1.4–1.5 seconds on UAT and 1.4–1.9 seconds on PROD in this run. The slowest assignment request took 98 ms on UAT and 172 ms on PROD. All saves returned HTTP 200. Keyboard focus, logout and both browser runs passed with zero page errors or failed API responses. All temporary accounts, groups and catalog records were removed.
+
+
+### Trainer module groups and embedded video, v1.1.79 (1 December 2026)
+
+Editing an existing group checks its saved module IDs in both the legacy and admin catalogs. The signed-in editor can retain a valid draft or legacy entry outside the published picker. A status message counts deleted entries, and **Update** omits them. If every item has been removed, the trainer selects a current module before saving. If a catalog read fails, the dialog reports the error and keeps the selections. Adding new modules checks the caller's current access. The existing save RPC validates the write and learner assignments. The editor uses the authenticated, read-only `module-group-catalog` function, which checks the caller's permission for the group before looking up saved IDs. This release requires no database migration.
+
+The module video player loads its YouTube embed with the current LMS origin, waits for the frame to load before connecting the API and waits for player readiness before enabling playback. The nginx report-only policy allows the YouTube iframe API and widget script paths. Media sources remain same-origin, blob and HTTPS. Recording playback and Robo Board narration handle cancellation during navigation and report genuine playback failures.
+
+Opening an assigned module from a learner's group also scopes full topic reads to the selected module UUID and its linked legacy IDs. The module list retains its existing summary and access filtering. Static numeric modules use their bundled content.
+
+The first build for this release reached UAT at `af796b55f` and PROD at `f1aa0e6e3`. The pre-release rollback snapshots, including the prior nginx header snippet, are `~/banking-sb/snapshots/20261201T160140Z` on UAT and `/data/backups/prod-module-catalog-youtube-20261201T160611Z` on PROD.
+
+
+| Environment | Final revision | Live entry bundle | Rollback snapshot for the module detail change |
+| --- | --- | --- | --- |
+| UAT | [e2c59b5b9](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/e2c59b5b99e20c296bee086746adc36513b85360) | `index-DE3aYeDU.js` | `~/banking-sb/snapshots/20261201T161637Z` |
+| PROD | [v1.1.79](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.79) at `7427cbf81` | `index-CIEfwMFY.js` | `/data/backups/prod-learner-module-detail-20261201T161900Z` |
+
+The release passed 315 focused tests across 45 suites. The UAT type check reported the same 26 diagnostics as the previous release. A read-only production check confirmed four current module links and three learner assignments on **TNS - Curriculum**.
+
+Authenticated browser verification covered group creation, editing, reopening, learner visibility, Create Assessment and logout on both environments. Each trainer saved four current modules for three private learners with HTTP 200. Both environments were also tested with two saved links to deleted modules. Neither required manual deselection. All three learners saw the four assigned titles. In the final PROD run, opening the module and selecting Videos took 23.2 seconds versus 39.7 seconds before scoping the detail reads. Both full-topic requests in the final browser trace included the selected module ID. In a repeat run, those two requests took 15 and 33 ms and the learner could see the module detail after 4.4 seconds.
+
+Both YouTube API scripts returned HTTP 200 and the real embed reached ready with the correct LMS origin on both hosts. YouTube returned `LOGIN_REQUIRED` with a bot-verification prompt in the automated browsers, so full YouTube streaming was unverified. The tested routes logged zero broken LMS API requests, YouTube origin warnings, top-page media CSP violations or unhandled playback errors. The reported silent data-URI WAV was absent from the deployed LMS code and the clean browser trace. The submitting script in the original Edge session is unconfirmed. The test accounts, groups, topics and modules were removed from both environments after verification.
