@@ -117,6 +117,22 @@ The duration/difficulty vectors are also shared by creation and adaptive regener
 
 The aptitude generation cron (`admin-node/script/generateAptitudeAssessment.js`) previously topped every subtopic×difficulty to a hardcoded **6**. It now reads a per-cell **`buffer_target`** from `aptitude_topic_band_config` (band cells, default 6), and applies a small **insurance floor (2)** to non-band cells so a future revert still has stock. **Editable from Question Manager without a redeploy** — see `manage-cron.md` (Manage Buffers). API: `GET/PUT /questionManager/generationTargets` (QM-JWT gated, target cap 500). Migration: DB-Scripts `Aptitude Config Revamp/20260717T180734Z__aptitude_band_buffer_target.sql`.
 
+### On-demand top-up for a short selection (DEV 2026-12-01 + UAT 2026-12-01; PROD pending)
+
+**Why:** a Roles v2 Start evaluation on PROD (2026-11-30, CRM Analyst) failed with *"The aptitude bank cannot build a 30-question paper from these topics"* — the band blueprint pinned 3 slots to Seating Arrangement · medium and the bank had 2 live. The generation cron only refills every 10 min and counts **unused** questions, so a single short cell could block a role.
+
+**How it works now:**
+- `POST /assessment/aptitudeTopUp` (admin-node, private; body = availability body) runs `checkAptitudeTopicAvailability`; if it can build → `{status:"ready"}`. If short → enqueues (or joins — job id is a hash of the selection) a BullMQ `aptitude-topup` job and returns `{status:"preparing", jobId, waitSeconds}`; `disabled` / `capped` when off or over the daily cap. `GET /assessment/aptitudeTopUp/:jobId` → `preparing | ready | short | failed | unknown` (+ `generated`, `availability`).
+- Worker (`AptitudeTopUpService.run`, started in `script/startWorkers.js`): up to `maxRounds` of check → plan → fill. Each short topic × difficulty asks for `gap + buffer`, capped per cell and by today's remaining budget.
+  - **LLM topics** — same pipeline as the crons: `generateQuestionsForSubtopic` (fast-api) → stored inactive → `QuestionManager.verifyQuestionWithLLM` per question (pass ⇒ live, fail ⇒ off; a failed verify stays in the review queue for the `question_verification` cron).
+  - **Seating Arrangement + Puzzles (Logic Puzzles)** — built by `app/helpers/aptitudePuzzleSolver.js` (no LLM): random arrangement, true clues added until brute force leaves **exactly one** arrangement, every unneeded clue dropped, no clue that gives the answer away. Stored **live** (`is_active`, `is_reviwed` true). Seating: easy 6 people centre-facing, medium 8 centre-facing, hard 8 with half facing out. Puzzles: floors; easy 5 people, medium 5 + attribute, hard 6 + attribute.
+  - Rows are tagged `questions.metadata.source` = `aptitude-topup` / `aptitude-topup-solver` (daily-cap counting, find/rollback).
+- **Switch + limits:** `assessment.cron_config` row `aptitude_topup` — `is_enabled` + `settings` `{dailyCap 200, perCellCap 15, buffer 2, maxRounds 3, dispatchWaitSeconds 40, solverTopics}`; read on every request, clamped to ceilings (dailyCap ≤ 2000, perCellCap ≤ 50, wait ≤ 50 s). See `manage-cron.md`.
+- **Roles v2 (corporate-node):** `dispatchPayload.buildStagePayload` calls `ensureAptitudeSupply()` (`app/services/evaluation/aptitudeSupply.js`) **before** `generateAptitudePaper`, so the locked paper is drawn from a full bank instead of padded from other topics. It waits up to `dispatchWaitSeconds`; if not done the stage error names each short cell — *"Seating Arrangement (medium) needs 3, the bank has 2"* — and says to retry in ~2 min (job keeps running), or to swap the topic when capped/disabled/still short. The old post-lock availability check in `dispatch.prepareStageAssessment` was removed. No frontend change (the wizard does not pre-flight).
+- Measured (DEV + UAT, deployed containers): solver cells 2–4 s, LLM cell (4 questions incl. verification) ~33 s.
+
+PROD bank (2026-11-30): 20 solver-checked questions added by hand (Seating medium 2→10, hard 2→8, Puzzles hard 2→8; `metadata.source = solver-verified-topup-20261130`) and `aptitude_gen` + `question_verification` crons enabled. The top-up code itself is **not on PROD**.
+
 ---
 
 ## Scoring System
@@ -285,8 +301,9 @@ flowchart TD
 3. Distributes 30 questions across sections based on fixed allocation (12/11/7)
 4. Within each section, distributes by subtopic weight
 5. For each subtopic, selects questions by the configured difficulty distribution (easy/medium/hard)
-6. Avoids previously seen questions per student (`excludeQuestionIds`)
+6. Excludes only questions passed in `excludeQuestionIds` (same paper, set A vs B, diagnosis 1 vs 2). **It does NOT check what any student has attempted** — `studentEmails` is accepted but only logged.
 7. Randomizes selection within each pool
+8. **Band slot order** (`_selectAptitudeQuestionForSlot`): never-served questions (not in `assessment_question_map`) **first**, then questions another paper already served, then any live question, then the same difficulty from another *selected* topic in the track. (Until 2026-12-01 on DEV/UAT the first two were reversed — used-first, from `ff06309` — so new questions from the cron sat unused. PROD still used-first.)
 
 ---
 

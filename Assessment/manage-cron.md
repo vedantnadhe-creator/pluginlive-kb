@@ -12,6 +12,7 @@
 | `question_verification` | Aptitude question **review/verification** (validate-and-repair, see `question-verification.md`) | every 11 min |
 | `delivery_feedback_sync` | Reconcile accepted sends against the OCI suppression list (see `email-delivery-tracking.md`) | every 15 min |
 | `assessment_auto_reminder` | Chase candidates still `PENDING` every 24h, capped at 3 (see `auto-reminders.md`) | hourly |
+| `aptitude_topup` | **Not a timed cron** — the switch + limits for the on-demand aptitude top-up (see `aptitude.md` → On-demand top-up). `is_enabled` turns it on/off; `settings` holds its limits | on request |
 | `assessment_opening_reminder` | One "your assessment is now open" email + WhatsApp for corporate OTP/AI Interview invites sent before `start_time`; no quiet hours (see `assessment-opening-notice.md`) | every 5 min |
 
 > `assessment_auto_reminder` additionally requires **`AUTH_KEY`** in that
@@ -29,8 +30,10 @@
   ensures only one replica's tick actually runs.
 
 ## Tables (`assessment` schema)
-- **`cron_config`** — `id`, `job_name` (unique), `is_enabled`, `description`, `updated_by`,
-  `updated_at`, `created_at`. One row per job.
+- **`cron_config`** — `id`, `job_name` (unique), `is_enabled`, `description`, **`settings` (jsonb,
+  nullable — per-job runtime knobs, read on every use)**, `updated_by`, `updated_at`, `created_at`.
+  One row per job. `settings` is used by `aptitude_topup` only (DEV 2026-11-30, UAT 2026-12-01;
+  PROD pending — DB-Scripts `Question Manager Cron Config/20261130T110658Z__cron_config_settings_and_aptitude_topup.sql`).
 - **`cron_locks`** — `lock_name` (PK), `locked_by`, `locked_at`. Cross-node coordination
   (was referenced by the scheduler but previously never created).
 
@@ -38,7 +41,10 @@ Migration: DB-Scripts `Question Manager Cron Config/…__cron_config_and_locks.s
 
 ## API (admin-node, question-manager module)
 - `GET  /questionManager/cronConfig` — list all jobs with enabled state + last-changed-by/at.
-- `PUT  /questionManager/cronConfig/:jobName` — `{ isEnabled }`, records `updated_by` from the token.
+- `PUT  /questionManager/cronConfig/:jobName` — `{ isEnabled?, settings? }` (either or both), records `updated_by`
+  from the token. `settings` is accepted only for jobs with a validator (`QuestionManager.CRON_SETTINGS_VALIDATORS`
+  — today `aptitude_topup`); values are clamped to hard ceilings and a non-number is a 400. The Question Manager
+  UI does not edit `settings` yet — use the API or SQL.
 - **Auth:** both require a valid question-manager **JWT** (issued by that env's
   `/questionManager/LogIn`, role `question_manager`, verified against the env's `JWT_SECRET_KEY`).
   Cron toggling is more sensitive than the other (open) question-manager endpoints, so it is gated.
@@ -66,4 +72,6 @@ Each env's flags live in its own DB. Readiness (backend + table + creds):
 - **DEV** — ready. (`question_verification` was enabled here for testing.) `assessment_auto_reminder` row seeded disabled 2026-08-06.
 - **UAT** — ready (2026-07-10). `assessment_auto_reminder` row seeded disabled 2026-08-06.
 - `assessment_opening_reminder` — DEV + UAT seeded and **enabled** 2026-11-02; PROD pending.
-- **PROD** — **pending** (backend + `cron_config` table + QM creds not yet deployed).
+- **PROD** — `cron_config` table exists. 2026-11-30: `aptitude_gen` and `question_verification` **enabled**
+  (generator + LLM verifier; generated questions go live only after verification). `aptitude_topup` row and
+  `settings` column **not yet** on PROD.
