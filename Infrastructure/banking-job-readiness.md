@@ -5975,7 +5975,7 @@ UAT received this change on 28 November 2026 at revision `96627c952`, with rollb
 
 Production v1.1.67 went live at 15:50 UTC on 28 November 2026 at commit `8a3705ab1`. The same browser test passed against the deployed frontend. Signed-out profile links opened sign-in, and a read-only database check confirmed the academic profile columns, row-level security policies and authenticated access. The release changed the frontend only. The production rollback snapshot is `/data/backups/prod-ids-parent-20261128T155011Z`. [GitHub release v1.1.67](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.67)
 
-## Generate Topics with AI: valid partial batches stay reviewable (UAT, 2026-12-01)
+## Generate Topics with AI: valid partial batches stay reviewable (UAT + PROD, 2026-12-01)
 
 Trainer Journey → Curriculum Setup → Modules and Admin → Modules both call
 `generate-topics`. A 120-minute module now requests four full lessons (the bounded range is
@@ -6000,3 +6000,10 @@ UAT is live at GitHub commit `4f0556782b0695ed08ed58b80451e58e8fa2e513`, snapsho
 contains the partial-batch guard and the public bundle contains the required-description guidance.
 Focused regression coverage: 25 tests for batch sizing, grounding rejection, partial-return
 handling, CSP-safe audio URLs, and interrupted playback.
+
+PROD is release [`v1.1.74`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.74),
+commit `24dc9f46a1002faf8332fdb076eb951c8f1fcebe`, bundle `index-Dw98_rUW.js`; rollback snapshot
+`/data/backups/prod-topic-generation-422-20261201T113332Z`. The release contains only the seven
+topic-generation and regression-test files, no migration and none of the held student-LMS or
+video-watch code. The live function source, entry bundle, environment-origin audit and anonymous
+authentication gate were checked after activation.
