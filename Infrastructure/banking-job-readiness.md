@@ -56,6 +56,17 @@ Check: `ENV=uat|prod node ~/banking-checks/module-group-headings-20261127/ui.cjs
 
 GitHub: the Banking publish credential that expired on 11-27 was replaced by the DEV `gh` account (push via `https://x-access-token:$(gh auth token)@github.com/...`). `UAT`, `release/prod-v1.1`, `fix/lms-idle-timeout-60m` and tags `v1.1.59`–`v1.1.61` are now on GitHub. `Development` does not have the idle-timeout commit `2e14d6274` yet.
 
+## AI Module duration and incremental topic generation (UAT, 2026-12-01)
+
+Trainer Journey → Curriculum Setup → **Modules** now keeps the trainer's selected **Overall Learning Time** as the module target rather than replacing it with the AI-returned topic-time sum. The control supports 60–240 minutes in five-minute steps; the chosen value is saved to `admin_modules.learning_minutes` and the formatted `duration`. The separate topic-draft total remains visible so a trainer can refine individual topic estimates without accidentally changing the requested module duration.
+
+- Initial generation, generation from an existing module's curriculum resources, and **Add AI Topic** all send `overallLearningMinutes` to `generate-topics`. The maker is asked to distribute topic time approximately across that target, within 20–60 minutes per topic.
+- **Add AI Topic** creates one source-grounded topic through the existing maker/checker function; it does not append an empty client-side row. The client sends existing titles, the prompt asks the maker not to repeat or substantially overlap them, and the function rejects an exact duplicate title before it can be saved.
+- A failed regeneration no longer clears the existing draft. The UI prevents overlapping requests, displays an accessible progress message (generation can take up to three minutes), and presents a user-facing error rather than silently retaining a spinner.
+- No schema migration or new AI provider/task is required. This continues to use the established `generate-topics` maker/checker path and its configured provider deadline.
+
+GitHub **`UAT`** and live UAT are at `9a688bdd1` (snapshot `~/banking-sb/snapshots/20261201T123908Z`; entry bundle `index-MjNQYEnp.js`, lazy module chunk `AIModuleCreator-X45uHeL0.js`). Targeted topic-generation and quality tests passed 11/11, TypeScript passed, the deployed component/function hashes match the release, `generate-topics` CORS preflight returned 200, and the protected Trainer Modules route loaded to sign-in with no browser JavaScript errors. PROD promotion is tracked separately.
+
 ## LMS idle logout on UAT and PROD (2026-11-27)
 
 Candidates, trainers, institute users and admins see a warning after 58 minutes of inactivity. After 60 idle minutes the LMS signs the user out of that browser. User input, visible native media playback or **Continue session** restarts the timer. Tabs for the same account share the last activity time.
