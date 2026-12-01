@@ -17,6 +17,14 @@ The admin account selectors share one role catalogue. Selecting a registered `in
 
 Create User and Edit User accept complete saved location addresses, including the city suffix; the obsolete 100-character limit no longer rejects valid Location Master values. The shared profile validator also permits these addresses in My Profile. No address text is truncated. Create User shows the reason it is disabled (missing/invalid identity fields, organization loading, role/department eligibility or incomplete new-location details), and entered field errors appear immediately. Editing shows live field errors as well.
 
+## Create User organisation filter (UAT 2026-12-01)
+
+**Admin → Users & Roles → All Users → Create New User** has a compact, keyboard-accessible **All / Institute / Corporate** segmented selector beside the **Institute / Corporate** field. It defaults to **All**, so existing creation flows are unchanged. Selecting a type filters only the field's existing-organisation suggestions; it does not clear an already selected organisation or prevent free-text entry. Legacy rows without `institutes.organization_type` are treated as Institute / University, matching the existing role rules.
+
+When an administrator types a genuinely new organisation, the selected type is persisted with it (`Institute` under All/Institute, `corporate` under Corporate), so later admin suggestions and role eligibility use the same classification. The selector uses native radio semantics and an `aria-live` status for the current filter.
+
+UAT is live at `f5497ae5a` (bundle `index-BFDHIX8Z.js`; snapshot `~/banking-sb/snapshots/20261201T033811Z`). The signed-in browser check verified that Corporate shows a real corporate organisation but not an institute, and Institute does the reverse, with no page or `/sb` API errors. Targeted component coverage is in `src/test/managedRoleSelectors.test.tsx`.
+
 The combined admin Users page renders 50 candidate rows per page. Search, CSV export and bulk selection continue to cover all matching candidates; the count shows selections across pages. This prevents a large roster from blocking the role controls above it. Missing legacy name/email/contact values are normalized on roster load; unmatched searches no longer crash on null email addresses.
 
 ## Account and authorization wiring
