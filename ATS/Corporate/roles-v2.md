@@ -116,7 +116,7 @@ Code: corporate-node DEV `ee5f352d` / UAT `5f6182bc`; admin-node DEV `4cb6da1` /
 
 ## Contact-only application form and screening (since 2026-11-19, DEV + UAT)
 
-New roles start with **First Name, Last Name, Primary Email Address and Mobile Number**, retaining the server's question IDs and validation. Selecting a PluginLive template loads its full questions; company templates retain their saved questions. Reset returns to the four contact fields. Resumed drafts and edited roles keep their saved forms. A CV remains required when the recruiter includes a required upload question.
+New roles start on the **suggested PluginLive template's full question set** (the role's `pickTemplateType`, ticked in "Use a template"; since 2026-12-01, corporate-react-v2 DEV `5a02337` / UAT `b38645c`, PROD pending — before that only First Name, Last Name, Primary Email Address and Mobile Number). Picking another type loads its full questions; company templates retain their saved questions. Reset returns to the suggested template. A draft saved on the old bare four-field start (`isBareContactForm`) opens on the suggested template; drafts with the recruiter's own questions and roles being edited keep their saved form. Resumed drafts and edited roles keep their saved forms. A CV remains required when the recruiter includes a required upload question.
 
 **Which PluginLive template a new form starts on** (`pickTemplateType`, `src/lib/roles/applicationForm.ts`) follows the role until the recruiter picks one from "Use a template": every picked degree a diploma (master names like "Ug Diploma", "Diploma In Technology"; post-graduate diplomas excluded — the same regex as corporate-node `defaultTemplateType`) → DIPLOMA; every picked degree ITI ("ITI", "Industrial Training Institute") → ITI; with no degree picked, Educational qualifications only "Diploma" → DIPLOMA, only "ITI" → ITI; otherwise by experience (fresher → OFF_CAMPUS_FRESHER, experienced → EXPERIENCED, both → OFF_CAMPUS_BOTH). The chosen type is saved with the form. Before 2026-11-27 the rule compared the degree to exactly "Diploma", so master-catalogue names never switched it (corporate-react-v2 DEV `75cf0f4` / UAT `747ab25`; PROD pending).
 
@@ -868,3 +868,8 @@ Design port (corporate-react-v2 `4c4d472` + `18dbf3f`, Abhimanyu) plus the backe
   candidates still on that stage and not closed. No schema change. UI: "Scheduled — link goes out at the set start time".
 - Commits: corporate-node DEV `68c4f36f` / UAT `81f7a284`; corporate-react-v2 DEV `e3d16eb` / UAT `53d64f4`,
   `40edc78`, `46f9615`.
+
+## Apply page: College field only with invited colleges (since 2026-12-01, DEV + UAT; PROD pending)
+
+The general apply link of an on-campus role asks "College" (dropdown of invited colleges + college search + "Others") **only when the role has invited colleges** (`invitedCampusesToAsk`, corporate-node `RoleApplyService.js`, DEV `c6dffed1` / UAT `ef901ac0`). With none invited, `GET /public/roles/v2/:id/apply` returns `collegeSearch: false`, `campuses: []`, the frontend hides the field, and submit skips the college check — such applicants have no college recorded. Off-campus roles and per-college (`?c=`) links are unchanged. Before this, an on-campus role with no invites showed a required College dropdown holding only "Others". Test: `test/roleApplyCollegeAsk.spec.js`.
+
