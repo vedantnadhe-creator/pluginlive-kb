@@ -133,7 +133,7 @@ removing it is open. Migration `20261117090000_pluginlive_oauth_codes` (DB-Scrip
 
 ## ATS training assignment (`ats-training`, DEV + UAT 2026-11-17, PROD pending)
 
-Edge function used by corporate-node to list trainings and enrol hires; see `ATS/Corporate/roles-v2.md` "Assign Training". Secret `ATS_SHARED_KEY` in `~/lmsv2-sb/functions-secrets.env` (DEV also `CANDIDATE_SITE_URL` for the welcome-email link; UAT falls back to `SITE_URL`). Reached by corporate-node on `172.17.0.1:8240`. Learners it creates carry `students.metadata.source = 'ats'`; corporates it creates have `notes` "Created from the PluginLive ATS".
+Edge function used by corporate-node to list trainings and enrol hires; see `ATS/Corporate/roles-v2.md` "Assign Training". Since 2026-12-02 (DEV + UAT) it also serves the corporate Trainings page: routes `structure`, `progress`, `learner`, `report`, `remind` and `catalogue {withStructure}`, computing progress with the student LMS rules in `supabase/functions/_shared/lms-progress` (see `ATS/Corporate/trainings-v2.md`). Chapter quizzes record `coach_quiz_sessions.scope`. Secret `ATS_SHARED_KEY` in `~/lmsv2-sb/functions-secrets.env` (DEV also `CANDIDATE_SITE_URL` for the welcome-email link; UAT falls back to `SITE_URL`). Reached by corporate-node on `172.17.0.1:8240`. Learners it creates carry `students.metadata.source = 'ats'`; corporates it creates have `notes` "Created from the PluginLive ATS".
 
 ## Hosts, deploy and gotchas after the 2026-11-18 move (DEV + UAT)
 
