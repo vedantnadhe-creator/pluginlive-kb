@@ -174,6 +174,13 @@ corporate-node DEV `c6ab73ed..bf1278ce`, UAT `4b20e2ed` (7 cherry-picks); corpor
 - **Activity log**: close / reopen record `role.closed` / `role.reopened` ("Reopened the role, open until …"); PROD's `update_job_roles_trigger` logs every job_roles update twice into `job_roles_log`, so the feed keeps one row per moment and drops log rows within 15 s of a recorded event. Actor: RoleWriteService / bulk / workflow now read the token's `_id`; the feed names actors from `user_management.users` — "You" only when `actor_id` is the viewer, else the name, else "A team member" (older events without an actor). `type=you` filters to the viewer (the You tab).
 - **Candidate journey** (assessment-react-v2 `src/lib/candidateTitle.ts`): titles drop corporate-node's internal " · <8 hex>" suffix (re-sent stage setup / part stage id).
 
+## Fixes 2026-12-02 (DEV + UAT)
+
+corporate-react-v2 DEV `438a83d`, UAT `44f6cc7`. PROD pending.
+
+- **Candidates table, Current stage**: the status line under the stage name (e.g. "Scheduled — link goes out at the set start time") wraps instead of being cut with an ellipsis (`role-page.css` `.appl-stage > .appl-who__sub`).
+- **Create role, Generate JD with AI on typed text**: when the role has no title yet, the title guessed from the typed line is no longer written above the generated JD — the draft replaces the typed brief (`useCreateRoleForm.generateJd` passes an empty title to `_generatedJd.formatGeneratedJd`, which then prepends nothing). With a real role title it still goes first. Roles saved before this keep the typed line until edited.
+
 ## Moving a candidate back
 
 Move to a Stage warns on a move to an earlier stage, and says when an assessment goes out again. A move back to an assessment round the candidate already has a row on resends it (`resendMapIdFor`, `resendStageAssessment`): the assessment window is extended if needed, then admin-node `resendInvites` with a selection resets the attempt and re-invites. admin-node archives the old attempt first, but its score leaves the screens. The resend runs before anything moves, so a failure leaves the candidate where they were. Forward moves, same-stage moves, and human or screening rounds send nothing. Moving forward to a round they left reactivates it with no new invite.
