@@ -28,6 +28,7 @@ Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive
 - `messaging-on.py` force-syncs ExternalSecrets before the new Vault version is CURRENT, so the pods kept old values.
   Fix used: re-annotate `force-sync` on the ExternalSecret, then `rollout restart` (verify in the pod).
 - Browsers with a connection still open to the old IP see the maintenance page until they reconnect (flush Chrome sockets / DNS).
+- **Stale-client bridge (2026-12-02 13:47 IST):** users kept hitting the maintenance page hours after the DNS move (long-lived HTTP/2 connections kept alive by the 30 s heartbeat, or office DNS caches). Old PROD `pl-maintenance` (ns `api` + `frontend`) now **reverse-proxies** the 16 v2 hosts to `https://130.210.5.156` (Host + SNI preserved, `proxy_ssl_session_reuse off` — with reuse on, nginx resumes one host's TLS session for another and gets "certificate does not match" 502s). Writes land in the v2 DB; the old DB stays frozen. Hosts not on v2 (e.g. `vector-search.prod`) still get the 503 page. Revert: re-apply `~/golive/pl-maintenance-cm-{api,frontend}-20261202T081650Z.yaml` + `rollout restart deploy/pl-maintenance`. Remove when old PROD is decommissioned. Note: a rollback must revert this first, or old-IP traffic keeps going to v2.
 - Between 01:50 and 02:04 a few requests hung 10 s (ingress upstream connect 5 s timeout ×2 to pods on node 10.40.2.230) during the frontend swap; none after.
 
 **Still open after go-live**
