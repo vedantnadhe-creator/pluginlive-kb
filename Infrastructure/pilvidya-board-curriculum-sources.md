@@ -1,13 +1,28 @@
 # PilVidya (aividya) — Board curriculum: official sources
 
-Status as of 2026-11-17: live on UAT (`ddb480ec`, branch `feat/chat-simulations`). Source file `supabase/seed/official_curriculum_2026_27_sources.json` and generator `official_curriculum_2026_27_topics.py`; both were renamed from `cbse_2026_27_*`. The latest migration is `20261203030000_official_curriculum_topics_languages_icse.sql`. There is no PilVidya PROD deployment.
+The 2026–27 shared state-board catalogue was published on Aividya UAT on 2 December 2026. The national-board source register is `supabase/seed/official_curriculum_2026_27_sources.json`. Its generator is `official_curriculum_2026_27_topics.py`.
 
 ## Where a student's subjects and topics come from
 
-- Global topics live in `curriculum_topics` (`is_global = true`, keyed by `board`, `class_level`, `subject`).
-- A school's own rows (`school_id`) add to them. Examples: the state language (Tamil for a Tamil Nadu school, from the TN textbook corporation), and books published through the school curriculum agent (`build_id`).
-- Robo Teacher, Portion Tracker, Worksheets, Robo Classes and AI Coach list whatever these rows contain for the student's board and class.
-- My Curriculum (`/student/curriculum`) also adds generic "NEP 2020 default" topics from `nep2020DefaultMapping.ts`. It now does this **only for subjects that have no verified source**. A subject with any `textbook_verified` row or a school build shows only those rows.
+- State-board students at participating schools receive the syllabus for the state on their school record, their class and academic year. New schools inherit the same books as soon as their board and state are set. A verified book published by the school takes precedence for its subject.
+- Shared state chapters have a stable topic ID, a state code, a source version, a textbook and a chapter number. The state resolver excludes generic state rows and chapters from other boards or years. An uncovered class opens with a message in My Curriculum.
+- CBSE and other national boards use their board-wide defaults and school-published books. My Curriculum can supplement subjects that have no verified book with their existing NEP defaults.
+
+## State-board coverage on UAT
+
+The one-time 2026–27 publication created 377 approved textbook versions and 3,198 chapter headings. Each book links to the board or publisher and to the evidence used to accept its edition. Google Books was used for bibliographic discovery. Three Gujarat books had exact ISBN matches and carry Google Books links. Chapter order and titles come from the board or publisher source.
+
+| Board | Classes with at least one verified book | Books | Chapters |
+| --- | --- | ---: | ---: |
+| Tamil Nadu | 4–12 | 104 | 926 |
+| Karnataka | 1–5, 7–8 | 53 | 368 |
+| Telangana | 1–10 | 21 | 373 |
+| Andhra Pradesh | 1–10 | 148 | 963 |
+| Maharashtra | 1–12 | 20 | 242 |
+| Gujarat | 1–6, 8–11 | 14 | 179 |
+| Kerala | 11 | 17 | 147 |
+
+Coverage is specific to a class, subject and medium. Maharashtra currently covers mathematics, including business mathematics. Gujarat and Karnataka cover mathematics and science in selected classes. A principal can add a missing authorised edition through School Operations → Curriculum Setup. The platform administrator can inspect each source in Curriculum Governance → Regular Curriculum. [UAT Curriculum Governance](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
 
 ## CBSE Classes 3-12, 2026-27 (official)
 
@@ -39,10 +54,10 @@ Status as of 2026-11-17: live on UAT (`ddb480ec`, branch `feat/chat-simulations`
   - Subjects: Maths, Physics, Chemistry, Biology, History & Civics (subject `history`, topics prefixed Civics: or History:), Geography, Economics, Computer Applications (subject `computer`), and English (Appendix I prescribed texts: Julius Caesar, Treasure Chest).
   - The ICSE 9-10 subject list now shows the separate sciences and humanities, not combined Science and Social.
   - cisce.org is behind Cloudflare: use a real browser (`curriculum-source/probe/cisce*.cjs`); its PDFs download with curl.
-- **Retired with no official source**: ICSE 6-8 (CISCE publishes no Class 6-8 syllabus) and State 6-10. These were all the copied CBSE Class 9 list.
+- The November release retired copied CBSE Class 9 rows from ICSE 6–8 and State 6–10. The state catalogue above supersedes the November coverage.
 - **Tamil Nadu State board books**: official source TN SCERT `https://scert.tnschools.gov.in/textbook` (EMIS e-learn list API, captured in `curriculum-source/tn/std*.json` for English-medium Classes 6-10).
   - The download sits behind a human arithmetic check, so it is not automated.
-  - To add State topics, download those PDFs manually, or have schools upload them through Curriculum Setup (school curriculum agent).
+  - For additional Tamil Nadu titles, the school can upload an authorised book through Curriculum Setup.
   - The site also has Tamil books for CBSE schools (for example `1st_Std_Tamil_CBSE.pdf`). That is the right source for the Tamil language subject, whose school rows are still generic placeholders.
 - UAT: retired rows: cbse 408, icse 271, state 275. Backup: `curriculum-source/backups/global_topics_pre_lang_icse_*.csv`. Checks with `robo-ui-senior.cjs` all pass: CBSE 6 Hindi, Sanskrit and Maths; CBSE 12 AI, Hindi and PE; ICSE 10 Physics, Maths, History and English.
 
@@ -64,7 +79,7 @@ Status as of 2026-11-17: live on UAT (`ddb480ec`, branch `feat/chat-simulations`
 
 ## Open
 
-- State boards (Classes 6-10) have no global topics, and State 11-12 rows are still copies of the NCERT lists. Tamil Nadu needs its SCERT books, downloaded manually or uploaded per school. ICSE 6-8 has no public CISCE syllabus, so schools need to upload their books.
+- Some state-board classes, subjects and media still need verified editions. The table above records current coverage. ICSE 6–8 continues to use books supplied by schools.
 - About 15 open Robo assignments and 15 portion entries point at retired topics, so teachers need to reassign them.
 
 Related: [School curriculum agent](pilvidya-school-curriculum-agent.md), [Robo Teacher](pilvidya-robo-teacher.md).
@@ -76,7 +91,7 @@ Related: [School curriculum agent](pilvidya-school-curriculum-agent.md), [Robo T
 - Tamil Nadu: the official book lists (TN SCERT / EMIS, `scert.tnschools.gov.in/textbook`) are saved in `~/pilvidya-checks/curriculum-source/tn/std*.json` (English medium) and `std*_tm.json` (Tamil medium). Each download needs a human arithmetic check, so we don't automate it.
   - **State board Classes 6-10, English medium:** 6th and 7th Std Mathematics Term 1-3 and Science & Social Science Term 1-3; 8th Std English, Mathematics, Science and Social Science; 9th and 10th Std English, Mathematics, Science and Social Science.
   - **Tamil subject:** Tamil books for CBSE schools for Classes 1-7 (`<n>_Std_Tamil_CBSE.pdf`); for Classes 8-10 the Tamil books `8th Std Tamil.pdf`, `9th_Std_Tamil`, `10th_Tamil`.
-  - Once the PDFs are supplied, they are extracted the same way as NCERT. State rows must be scoped to Tamil Nadu schools (school rows, like the state language), because global `state` rows would apply to every state. State Class 6-10 topics stay hidden until then. State Class 11-12 keeps the NCERT-list copies (accepted).
+  - The December shared catalogue scopes Tamil Nadu chapters to Tamil Nadu state-board schools. Earlier generic senior-class rows retain their IDs for historical records and are excluded from curriculum selection in the seven participating states.
 
 ## Topic dropdowns show each topic once (`50621000`)
 

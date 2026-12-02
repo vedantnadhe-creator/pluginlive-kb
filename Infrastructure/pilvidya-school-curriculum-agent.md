@@ -1,6 +1,16 @@
 # PilVidya (aividya) — School curriculum agent
 
-LIVE on UAT 2026-11-17 (`eduspeak-india` branch `feat/chat-simulations`, `66192661` + fixes `ac70da77`, `6ab4d912`). PROD: not deployed.
+The platform's shared state-board catalogue and the school-specific textbook workflow are available on Aividya UAT.
+
+## Publish the shared Regular Curriculum
+
+Platform admins open **Curriculum Governance → Regular Curriculum**. Choose a state and class to inspect textbooks, ordered chapter headings and edition evidence. Search Google Books by state, class, subject and medium for bibliographic references. **Publish reviewed curriculum** publishes the entire reviewed seven-state catalogue in one transaction. [Open Curriculum Governance on UAT](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
+
+On 2 December 2026 the admin publication approved 377 textbooks and 3,198 chapter headings for 2026–27. Existing and new state-board schools inherit the relevant chapters by state, class and subject. A school's own published, verified textbook for the same state, year, class and subject takes precedence. School principals can continue to manage their own books through Curriculum Setup. [Coverage by board](pilvidya-board-curriculum-sources.md#state-board-coverage-on-uat)
+
+The agent actions `regular_state_coverage`, `regular_state_books`, `search_state_google_books` and `publish_regular_state_defaults` use platform-admin access. Device-session students read their assigned syllabus with `student_regular_syllabus`. Staff curriculum tools and the learning agents use the same `regular_curriculum_topics` selection rules. Republication preserves existing topic IDs and withdraws editions removed from the reviewed catalogue. The migration is `20261205010000_shared_state_regular_curriculum.sql`.
+
+UAT verification on 2 December matched every published chapter to the reviewed catalogue, including its state, class, subject, medium, title, chapter order and edition evidence. A Maharashtra Class 10 student and teacher both opened the same mathematics chapter. Karnataka Class 10 displayed the missing-syllabus message on arrival. Temporary new schools in all seven states inherited the correct board defaults. [Curriculum release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/cd6938ad84f1bb910954452c3f6178a486468e97) · [Student screen fix](https://github.com/PluginLive-Technologies/eduspeak-india/commit/6c488f79444339c2dbed1a1c62fd355a92ec3d78)
 
 ## What it does
 **School Operations → Curriculum Setup** (principal of the school, or a platform admin for the school picked in School Operations;
