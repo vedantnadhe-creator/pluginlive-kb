@@ -17,6 +17,16 @@ same completion and chapters as the learner's dashboard.
   (Until 2026-12-02 export/reminder used the Assessment permissions `downloadReports`/`remindCandidates`; corporates without
   Assessments could never use them.)
 
+## Assign Training (Trainings page) and the sidebar count
+
+- **Sidebar:** the Trainings item shows the number of training rows (`GET trainings/assigned/count`, database only, no LMS call).
+- **Picker:** a search box over the LMS library, grouped **Programmes** / **Courses** with course/chapter count and duration.
+- **Candidate sheet:** `.xlsx` or `.csv`, header row first, **Email required** (headers like Email, Email ID, Mail ID), **Name
+  optional** (email local part when empty), other columns ignored, up to 500 people; rows without a valid email are skipped and
+  shown after parsing; people already on the training are not added twice. "Download sample sheet" gives a Name,Email CSV.
+  Parsed by the shared candidate-sheet parser (admin-node `parseCandidateSheet`). (corporate-react-v2 DEV `c27fd8a` / UAT `9678798`,
+  corporate-node DEV `d0685551` / UAT `ad98b1be`, 2026-12-02.)
+
 ## What a "training" is
 
 One row = one assigned item from one source: an LMS **module** (one course) or **programme** (`module_groups`, several courses in
