@@ -410,6 +410,11 @@ profile**: an applicant without a snapshot would show blank profile fields and d
 
 - Profile-based filters (frozen): gender, institute, degree, department, passing year, marks per level, skills (must hold all),
   age, experience. Degree/department match on text, case-insensitive.
+- **Marks per level** (since 2026-12-03, DEV + UAT; PROD pending) = the profile's education / current-course marks, with
+  the apply form's `10th marks in` / `12th marks in` / `ug marks in` / `pg marks in` answers (0–100, numeric) filling any
+  level the profile lacks (`FORM_MARK_LEVELS` in `RoleApplicantsV2`; profile wins on a clash). The Minimum marks pane
+  lists the role's configured levels **plus** every level any candidate carries, ordered 10th, 12th, Diploma, UG, PG —
+  before, a role with only a UG minimum showed only UG although the form collected 10th/12th.
 - Application-based filters (live): search, stage, fit, score, applied date, form answers.
 - **Gender** = the frozen profile gender, else the apply form's `gender` answer (`FORM_ANSWER_SQL("gender")` over
   `job_role_response`). The drawer already showed the form answer, so a candidate whose profile had no gender showed "Male" in
@@ -436,7 +441,8 @@ corporate-react-v2 DEV `19e95af` + `a11d16c` / UAT `cdd7f52` + `78ce204`. PROD p
 
 The Location pane (and Degree & Department) scrolls inside the filter panel: `.fp-custom:has(> .dept-tree)` is a flex
 column in `styles/ds/app.css`, so the `.dept-tree` gets a bounded height. Before 2026-11-20 a long list was clipped at the
-panel's bottom with no scrollbar (corporate-react-v2 DEV `688bf01`, UAT `d0f724c`).
+panel's bottom with no scrollbar (corporate-react-v2 DEV `688bf01`, UAT `d0f724c`). Since 2026-12-03 every custom pane
+scrolls (`.fp-custom { overflow-y: auto }`): Score's per-assessment sliders, Arrears and Minimum marks were cut off.
 
 **Role header location tag** (`RoleMetaTags.tsx`): first location + "+N more" (all in a popover). With no location a
 Complete role shows a muted "Location not set"; a Quick Evaluation role (`mode: "quick"` from the role detail GET) shows no
@@ -860,6 +866,14 @@ sends the dialog's default for this role (`InviteTemplateModal.defaultTemplate`,
 saved on the role, so later Manage institutes invites and reminders use it too. corporate-node `inviteCopy`'s fallback
 (roles with no template, e.g. older ones) uses the same subject/body without the terms lines. corporate-node DEV
 `53b2717a` / UAT `f471a421`; corporate-react-v2 DEV `bdb286a` / UAT `db84ecd`.
+
+**Show CTC off hides pay in campus mails (since 2026-12-03, DEV + UAT; PROD pending).** With the role's `show_ctc =
+false`, the wizard / Manage Invites default invite and the reminder default leave out the *Compensation* line, and
+corporate-node `emailCampus({ showCtc })` strips any `Compensation:` / `CTC:` / `Stipend:` / `Salary:` line from the body
+before sending — so a template saved before the toggle was turned off doesn't leak it either. All three send paths
+pass it: publish / large invite (`RoleWriteService`, from the job_roles row), Manage institutes invite and reminder
+(`getRoleContext` now returns `showCtc`). corporate-node DEV `c7d3b628` / UAT `df9a1bc7`; corporate-react-v2 DEV
+`4728f7ba` / UAT `51243fd6`.
 
 ## Invite review, application deadline, assessment start (since 2026-11-27, DEV + UAT; PROD pending)
 
