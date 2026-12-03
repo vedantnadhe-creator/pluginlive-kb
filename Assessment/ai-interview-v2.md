@@ -214,6 +214,12 @@ recorded activity (above); a row without instructions keeps the fully generated 
   `BankInvalid` → retried once, then the plan fails (422) — never silently planned as an activity. Customer lines are
   stored as `A customer says: "…" How will you respond?`. A scenario keeps `narration` (the customer's words) and
   `recall` (its questions). The voice block carries `bank`; `candidateBlock` strips it from the candidate app.
+  When the model returns a scenario with `recall: []`, `_recall_written_after` takes the numbered questions written
+  right after the narration ("Ask later: 1. … 2. …", "1) … 2) …", blank lines before them allowed; the first other
+  line ends them), and drops plain question items that repeat them. Only with no such questions does the plan fail
+  (since 2026-12-03, fastapi DEV `647f6be` / UAT `8ecc648`; PROD pending). PROD 2026-12-03: the Bajaj mixer-grinder
+  scenario came back without recall twice, the Complete AI Interview plan failed and the invite never went out
+  (`assessment_assignment_items.status = failed`; corporate still showed the dispatch as sent).
 - **Count**: the recruiter's row count; Auto = 8 (AI Interview's default), split across parameters by weight. v2
   follows row counts past v1's 15-question cap (up to 50).
 - **Mapping**: admin-node writes the bank questions to `ai_interview_config.sample_questions` and computes the v1

@@ -529,7 +529,10 @@ PROD pending for all.
   `pl:<jrimId>` or the campus's Tally form id → `job_role_institute_map.institute_campus_id`), falling back to the
   student's own campus; on an existing row it overwrites the campus only when an invite campus is found. Manage
   institutes' applicant count reads that column. Rows written before (UAT: 25 of 26 per-campus applications) were NOT
-  backfilled. A general-link "Select Your College" pick is still not attributed.
+  backfilled. **A general-link "Select Your College" pick of an invited college** is attributed since 2026-12-03 (DEV +
+  UAT; PROD pending): `RoleApplyService.submitApplication` files it as that campus's link (`tally_form_id =
+  pl:<jrimId>`, `listInvitedCampuses` returns `jrimId`), so the Institute column shows it. "Other" and colleges found
+  by search (not invited) are still not attributed.
 - **Add Custom Filter offers a recruiter's own "skills" question.** `skills?` left the `COVERED` list
   (`RoleCandidateFilters.tsx`): the built-in Skills filter matches the role's skills against the profile, never answers.
 - **One-shot dialogs.** `?setup=1` (open evaluation setup after create / duplicate) is removed from the URL once used.
@@ -607,8 +610,11 @@ no jrsm stage, no AI match, no screening verdict, no Auto-Pilot advance/close �
   strong fits advance to the next stage and weak ones close; off, all are held for the recruiter. A move into
   Screening queues the role's screening pass at once (`moveApplicantsAndScreen` in `evaluation/index.js`). Before,
   every applicant was auto-screened and a manual move into Screening made the candidate "settled" — never screened.
-- **Quick Evaluation** (`evaluation_workflows.mode = 'quick'`: the recruiter picked the candidates and pressed Start
-  evaluation) keeps the old behaviour: no Screening → straight to stage 1; Screening → every applicant screened.
+- **Quick Evaluation** (`evaluation_workflows.mode = 'quick'`): with a Screening stage every applicant is still
+  screened. **With no Screening stage, applicants wait in Applied like a full role** (since 2026-12-03, DEV + UAT;
+  PROD pending): moving to round 1 is always the recruiter's Move / Advance, including candidates already on the role
+  at Start evaluation. Before, `advanceScreening.sendToFirstStage` sent every new applicant to stage 1 on its own
+  (PROD 2026-12-03: a bulk-uploaded candidate got the Multiple Assessments invite with nobody choosing).
 corporate-node DEV `a4b4cb3f` + `1059fa5b` / UAT `4ad328ea` + `28a0d213`.
 
 **Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending).** On the role page an
@@ -874,6 +880,12 @@ Design port (corporate-react-v2 `4c4d472` + `18dbf3f`, Abhimanyu) plus the backe
   `external_ref.scheduledFor` instead of sending (`scheduledStart.scheduledStartOf`: N days after at HH:MM; time only →
   next HH:MM; days only → N×24 h). The 5-min `advance.role` pass (`advance.sendDueScheduled`) sends due rows only to
   candidates still on that stage and not closed. No schema change. UI: "Scheduled — link goes out at the set start time".
+  **Editing the start re-times waiting links** (since 2026-12-03, DEV + UAT; PROD pending): saving a live workflow
+  (`onWorkflowUpdated` → `advance.rescheduleWaiting`) recomputes `scheduledFor` for every `scheduled` row from when the
+  candidate reached the stage (`external_ref.queuedAt`, else the row's `updated_at`); a start now in the past or
+  removed is due on the next pass. Only rows still `scheduled` are touched (`roundsRepository.retimeScheduledDispatch`),
+  so a link already sent is never re-sent. Before, an edit left waiting links on the old time (PROD 2026-12-03:
+  queued for 21:00, start changed to next day 10:08, link still went at 21:00).
 - Commits: corporate-node DEV `68c4f36f` / UAT `81f7a284`; corporate-react-v2 DEV `e3d16eb` / UAT `53d64f4`,
   `40edc78`, `46f9615`.
 
@@ -889,3 +901,13 @@ The role page still holds the whole candidate list in the browser (filters, coun
 - **Backend** (`RoleApplicantsV2.listApplicants`): with no filters, the page's ids come straight off `job_role_student_map` (`ORDER BY COALESCE(applied_date, created_at) DESC NULLS LAST, id` — the same order as before) and only those rows go through the CTE (`baseCte("$2")`); the total is a plain count. A filtered call still pages over the full CTE. `facets` are computed on the first page only (`null` on page 2+; the frontend never reads them). Round results load for the page's candidates only (`scores.loadRoundResults(roleId, jrsmIds)`). Old and new output are byte-identical (checked on DEV roles).
 - **Frontend** (`useApplicants(roleId, { progressive: true })` on the role page): page 1 renders at once and later pages stream in, with "Loading candidates… X of N. Counts, filters and select-all cover everyone once loaded." While it loads, the select-all checkbox and "Select all N" are disabled, so a bulk action never covers a partial list; ticking rows one by one, Export Sheet and the other bulk actions work as before. A refresh (live events, actions) swaps the full list in at once; a superseded load is aborted. The Evaluation page still waits for the full list. Test: `npm run test:applicants-paging`.
 - corporate-node DEV `574df99b` / UAT `38c4ef59`; corporate-react-v2 DEV `013f69b` / UAT `e6f4872`. PROD pending — ship both together.
+
+## Rejecting from Applied (since 2026-12-03, DEV + UAT; PROD pending)
+
+A dispatch row needs a stage, so Move → Not selected for a candidate in **Applied** (no current stage) files the
+`rejected` row under the Screening stage or stage 1, marked `external_ref.rejectedInApplied = true`
+(`advance.moveApplicants` → `dispatch.rejectApplicant({ inApplied })`). The candidate list (`RoleApplicantsV2`,
+`IN_APPLIED_REJECT_SQL`) gives such a row no stage, so the table reads **Rejected — At Applied** and the row is not
+counted under that stage; the activity event says stage "Applied". Before, it read "At HR Interview" (the first stage).
+Moving the candidate back to a stage later works as before. corporate-node DEV `4a9a35aa` / UAT `84b0ca31` (same
+commit carries the Quick Evaluation, Assessment start and general-link college changes above).
