@@ -1,6 +1,6 @@
 # Banking LMS — College curriculum agent
 
-The LMS v1 Academic Curriculum is live on UAT and PROD. UAT introduced subject-first lessons in `a6711bd2e` and passed the role tests again at `5a7a5675f` on 2026-12-03. PROD serves `1e9547122` on `release/prod-v1.1`. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.80](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.80)
+The LMS v1 Academic Curriculum is live on UAT at `b96dff7e5` and on PROD at `4e3e3966b`. Learners can restart narration after interrupting playback in Read or Board. The subject-first curriculum originally shipped on UAT in `a6711bd2e` and on PROD in v1.1.80. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.81](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.81)
 
 SRM Python's 49 approved topic packages and their files are published in both environments.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,

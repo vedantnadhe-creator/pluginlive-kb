@@ -18,6 +18,21 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Trainer assessment filters and learner navigation (3 December 2026)
+
+In Trainer Portal → Assessments & Mapping → Create Assessment, Combined and Domain both list a Banking assessment when its module belongs to the Banking domain. This also works for modules held only in the admin catalog with an older `both` track. The module, creator and role filters keep their selections across tabs. A production database check found four published assessments for the reported trainer in the Banking domain and TNS - Curriculum group, including **NBFC and Social Thinking**.
+
+Academic Curriculum handles cancellation while Read or Board audio is starting, so the learner can play it again. Student progress and notification channels release on page exit, rejoin on a back-forward cache restore, and refresh after a missed connection. The release changed the frontend and required no database migration.
+
+| Environment | GitHub revision | Served bundle | Rollback snapshot on the environment VM |
+| --- | --- | --- | --- |
+| UAT | [b96dff7e5](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/b96dff7e52f06b6f35e81077504efecc56f5ef5a) | `index-BMjmy_Od.js` | `~/banking-sb/snapshots/20261203T180906Z` |
+| PROD | [v1.1.81](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.81) at `4e3e3966b` | `index-bg6M9deQ.js` | `/data/backups/prod-assessment-navigation-20261203T181732Z` |
+
+Signed-in Chromium tests passed as Student, Trainer and Principal in both environments. The trainer filtered a private Banking assessment by module, author and role. It appeared in Combined and Domain and disappeared in Tech. The student interrupted a browser audio sample, played it again, paused Board narration, saved a 1/1 quiz result, and returned to Trainer Curriculum using Back. Both staff roles previewed the published lesson. The temporary accounts, institute, assessment and module were removed after testing.
+
+Production acknowledged the student's realtime subscription again after Back reloaded the page. A separate Chromium regression restored the document from the back-forward cache, confirmed a fresh subscription and received a subsequent progress update. A WAV fixture supplied the narration for the playback timing check.
+
 ## Separate v2 app at `/v2` — lmsv2 (2026-11-16)
 
 `https://<banking host>/v2/` (DEV, UAT, and `lms.pluginlive.com/v2` on PROD) is **not this app**: it is `lmsv2`, a separate copy with its own repo (`PluginLive-Technologies/lmsv2`), stack (`lmsv2-sb-*`), database and files. The banking nginx sites only `include snippets/lmsv2-v2.conf`. Do not deploy banking code to `/v2` or lmsv2 code to `/`. See [lmsv2.md](lmsv2.md).
