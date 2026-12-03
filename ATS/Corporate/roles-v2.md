@@ -954,3 +954,12 @@ also reads "N YOE", "N years of experience" and "Experience: N years" → Experi
 `~/jev-qa/checks/corp-jd-generate-experience.mjs` PASS on DEV and UAT. UAT JD drafts take 18–28 s on gemini-3.8-flash
 (task `pl/corporate-jd-generation`, 60 s limit); one of four test calls timed out at 60 s, since the gpt-6-luna fallback
 is dead on UAT.
+
+**Role title from a one-line brief (2026-12-03, DEV + UAT; PROD pending).** Typing "Full Stack Developer with 6 YOE" and
+pressing Generate left the Role title empty ("Untitled role") or a bad guess ("Full", "Role assessment"):
+`formatGeneratedJd` dropped the draft's first line (it repeated the typed brief) and the JD parser then guessed the
+title. Now the drafter writes the job title alone on line 1 (GENERATE_RULES item 1) and the wizard sets the Role title
+from it (`titleFromGeneratedJd` in `roles/new/_generatedJd.ts`, only when the title is still empty; strips an experience
+qualifier). corporate-node DEV `b5e33f55` / UAT `e4074685`; corporate-react-v2 DEV `5d10a4ef` / UAT `5315ddc3`. The
+browser check `corp-jd-generate-experience.mjs` now also requires title "Full Stack Developer", skills and no error toast:
+PASS on DEV and UAT.
