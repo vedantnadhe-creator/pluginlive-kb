@@ -1,9 +1,8 @@
 # Banking LMS — College curriculum agent
 
-Verified 2026-12-03. **UAT `a6711bd2e`** serves the subject-first curriculum and multilingual lessons.
-**Live PROD `7427cbf81`** serves tag **`v1.1.79`**. GitHub's `release/prod-v1.1` branch contains the tested curriculum candidate `1e9547122`. PROD:
-`https://lms.pluginlive.com/academic-curriculum`. SRM Python's 49 approved topic packages and
-their files are published in both environments; see the production scope below.
+The LMS v1 Academic Curriculum is live on UAT and PROD. UAT introduced subject-first lessons in `a6711bd2e` and passed the role tests again at `5a7a5675f` on 2026-12-03. PROD serves `1e9547122` on `release/prod-v1.1`. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.80](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.80)
+
+SRM Python's 49 approved topic packages and their files are published in both environments.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,
 `src/components/college/CurriculumAgentPanel.tsx`, `src/lib/curriculumAgentApi.ts`. Migrations `20261116150000_college_curriculum_agent.sql`,
 `20261116160000_curriculum_agent_offering_link_no_fk.sql` (DB-Scripts folder *Banking LMS College Mode*).
@@ -12,7 +11,7 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
-## College subject cards, lessons and multilingual voice (UAT, 2026-12-03)
+## College subject cards, lessons and multilingual voice (LMS v1 UAT and PROD, 2026-12-03)
 
 Students open **Academic Curriculum → My Curriculum**, select their semester subject, and choose **Open**, **Lessons**, **Practise** or **Robo Faculty** on a topic. Subject search covers approved lesson titles. The learner can resume their most recent lesson or revisit a quiz. Open follows **Learn → Example → Key points → Quiz → Done**. Done shows the lesson summary and any submitted quiz result. Reading and quiz submission save independently. A lesson with a quiz requires reading and a score of at least 60% for completion.
 
@@ -22,7 +21,9 @@ Trainers and Principals select a programme in **Academic curriculum → Preview 
 
 UAT release `a6711bd2e` applied the function-only migration `20261203153500_academic_curriculum_preview_and_index.sql`. Deployment snapshot `20261203T133251Z`, web bundle `index-CVL6ERQN.js`. Three password-authenticated Chromium journeys passed against UAT using a temporary QA college. The student played live Tamil audio in Board, Read and Robo Faculty, scored 1/1 and retained completion after reloading. Both staff previews left zero learner progress rows. The three temporary accounts and college were removed.
 
-On live PROD v1.1.79, separate Student, Trainer and Principal accounts successfully signed in. The student opened the existing semester lesson and submitted a scored quiz. The staff accounts opened the programme syllabus and the Principal also opened College overview. The temporary PROD accounts and college were removed. The new staff-preview RPC is absent on this version. The OCI v2 workflow's service list at `pl-oci-v2-infra/release-v2` commit `bc70375` has no entry for the standalone Banking LMS.
+The standalone LMS v1 production release upgraded `v1.1.79` to `v1.1.80` on `lms.pluginlive.com`. The production bundle is `index-eOYc1qdb.js`. The function migration and its rollback were rehearsed against `banking_prod`, and all 13 installed Edge Function source files matched the release. The rollback snapshot is `/data/backups/prod-academic-curriculum-voice-20261203T140335Z`. It includes the previous frontend, Edge Functions, database backup and the previous curriculum function definitions.
+
+Signed-in Chromium checks passed on PROD and on the subsequent UAT build `5a7a5675f`. The student opened a subject, played Tamil Board and Read narration, completed the five steps, scored 1/1, reloaded with progress retained, reopened practice, and received a spoken Tamil Robo Faculty reply. An assigned Trainer and a Principal previewed the published lesson, quiz and summary. The Principal also opened College overview. The database confirmed one completed student attempt and zero staff progress rows for the test lesson. Short speech samples for all 14 Indian languages and Indian English decoded with a non-silent signal on both sites. The three temporary test accounts and the QA college were removed from each environment.
 
 ## Contributor draft creation and console hygiene (UAT + PROD, 2026-12-01)
 
