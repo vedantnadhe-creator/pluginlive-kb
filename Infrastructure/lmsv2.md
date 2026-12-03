@@ -86,6 +86,10 @@ LMS people sign in on the PluginLive sign-in page, with a password or a one-time
 `ATS/auth-react-login-app.md`). The LMS's own login pages send signed-out visitors there
 (`PluginLiveLoginGate`, on when `VITE_PLUGINLIVE_AUTH_URL` is set), and sign-out returns there.
 
+Candidate account menu (bottom-left name in the student LMS rail, `src/student-lms/LmsShell.tsx`) has **Log out only** —
+the Profile item was removed 2026-12-03 (lmsv2 Development 63f667434, UAT 601588d09; PROD still shows it). The
+`/profile` route itself still exists.
+
 | Env | LMS address | Callback |
 |---|---|---|
 | DEV | admins https://admin.dev.pluginlive.com/lms, candidates https://student.dev.pluginlive.com/lms/candidate (off `/v2` 2026-11-17; candidates moved from corporate.dev 2026-11-18, old links redirect) | `<address>/oauth/callback#code=…` |
