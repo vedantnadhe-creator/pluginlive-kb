@@ -32,7 +32,7 @@ Specialisations (since 2026-11-12): `degrees/v2` also returns, per degree, `spec
 
 Degree-picker interaction follow-up (2026-11-19, DEV `6a4a14b`, UAT `27f002c`): clicking anywhere in the field, including chips and the "+N more" area, opens the menu. The chevron toggles it and each chip's × removes only that pick. The four-row scrolling cap is scoped to the degree picker's own field; other wizard dropdowns retain their existing overflow behavior.
 
-Candidates tab Degree & Department filter (client-side, since 2026-11-17): grouped per degree; a "Department" option matches candidates in that department **without** a specialisation, "Department with Specialisation" matches that specialisation. Applicants: `profile.specialization` comes from `current_course.specialisation` (rarely filled; may hold several, comma-separated). The applicants Export Sheet adds Specialization, "Avg. Performance Score" (the table's rule: status until scored, then the finished scores summed over ALL the role's assessments — an unfinished one counts as 0 — with "X/N assessments"; `helpers/rolePerformance.js`; since 2026-11-17). The match column is headed "Resume Match Score" and one column per assessment when there are several, once the process is live.
+Candidates tab Degree & Department filter (client-side, since 2026-11-17): grouped per degree; a "Department" option matches candidates in that department **without** a specialisation, "Department with Specialisation" matches that specialisation. Applicants: `profile.specialization` comes from `current_course.specialisation` (rarely filled; may hold several, comma-separated). The applicants Export Sheet adds "Avg. Performance Score" (the table's rule: status until scored, then the finished scores summed over ALL the role's assessments — an unfinished one counts as 0 — with "X/N assessments"; `helpers/rolePerformance.js`; since 2026-11-17). The match column is headed "Resume Match Score" and one column per assessment when there are several, once the process is live.
 
 Saving: `resolveEligibility` maps a master label ("Bachelor Of Technology · Civil Engineering", or the bare degree for every stream) to its `degree_stream_map` rows. Curated labels on older drafts and JD-inferred picks ("B.Tech / B.E. · Civil") still resolve through `DEGREE_CATALOGUE`, show as chips, and aren't ticked in the tree. Unknown labels get a 422.
 
@@ -56,6 +56,16 @@ Known gap: `12th` and `Certifications` are offered by the picker but exist in ne
 ## Applicant export
 
 **Export Sheet** on the candidate list's selection bar downloads the server workbook for the ticked rows: `POST /corporates/:corporateId/roles/v2/:roleId/applicants/export.xlsx` with `{ applicantIds }` (BFF `POST /api/roles/:id/applicants/export`, `exportApplicants` permission, up to 5,000 ids, 422 otherwise). `GET` on the same path exports by list filter. Both add one column per application form question from `job_role_response`; FILE_UPLOAD questions are left out. The stage and final-candidates drawers still export their own short CSV of the tier on screen.
+
+Column order (since 2026-12-03, corporate-node DEV `4bcb9c84`, UAT `7fd2a31e`; PROD pending):
+**Applied Date & Time** (IST wall clock, `dd-mmm-yyyy hh:mm`) → **Name** → **Email** → **Phone** → **Stage** → **Status** →
+**Resume Match Score** → every other form question (normalized values, form order) → the score columns below.
+Name / Email / Phone are the form answers (`formContact`: First + Last Name, else Full Name / Name; Primary Email
+Address / Email Address / Email; Mobile Number / Phone Number / Phone — keys from `rolesV2Intake.SLUG_TO_LABEL_KEYS`),
+falling back to the profile when the form has none; those questions are not repeated among the form columns. The old
+Institute, Pipeline, Fit, Fit override and profile Gender / Degree / Department / Specialization / Passing year / Skills
+columns were dropped (the form's own Gender, college, degree etc. questions stay). Tests: `test/roleApplicantsV2.spec.js`
+"name, email and phone as on the form".
 
 Score columns (since 2026-11-26, DEV + UAT; PROD pending): "Avg. Performance Score", then one column per assessment
 stage when there are 2 or more (a finished Behavior stage shows its level, e.g. "Practitioner"). Then
