@@ -85,6 +85,11 @@ Admin-picked times may be outside calling hours; automatic plans, retries and ca
 - admin-node env: `CALL_INTERVIEW_URL=https://<env host>/call-interview`, `CALL_INTERVIEW_SECRET` (same value as the worker).
 - Worker `~/call-interview/.env`: `ENGINE_URL`, `PUBLIC_BASE`, `PORT=8021`, `DIAL_TOKEN`, `DEEPGRAM_API_KEY`,
   `PLIVO_AUTH_ID/PLIVO_AUTH_TOKEN/PLIVO_FROM_NUMBER`, `CALL_INTERVIEW_SECRET`, `STUDENT_API_URL`, `ADMIN_API_URL`.
+- `ENGINE_SERVICE_TOKEN` (DEV + UAT since 2026-12-03): the engine's `generate-question` / `score-turn` / `score-final` are
+  internal-only, so `interviewer.py` and `bolna.py` send this PluginLive service JWT (`user.role: system`). Missing →
+  every engine call is refused (401) and the worker logs "ENGINE_SERVICE_TOKEN is not set". See
+  [ai-interview.md](ai-interview.md) "Engine endpoints are internal-only". The DEV and UAT `~/call-interview` copies carry
+  local wording edits, so the token patch was applied to them in place (backups `*.bak-20261203*`), not re-synced.
 - The worker is **not in any CI**: `git archive <branch> call_interview | tar -x`, rsync into `~/call-interview`
   (exclude `.env .venv sessions`), `sudo systemctl restart call-interview`. Needs `ffmpeg` on the box. First start takes ~2 min.
 

@@ -6,6 +6,33 @@
 
 ---
 
+> **2026-12-03 — DEV + UAT (PROD pending): engine interview endpoints are internal-only.** See
+> [Engine endpoints are internal-only](#engine-endpoints-are-internal-only-dev--uat-2026-12-03-prod-pending).
+
+## Engine endpoints are internal-only (DEV + UAT 2026-12-03, PROD pending)
+
+fastapi-ai-engine `POST /ai-interview/generate-question`, `/score-turn` and `/score-final` used to be public (auth was
+commented out during the candidate rollout). They now call `_verify_internal`: a PluginLive JWT signed with
+`LOGIN_SECRET_KEY` whose `user.role` is `"system"`. No token → 401; a candidate/staff login token → 403.
+Commits: fastapi `49abace` (Development), `b7eaba2` (UAT, cherry-pick; the held `[attempt-integrity]` commits were left out).
+Test: `tests/test_ai_interview_internal_auth.py`.
+
+| Caller | Token it sends |
+|---|---|
+| student-node (live interview, scoring queue) | its existing `SYSTEMJWT` (RestClient always sends it, overriding any candidate `Authorization`) |
+| call-interview (phone interviews) | `ENGINE_SERVICE_TOKEN` in `~/call-interview/.env` (`_id: call-interview`) |
+| LMS v2 practice interviews | `PLUGINLIVE_SERVICE_TOKEN` in `~/lmsv2-sb/functions-secrets.env` (`_id: lmsv2`) — see `Infrastructure/lmsv2.md` |
+
+- Service tokens are minted per environment with that environment's `LOGIN_SECRET_KEY` (role `system`, iss/aud
+  `pluginlive.com`) and expire after 5 years (2031-12). Never give a client the signing key itself.
+- **Release order:** set the call-interview and LMS tokens **before** deploying the fastapi lock, or phone interviews
+  and LMS interviews fail with 401 the moment it lands.
+- `/ai-interview/stt` is **still public**: candidate browsers call it directly (Assessment-React `aiInterviewAPI.stt`,
+  assessment-react-v2 BFF `/api/assessment/ai-interview/stt` forwarding the candidate or invite token). Locking it needs
+  invite (`assessment:run`) tokens accepted too — open.
+- Verified on DEV 2026-12-03 with a real candidate interview through student-node (start → 8 turns → complete →
+  queued score-final; 0 refused calls) and on UAT with every caller's live token.
+
 ## Overview
 
 > **Phone delivery:** an AI Interview can be delivered by an outbound call instead of an emailed link — see [ai-interview-on-call.md](ai-interview-on-call.md) (DEV + UAT; PROD pending).

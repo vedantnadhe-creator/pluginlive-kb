@@ -172,6 +172,34 @@ lines were found **missing on both DEV and UAT** (Assign Training broken) and re
 before a corporate-node deploy.
 
 
+## AI interview runs on the PluginLive engine (DEV + UAT 2026-12-03, PROD pending)
+
+The LMS has no interview prompts or LLM calls of its own any more. The edge functions `ai-interview` (Interview
+Practice page, `/practice/interview`) and `ai-practice-interview` (module video-interview runner) keep their exact
+request/response contract — the frontend is unchanged — but call fastapi-ai-engine's **existing** endpoints directly
+from `supabase/functions/_shared/pluginlive-interview.ts`. No new PluginLive endpoints were added.
+
+| LMS action | PluginLive engine call |
+|---|---|
+| `generate` (N questions) | `POST /ai-interview/generate-question` once per question, in parallel (repeated focus/topic pairs go in a 2nd wave with `asked_questions`) |
+| `transcribe` | `POST /ai-interview/stt` (multipart) |
+| `grade` (full report) | `POST /ai-interview/score-final` with 5 LMS parameters (role fitment / technical depth, communication, logical reasoning, clarity, confidence) + `score-turn` per answered question; mapped to the LMS report shape (0–5 ratings → 0–10; verdict bands 80/50/40 as student-node) |
+| `ai-practice-interview` `score` | `score-final` with the module's admin rubric (`ai_practice_rubrics`) as evaluation parameters, scaled to the rubric scale |
+| `generate_jd` | fixed role-brief template (the engine has no JD writer) |
+
+- Config (functions env, `~/lmsv2-sb/functions-secrets.env`): `PLUGINLIVE_AI_ENGINE_URL=http://172.17.0.1:8011` and
+  `PLUGINLIVE_SERVICE_TOKEN` (PluginLive service JWT, `user.role: system`, `_id: lmsv2`, exp 2031-12). Missing → 503,
+  no local fallback. After editing: `docker compose up -d functions` then restart `lmsv2-sb-gateway`.
+- `ai-interview` now requires a signed-in caller (`requireCaller(signed_in)`); before it had no auth check.
+- Practice limits/quota stay with the LMS admin's practice controls; nothing is written to PluginLive's assessment DB
+  and no institute/corporate quota is charged. Sessions still save to `interview_sessions` / `ai_practice_*`.
+- Not migrated: Interview Coach page (`/interview-coach`, calls the LLM from the browser) and
+  `ai-interview-question-bank`.
+- Commits: lmsv2 `0b679d2fc` + `9cb0523a8` (Development), `10dd64da6` + `301d2507d` (UAT, cherry-picks). Tests:
+  `supabase/functions/_shared/pluginlive-interview.test.ts` (Deno). Verified on DEV and UAT through the deployed
+  functions with a real learner session: generate ~3.5 s, transcribe ~2 s, grade ~10–12 s, rubric score ~8 s.
+- UAT deploys with `bash ~/lmsv2-sb/deploy.sh` (queues itself); UAT `auto_deploy.sh` has no `lmsv2` entry.
+
 ## PROD on the PluginLive hosts (2026-11-18, release-v1.43)
 
 Same layout as DEV/UAT, but the PluginLive hosts are served by the PROD K8s ingress and LMS v2 runs on the
