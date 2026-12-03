@@ -1,7 +1,7 @@
 # Banking LMS — College curriculum agent
 
-Current tracked release: **UAT `ca14a70da`** and **PROD `d61f8f96c`** on
-`release/prod-v1.1`, tag **`v1.1.73`** (2026-12-01). PROD:
+Verified 2026-12-03. **UAT `a6711bd2e`** serves the subject-first curriculum and multilingual lessons.
+**PROD `7427cbf81`** serves `release/prod-v1.1`, tag **`v1.1.79`**. PROD:
 `https://lms.pluginlive.com/academic-curriculum`. SRM Python's 49 approved topic packages and
 their files are published in both environments; see the production scope below.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,
@@ -11,6 +11,16 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 **Quality controls** (source provenance, duplicate check, evidence-checked lessons, HOD maker-checker; see the section below) are
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
+
+## College subject cards, lessons and multilingual voice (UAT, 2026-12-03)
+
+Students open **Academic Curriculum → My Curriculum**, select their semester subject, and choose **Open**, **Lessons**, **Practise** or **Robo Faculty** on a topic. Subject search covers approved lesson titles. The learner can resume their most recent lesson or revisit a quiz. Open follows **Learn → Example → Key points → Quiz → Done**. Done shows the lesson summary and any submitted quiz result. Reading and quiz submission save independently. A lesson with a quiz requires reading and a score of at least 60% for completion.
+
+**Lesson and voice language** selects both the translated text and the narration in Read and classroom Board. There are 14 Indian languages and Indian English. The regular Robo Faculty class picks up the preference and allows changing it before starting a session. The authenticated `academic-lesson-language` function checks access to the approved lesson and caches each translation against the source version and language.
+
+Trainers and Principals select a programme in **Academic curriculum → Preview student view**, then a batch and section. Institute academic setup exposes the same preview under **Curriculum agent**. The preview shows published lessons and quiz questions within the role's course scope. Student progress stays private.
+
+UAT release `a6711bd2e` applied the function-only migration `20261203153500_academic_curriculum_preview_and_index.sql`. Deployment snapshot `20261203T133251Z`, web bundle `index-CVL6ERQN.js`. Three password-authenticated Chromium journeys passed against UAT using a temporary QA college. The student played live Tamil audio in Board, Read and Robo Faculty, scored 1/1 and retained completion after reloading. Both staff previews left zero learner progress rows. The three temporary accounts and college were removed.
 
 ## Contributor draft creation and console hygiene (UAT + PROD, 2026-12-01)
 
