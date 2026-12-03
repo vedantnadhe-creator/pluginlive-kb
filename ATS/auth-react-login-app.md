@@ -235,18 +235,25 @@ have the student role in it), which is why students are checked first.
 | only on PluginLive | student-react, no LMS tab |
 | on PluginLive **and** an LMS candidate (same email) | student-react with an **LMS** tab (top navigation, after Assessments); no "Choose an account" |
 | only an LMS candidate | straight to `<LMS candidate URL>/oauth/callback` (unchanged) |
-| an LMS candidate whose PluginLive student account was **never activated** (`currentState 0`, e.g. an ATS upload given training) | straight to the LMS, like LMS-only (2026-12-03, DEV `151db74`, UAT `f5eb963`) |
+| an LMS candidate whose PluginLive student account's college has **no ATS subscription, or no college at all** (Tally / role-apply candidates given training through the ATS) | straight to the LMS, like LMS-only (2026-12-03, DEV `630deab`, UAT `d4b1bf2`) |
 
-**Never-activated students who are LMS learners (2026-12-03).** Before, they were sent to student-react's
-`/onboarding/activate` (set-password) page and then the portal, with the LMS only as a tab. `finishSignIn` now reads
-`currentState` from the student-node record it already fetches; when it is `0` and the LMS answered with a
-**candidate** account, that student account is left out of the sign-in, so with no other account the person goes
-straight to the LMS (with a corporate/institute account too, they get "Choose an account" with the LMS in it).
-Activation stays available: `https://student.<env>.pluginlive.com/onboarding/activate/<studentId>` is a public route
-(the link PluginLive's invite emails already carry, `getStudentInviteLink`). Once activated (`currentState > 0`) the
-same sign-in lands in student-react with the LMS tab. Tests: `test/handlers/signInOtp.spec.js` (3 cases).
-UAT QA account for this case (code sign-in, codes to Ravi's inbox): `ravi.kotadiya+lt725enew@pluginlive.com`
-(student `07dff8bd-2501-4fad-a7b2-1fe62fdfa23c`, left never-activated).
+**LMS learners: the student portal only for ATS colleges (2026-12-03, replaces the same-day "never activated"
+rule `151db74`/`f5eb963`).** Real ATS-assigned learners on UAT were Tally-form candidates with **no college**,
+`is_corporate = false` (a Tally push flips corporate leads to false, see `Infrastructure/form-data-normalization.md`)
+and `current_state 2`, so neither `is_corporate` nor "never activated" identified them. In `finishSignIn`, when the
+LMS answered with a **candidate** account, each PluginLive student account is kept only if its college
+(`instituteCampusId` from the student-node record already fetched) has an ATS subscription:
+`institute.institute_subscription.accessLevel` **1 (ATS) or 3 (ATS + Assessment)**, read through institute-node
+`GET /institutes/instituteCampus/:id` (`instituteSubscription.accessLevel`, 5 s timeout, helper `collegeHasAts`).
+No college → not ATS. If institute-node cannot answer, the student is kept (today's landing). People **without** an
+LMS account are never affected (UAT 12-03: applying it to everyone would have moved ~27k portal students).
+So: ATS-college student + LMS → portal + LMS tab (a never-activated one gets the activation page first);
+non-ATS / no-college student + LMS → LMS. Activation stays possible through the public
+`https://student.<env>.pluginlive.com/onboarding/activate/<studentId>` link. Tests: `test/handlers/signInOtp.spec.js`.
+Note: if the LMS lookup itself times out (4 s, `LMS account source unavailable`), sign-in treats the person as
+having no LMS account and they land in the portal (seen on an overloaded DEV box 12-03).
+UAT QA accounts (code sign-in, codes to Ravi's inbox): `ravi.kotadiya+ltd207tally@pluginlive.com` (no college +
+LMS → LMS), `ravi.kotadiya+lt725enew@pluginlive.com` (ATS college, never activated + LMS → activation, then portal + tab).
 
 - `GET /user/lms/access` → `{ hasAccess }` and `POST /user/lms/handoff` → `{ redirectLink }` serve admins **and**
   students; corporate / institute users get `hasAccess:false` / 403. Matching is by **email only** (a PluginLive
