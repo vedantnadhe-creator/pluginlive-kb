@@ -925,3 +925,20 @@ A dispatch row needs a stage, so Move → Not selected for a candidate in **Appl
 counted under that stage; the activity event says stage "Applied". Before, it read "At HR Interview" (the first stage).
 Moving the candidate back to a stage later works as before. corporate-node DEV `4a9a35aa` / UAT `84b0ca31` (same
 commit carries the Quick Evaluation, Assessment start and general-link college changes above).
+
+## Quick Evaluation roles have no sourcing (since 2026-12-03, DEV + UAT; PROD pending)
+
+A Quick Evaluation role (`evaluation_workflows.mode = 'quick'`) evaluates the candidates the recruiter adds; it never
+went through the sourcing steps (application form, invitations), so:
+- **Apply link closed.** corporate-node `RoleIntakeV2.getApplyRole` returns `workflowMode`; `RoleApplyService.closedReasonOf`
+  answers `closed` for a quick role, so `/v2/apply/<id>` reads "Applications closed" and a submit gets 409.
+- **Role page:** no Share button and no **Manage Invites** in More actions (`HeaderActions.tsx`, `isQuick`).
+- **Manage role** (`roles/[id]/edit`) is one step — Role details, then **Update role**; no Application form step.
+  Sourcing + Evaluation roles are unchanged.
+
+Apply page / create-role preview skills (`components/jobs/JobCard.tsx`): **+N more** is a button that shows every skill,
+then **Show less** (before it was a plain label).
+
+corporate-node DEV `88909856` / UAT `46c7bd19`; corporate-react-v2 DEV `4f33ac49` / UAT `01ff0387`. Browser check:
+`~/jev-qa/checks/corp-quick-role-no-sourcing.mjs <quickRoleId> <fullRoleId>` (PASS DEV 8/8, UAT 6/6 — UAT's QA login owns
+no quick role, so its role-page checks were DEV only).
