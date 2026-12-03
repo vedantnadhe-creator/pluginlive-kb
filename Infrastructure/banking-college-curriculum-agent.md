@@ -1,7 +1,7 @@
 # Banking LMS — College curriculum agent
 
 Verified 2026-12-03. **UAT `a6711bd2e`** serves the subject-first curriculum and multilingual lessons.
-**PROD `7427cbf81`** serves `release/prod-v1.1`, tag **`v1.1.79`**. PROD:
+**Live PROD `7427cbf81`** serves tag **`v1.1.79`**. GitHub's `release/prod-v1.1` branch contains the tested curriculum candidate `1e9547122`. PROD:
 `https://lms.pluginlive.com/academic-curriculum`. SRM Python's 49 approved topic packages and
 their files are published in both environments; see the production scope below.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,
@@ -21,6 +21,8 @@ Students open **Academic Curriculum → My Curriculum**, select their semester s
 Trainers and Principals select a programme in **Academic curriculum → Preview student view**, then a batch and section. Institute academic setup exposes the same preview under **Curriculum agent**. The preview shows published lessons and quiz questions within the role's course scope. Student progress stays private.
 
 UAT release `a6711bd2e` applied the function-only migration `20261203153500_academic_curriculum_preview_and_index.sql`. Deployment snapshot `20261203T133251Z`, web bundle `index-CVL6ERQN.js`. Three password-authenticated Chromium journeys passed against UAT using a temporary QA college. The student played live Tamil audio in Board, Read and Robo Faculty, scored 1/1 and retained completion after reloading. Both staff previews left zero learner progress rows. The three temporary accounts and college were removed.
+
+On live PROD v1.1.79, separate Student, Trainer and Principal accounts successfully signed in. The student opened the existing semester lesson and submitted a scored quiz. The staff accounts opened the programme syllabus and the Principal also opened College overview. The temporary PROD accounts and college were removed. The new staff-preview RPC is absent on this version. The OCI v2 workflow's service list at `pl-oci-v2-infra/release-v2` commit `bc70375` has no entry for the standalone Banking LMS.
 
 ## Contributor draft creation and console hygiene (UAT + PROD, 2026-12-01)
 
