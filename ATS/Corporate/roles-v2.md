@@ -942,3 +942,15 @@ then **Show less** (before it was a plain label).
 corporate-node DEV `88909856` / UAT `46c7bd19`; corporate-react-v2 DEV `4f33ac49` / UAT `01ff0387`. Browser check:
 `~/jev-qa/checks/corp-quick-role-no-sourcing.mjs <quickRoleId> <fullRoleId>` (PASS DEV 8/8, UAT 6/6 — UAT's QA login owns
 no quick role, so its role-page checks were DEV only).
+
+## JD experience from a short brief (since 2026-12-03, DEV + UAT; PROD pending)
+
+"Full Stack Developer with 6 YOE" → Generate JD with AI used to come out as Fresher, 0–1 yr: the drafter's rules
+(corporate-node `workflowLookups.js` GENERATE_RULES) forbade any years-of-experience line, and the wizard's
+`inferFromJd` (corporate-react-v2 `roles/new/_utils.ts`) read only "N+ years", "N-M years" and "minimum N years".
+Now the drafter keeps a stated figure as an **"Experience: N years"** line (still never invents one), and `inferFromJd`
+also reads "N YOE", "N years of experience" and "Experience: N years" → Experienced, N to N+2 years. corporate-node DEV
+`f199f150` / UAT `f3cc0a7f`; corporate-react-v2 DEV `14294a4c` / UAT `717a19c7`. Browser check
+`~/jev-qa/checks/corp-jd-generate-experience.mjs` PASS on DEV and UAT. UAT JD drafts take 18–28 s on gemini-3.8-flash
+(task `pl/corporate-jd-generation`, 60 s limit); one of four test calls timed out at 60 s, since the gpt-6-luna fallback
+is dead on UAT.
