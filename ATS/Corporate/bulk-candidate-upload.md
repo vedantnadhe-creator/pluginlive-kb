@@ -248,3 +248,35 @@ no valid email or a duplicate are counted in the "skipped" notice. Takes ~3–4 
 unchanged: it still inspects + commits the original file, so each sheet costs one extra mapper call and leaves one
 unused `awaiting_mapping` batch. The assessment wizard keeps admin-node's fixed-alias reader. FDN DEV `7d746a5`→
 Development / UAT `2fae4f0`; corporate-node UAT `8b72694b`; corporate-react-v2 UAT `04b7255`.
+
+## Form filled from CVs and sheet columns (since 2026-12-03, DEV + UAT; PROD pending)
+
+Role page / Create role → **Add candidates** now fills each candidate's **application form answers** before they enter
+the pipeline. The preview is unchanged and stays fast (name / email / phone only). On **Update Candidates**
+(`commitUpload`), if any row has a CV we stored at preview or a column that is not a form question, the rows are parked in
+the private bucket (`<BULK_PREFIX><corporateId>/<batchId>.pending.json`) and the roles-v2 queue job **`intake.enrich`**
+(`services/RoleUploadEnrichService.js`) runs:
+
+- **CV rows**: the stored CV (`role-applications/recruiter-cvs/…`, key read back from the signed link in "Upload CV (PDF)")
+  is read against the role's form by the apply page's autofill (`RoleApplyService.suggestFromResume`, task
+  `pl/corp-apply-autofill`; answers go through `validateAnswers`, so choice/number/date rules hold). 3 CVs at a time.
+- **Sheet rows**: columns `bulkRowToItems` could not place (now flagged `extra: true`) are matched to form questions by
+  label (spacing/punctuation-insensitive), then by **one model call per upload** (task **`pl/corp-sheet-form-map`**, text,
+  gemini-3.8-flash → gpt-6-luna, 30 s); a mapping is kept only for a real non-file question, each question once.
+- Only **blank** answers are filled — what the recruiter / sheet gave wins. Any failure records the row as uploaded.
+  Then the same intake as before (`recordApplicationResponses` → sheet → normalization), plus activity
+  `applicants.bulk_enriched` with counts. Candidates appear after this (~20–40 s for a few CVs); the success toast says so.
+- Without the engine queue (`ROLES_V2_ENGINE_ENABLED` off) or with nothing to fill, commit records at once, as before.
+
+Columns that match no form question stay `extra` items: the candidate drawer lists them under **"Additional details (from
+upload)"** and the applicants **Export Sheet leaves them out** (the export follows the form). Uploads made before this were
+not re-filled.
+
+Gateway: `pl/corp-sheet-form-map` registered + granted to the corp-node key on DEV and UAT (normal + forced fallback
+verified); **must be registered on PROD before release**. Commits: corporate-node DEV `355ec783`, UAT `432ce5c6`;
+corporate-react-v2 DEV `a833bf28`, UAT `5af149cd`. Tests: `test/roleUploadEnrich.spec.js`,
+`npm run test:upload-extra-section`. E2E via the real queue on DEV and UAT: a CV filled 18 form answers in ~21 s.
+
+**Gotcha — the queue needs Redis writable.** DEV and UAT corp-node share the Redis on the DEV box (`:6377`, container
+`redis-6377`, data on `/data`). On 2026-12-03 `/data` hit 100 % and Redis refused writes (`MISCONF … unable to persist`),
+stopping every queue on both envs (AI match, roles engine, this job); `docker builder prune` freed it. Check `df -h /data`.
