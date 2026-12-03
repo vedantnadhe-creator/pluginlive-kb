@@ -27,6 +27,27 @@ tags: [service, frontend, uat, supabase, lovable]
 
 The BRD journey (psychometric → JD gate → AI interviews → Role Fit → jobs, orchestrated by n8n) runs as an **isolated copy** at `https://banking.<env>.pluginlive.com/jr-poc/` from branch `poc/job-readiness-journey`. It is not in `Development`/`UAT`/`main`; normal deploys keep its functions via `function-fixups`. Everything about it: [banking-job-readiness-journey-poc.md](banking-job-readiness-journey-poc.md).
 
+## Learner + trainer QA batch (DEV `b91a1ad68`, UAT `b0173e889`, 2026-12-03; PROD not done)
+
+**Configuration that changed behaviour**
+- `VITE_AI_PRACTICE_SESSION_PERSISTENCE_ENABLED="true"` is now in the tracked `.env` (deploy.sh adopts new `VITE_*_ENABLED` flags). Before this, AI MCQ Practice, AI Virtual Video Interview and AI Descriptive Simulation never wrote `ai_practice_sessions` (0 rows ever on UAT), so the Practice Hub always showed "No attempts" and attempt limits never applied. Saving goes through `src/lib/practiceSessions.ts`, which never throws — a failed save no longer blocks the practice.
+- Migration `20261203100000_generate_image_gateway_provider.sql` adds an `llm_provider_configs` row `application_feature='generate-image'` → LiteLLM `pl/robo-faculty-image`, copying the environment's existing gateway credential. Without it the student **AI Tools → Image Generation** fell through to the global text model and returned "No image returned by the model" (500). Note: `normalizeBody` in `_shared/llm.ts` always prefers a provider row's `default_model` over the caller's `model`, so any feature needing a non-default model needs its own provider row.
+
+**Learner**
+- Module steps: completion beats an earlier skip; any video watched to 90%/end (YouTube, upload, AI) marks Videos; a quiz taken below 70% shows "Attempted · 70% to pass"; the last step offers "Complete <step> to finish" / "Finish module" instead of a dead "Module complete" (the 70% pass mark for a required quiz is unchanged). Simulation and Robo Play steps list only the open topic's scenarios (plus whole-module ones), count a finished run as done, and offer **View results** (re-submitting a submitted attempt returns its stored debrief; no regrade). Voice Robo Play returns to the module via `?return=…&step=robo_play&topic=<id>`.
+- A taken topic quiz is kept in `localStorage` (`topic-quiz:v1:<user>:<module>:<topic>`) and restored when the step remounts (students cannot read `coach_quiz_sessions`); same-browser only.
+- Assessment page: Next/Previous/Submit and question buttons are disabled while a video answer records; coding questions get a code editor (answer saved as `response_text`, which `grade-assessment-attempt` reads).
+- AI Coach: Voice Off is remembered (`localStorage ai-coach-voice`) and a streamed reply never speaks after Voice Off; Take Quiz replies parse into an interactive quiz (`src/lib/coachQuiz.ts`, answer key hidden until Check answers, not read aloud); Video Learning YouTube search works again (it called the quota RPC with an undefined client) and searches the learner's topic / selected module, not the button text.
+- Interview Coach, Resume Analyzer and Knowledge Hub call the `chat` Edge Function (`src/lib/ai.ts` `callAI`) — the browser NVIDIA key and the canned "simulated" replies are gone. Resume Analyzer: free-text target role, PDF/DOCX/TXT upload parsed in the browser, no invented "50 / Moderate" result.
+- Quiz Practice shows quizzes taken, best and last score per module plus the latest 10 attempts (`quiz_attempts`, own rows).
+- AI Video Interview transcribes an audio-only copy of each answer (the whole video exceeded the speech model's ~20 MB inline limit).
+- Camera and microphone are released when leaving the assessment page, the AI video interview, the embedded video answer and the proctoring monitor — including a `getUserMedia` request that resolves after the learner left.
+
+**Trainer / admin**
+- `AssessmentCreator`: in the Trainer Portal (`trainerMode`) every account works as a trainer (`isTrainer = trainerMode || (hasTrainerRole && !isAdmin)`), so an account with a trainer profile but no `trainer` role no longer sees every institute / "visible to all candidates"; on UAT such an Admin manages only its own assessments there.
+- Proctoring Analytics also lists completed attempts of proctored assessments from `assessment_attempts` (TakeAssessment never wrote `proctoring_summary`).
+- Trainer sidebar: long menu names wrap; the tooltip is for the collapsed rail only.
+
 ## Trainer Portal fixes: simulations, track switch, usage report, candidate detail (DEV `124e48c95`, UAT `d166bdd5b` + `2161b1728`, 2026-12-01; PROD not done)
 
 - **Simulation generation (`sim-generate-pack`, `_shared/content-quality.ts`)**: every fact in a draft must cite a verbatim quote (≥20 chars) from a source loaded server-side. The model sometimes copies a quote correctly but labels it with the wrong `source_id`, which failed every fact at once (422 "facts could not be verified"). `keepVerifiedSimulationFacts` now re-points such a link to the loaded source that actually contains the quote; the quote is still checked verbatim, so nothing unverified is stored. Approval (`checkSimulationEvidence`) is unchanged and strict. If generation still fails, the message tells the trainer to click Generate draft again or upload a source document; the error toast shows the first 3 checker issues + "…and N more" (`src/lib/simulationClient.ts`).
