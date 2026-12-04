@@ -6156,3 +6156,26 @@ Config (UAT): `CODE_RUNNER_URL=http://172.17.0.1:9090` and `CODE_RUNNER_KEY` (sa
 — `deploy.sh` only restarts it, which does not reload `env_file`. DEV and PROD banking: not configured yet.
 
 Behaviour to know: a later wrong submission overwrites an earlier solve (upsert on `student_id,challenge_id`).
+
+## Assessment grading: a late answer can no longer loop grading (DEV `882d8384e` + UAT `a2f4faa3d`, 4 December 2026; PROD not done)
+
+**Incident (PROD, 2 Dec 2026):** a learner's last answer reached `assessment_responses` 1.5 s *after* submit marked the
+attempt complete. `grade-assessment-attempt` had already read 38 of 39 rows, so `coach_finalize_assessment_v1` rejected the
+grade ("Responses changed during grading"). That error used SQLSTATE `40001`, which **PostgREST retries in place with the
+same request body** — a stale snapshot never matches, so one call looped ~108×/s for 2 days at a full CPU core on
+`banking-sb-db` until the backend was terminated (4 Dec). The attempt (`9ffd6fa2…`) stayed ungraded.
+
+**Current behaviour (migration `20261204120000_grading_conflict_no_retry.sql`):**
+- `coach_finalize_assessment_v1`, `coach_finalize_source_v1` and `claim_learning_reuse_v1` raise conflicts as **`PT409`**
+  (PostgREST answers one HTTP 409, never auto-retried). The migration rewrites the live bodies in place and fails if any
+  public function still raises `40001`. **Rule: never raise `40001` from an RPC for an application-level conflict.**
+- `grade-assessment-attempt` grades in `gradeAndFinalize()`; on `PT409` it re-reads the attempt and rows and grades **once
+  more** (a second conflict returns 409 and the attempt stays `pending`). Logs `grading conflict, re-grading from a fresh read <id>`.
+- `TakeAssessment.tsx` submit awaits in-flight answer saves (`saveChainRef`) before setting `is_completed`.
+- `_shared/learning-reuse.ts` maps `PT409` to its 409 ("selection already delivered").
+
+**Checks:** `~/banking-checks/grading-loop/repro.sh <attempt>` (stale-snapshot RPC: expect `409` + ~1 rollback, not a
+hang) and `e2e.sh [assessment] [user]` (grades a test attempt while saving one answer 1.5 s late: expect HTTP 200, the
+conflict log line, late answer graded; deletes its rows). Both take `DB=banking_uat` on the UAT box. Both PASS on DEV and UAT.
+
+**PROD:** pending a release; afterwards re-grade attempt `9ffd6fa2-dfa5-467e-a200-e151f3322e06`.
