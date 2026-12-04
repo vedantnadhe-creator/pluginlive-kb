@@ -44,6 +44,17 @@ Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive
 
 **Deploying to PROD now** = the v2 release workflow (below, *Release workflow*), not `autodeploy.sh` on 140.245.25.134.
 
+**First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
+`deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,
+token from DEV `~/.git-credentials`; the DEV `gh` accounts get 403/404 on this repo's Actions). Live now: auth-node `7d236352`,
+admin-node `674979d3`, student-node `9bb5138c`, corporate-node `03a3a0a4` (+ their app-server workers), corporate-react-v2 `30484d30`,
+auth-react `9a91c5f5`, student-react `78acfc40`; image tags committed in `release-v2` `bece89c`; backend `v2-release` branches
+fast-forwarded to the hotfix. Rollback per service: `helm -n <ns> rollback <service>` (previous = `v2-release-*` / `live-*` images).
+**Frontend builds after go-live:** Vault `pl-v2-build-env-{corporate-react-v2,auth-react,student-react}` now hold the **live** hosts
+(+ corporate-react-v2 `SEARCH_API_URL/KEY`, which the old PROD env had); the bundle check rejects any `*.v2`/dev/uat/staging/design
+host (`3d45e64`). The other frontends' build env still has `*.v2` hosts — switch them the same way before releasing them.
+Pre-existing, open: PROD fast-api `/ai-interview/*` answers without a token (the internal-only lock is only on DEV/UAT).
+
 ## Status and go-live checklist (2026-11-27, pre-cut-over history)
 
 **Done**

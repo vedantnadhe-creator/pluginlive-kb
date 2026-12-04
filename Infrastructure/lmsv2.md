@@ -9,7 +9,7 @@ DNS or TLS of its own.
 |---|---|---|---|
 | DEV | admins https://admin.dev.pluginlive.com/lms/, candidates https://student.dev.pluginlive.com/lms/candidate/ | `Development` | DEV box |
 | UAT | admins https://admin.uat.pluginlive.com/lms/, candidates https://student.uat.pluginlive.com/lms/candidate/ (since 2026-11-18; `banking.uat/v2/*` redirects) | `UAT` | UAT box |
-| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release/prod-v1.1` (student UI release `39aec4b78`, 2026-11-19) | `Pl-Prod-Banking` VM |
+| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `v2-hotfix-20261204` = UAT `03468ae32` (whole UAT branch, deployed 2026-12-04; before: `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
 
 The lmsv2 student UI was explicitly approved for PROD on 2026-11-19 and deployed as `39aec4b78`, based on
 `a650680df`. Its existing video-watch progress rule is included. Uncommitted designer work and the separate
@@ -195,7 +195,11 @@ lines were found **missing on both DEV and UAT** (Assign Training broken) and re
 before a corporate-node deploy.
 
 
-## AI interview runs on the PluginLive engine (DEV + UAT 2026-12-03, PROD pending)
+## AI interview runs on the PluginLive engine (DEV + UAT 2026-12-03, PROD 2026-12-04)
+
+PROD 2026-12-04: `/opt/lmsv2-sb/functions-secrets.env` has `PLUGINLIVE_AI_ENGINE_URL=https://api-fast.pluginlive.com` and a
+`PLUGINLIVE_SERVICE_TOKEN` (system / `_id: lmsv2`, signed with PROD fast-api's `LOGIN_SECRET_KEY`, exp 2031-12); loaded with
+`docker compose up -d functions` (a plain `docker restart` does not re-read `env_file`). Verified 200 against PROD fast-api.
 
 The LMS has no interview prompts or LLM calls of its own any more. The edge functions `ai-interview` (Interview
 Practice page, `/practice/interview`) and `ai-practice-interview` (module video-interview runner) keep their exact
@@ -223,7 +227,7 @@ from `supabase/functions/_shared/pluginlive-interview.ts`. No new PluginLive end
   functions with a real learner session: generate ~3.5 s, transcribe ~2 s, grade ~10–12 s, rubric score ~8 s.
 - UAT deploys with `bash ~/lmsv2-sb/deploy.sh` (queues itself); UAT `auto_deploy.sh` has no `lmsv2` entry.
 
-## Quiz question reuse before generating (DEV + UAT 2026-12-04, PROD pending)
+## Quiz question reuse before generating (DEV + UAT + PROD 2026-12-04)
 
 Every MCQ surface first serves **validated bank questions this learner has never been served**, and calls the LLM
 only for the shortfall; new questions are banked for the next learner. Shared code `supabase/functions/_shared/learning-reuse.ts`;
@@ -278,3 +282,14 @@ Endpoints `frontend/lmsv2-vm` -> VM nginx `10.0.1.129:8088` (`sites-enabled/lmsv
 - **Current source/settings:** `/opt/lmsv2/app` -> `/opt/lmsv2/app-39aec4b78`, `/opt/lmsv2/DEPLOYED` = `39aec4b78`; the feature flag is persisted in `/opt/lmsv2/app.env` for subsequent builds. Both admin and candidate builds use their corresponding PROD `/lms/sb` URL.
 - **Backup/rollback:** `/data/backups/lmsv2/prod-student-ui-20261119T111233Z` contains a checked `pg_dump` archive, previous static files, functions, environment and source pointer. Restore the app, functions and environment together if rolling back. Keep the additive migrations and any learner uploads created after the release; do not blindly restore the old database.
 - **Release checks:** 164 tests passed before deployment; both PROD builds and environment URL audits passed. Existing TypeScript diagnostics matched the old release (24, no additions). Live browser checks passed for real PROD sign-in, dashboard, assigned course, reload, old bookmark, sign-out and staff handoff. The only 401 was a discarded student query during sign-out. The video gate, attendance RPC, private task upload and submission also passed with isolated QA identities. Evidence is in `/home/ubuntu/lmsv2-checks/prod-student-ui-20261119/` on DEV.
+
+## PROD release 2026-12-04 (hotfix, whole UAT branch)
+
+`03468ae32` (UAT = Development) deployed with a copy of `~/lmsv2-setup/prod-deploy-lms.sh` that also backs up `/opt/lmsv2/www`
+and keeps old hashed assets (index.html last). 5 migrations applied by hand first in one transaction after a rolled-back dry run
+(`module_group_assignments_read_speed`, `video_watch_gate_90`, `chapter_quiz_scope`, `learning_reuse_wider`,
+`task_uploads_media` — the last is still pending on UAT). Backups: `/data/backups/lmsv2/prod-20261204T145658Z-pre-hotfix-migrations`,
+`prod-20261204T152941Z` (+ `www/`). Includes the corporate `ats-training` functions, unused on PROD (corporate Trainings not released).
+Function fixups `live-session-rsvp` + `mcp` still overlay the repo on PROD and UAT alike; `live-session-rsvp`'s fixup predates the
+upstream rewrite — review it. Rollback: `ln -sfn /opt/lmsv2/app-39aec4b78 /opt/lmsv2/app`, `rsync -a --delete <backup>/www/ /opt/lmsv2/www/`,
+`sync-functions.sh` from that app, `echo 39aec4b78 > /opt/lmsv2/DEPLOYED` (migrations are additive, keep them).
