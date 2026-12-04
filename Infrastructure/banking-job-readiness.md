@@ -18,6 +18,26 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## LMS v1 production release v1.1.83, 4 December 2026
+
+PROD serves `9451a2b91469c060cef67343093120f3d830a3be` from `release/prod-v1.1`. The public entry is `index-Ceh1QtXO.js`. The rollback snapshot is `/data/backups/prod-uat-fixes-20261204T134755Z`. It contains the previous app configuration, source files, frontend, functions, Compose configuration and a verified database dump. [Release v1.1.83](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.83)
+
+- **Learner and trainer journeys.** PROD includes the December 1 trainer fixes, the December 3 assessment and practice fixes, and the December 4 learner fixes. These cover trainer assessment and institute scope, simulation citations, uploads and reporting, assessment recording and camera release, module completion, MCQ answer review, practice persistence, and coach history.
+- **Projects.** Admins and trainers can assign a brief, students can submit a private deliverable, and the assigned reviewer can return it or approve it with a score. The signed-in PROD browser test covered creation, delegation, upload, download, revision, approval and the score shown to the learner and admin.
+- **Coding and AI tools.** Coding Run requires a signed-in account. Both Run and Grade use the platform's production code-runner v1.3.0 image on a dedicated internal Compose network. Only the LMS functions service joins that network with the runner. The runner has a dedicated PROD key, no published host port, and a read-only root filesystem. The app uses the existing PROD AI gateway for image output and supports PDF text extraction in the RAG sandbox.
+- **Student Google sign-in.** The classic login now matches Google's verified address to the student's registered email. The functions service uses the production OAuth client, with `https://lms.pluginlive.com/auth/google` as its callback. Google accepted the callback. The candidate form, trainer form, admin form and expired callback passed browser checks. Completion with a real Google account still needs an account holder.
+- **Live verification.** A QA student ran Python and earned 100/100 on the published Sum of Digits challenge. Its stored executor was `pluginlive-code-runner`. A practice score survived a reload, AI Tools returned a PNG, and the RAG sandbox answered from a compressed PDF. The video-answer submission regression also passed against the public build using simulated media and storage. All four test accounts and their project, practice and coding records were removed.
+
+### Two database-dependent features await activation in PROD
+
+Regular AI practice history is enabled. Prompt Lab still runs lessons and scores prompts in the current session. Saving prompt results across sessions requires the `prompt` mode constraint. Upload Video uses its sample mode until the student video access policies are active. Both SQL scripts are recorded for user-driven application on `banking_prod`. [Prompt mode script](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20AI%20Practice/20261204T122113Z__ai_practice_sessions_prompt_mode.sql) · [Video access script](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20AI%20Practice/20261204T122906Z__video_lessons_student_access.sql)
+
+The production VM also built and verified the frontend with both features enabled. Its entry is `index-bhxIFxqv.js`. After the database owner applies the scripts, this command checks which features are ready and publishes the corresponding frontend. It checks the production release marker and preserves the previous index and app environment for rollback.
+
+```bash
+flock -w 45 /tmp/banking-prod-deploy.lock python3 /opt/banking/staged-uat-fixes-9451a2b91/activation.py --enable-ready
+```
+
 ## Trainer assessment filters and learner navigation (3 December 2026)
 
 In Trainer Portal → Assessments & Mapping → Create Assessment, Combined and Domain both list a Banking assessment when its module belongs to the Banking domain. This also works for modules held only in the admin catalog with an older `both` track. The module, creator and role filters keep their selections across tabs. A production database check found four published assessments for the reported trainer in the Banking domain and TNS - Curriculum group, including **NBFC and Social Thinking**.
@@ -42,7 +62,7 @@ Production acknowledged the student's realtime subscription again after Back rel
 
 The BRD journey (psychometric → JD gate → AI interviews → Role Fit → jobs, orchestrated by n8n) runs as an **isolated copy** at `https://banking.<env>.pluginlive.com/jr-poc/` from branch `poc/job-readiness-journey`. It is not in `Development`/`UAT`/`main`; normal deploys keep its functions via `function-fixups`. Everything about it: [banking-job-readiness-journey-poc.md](banking-job-readiness-journey-poc.md).
 
-## Learner + trainer QA batch (DEV `b91a1ad68`, UAT `b0173e889`, 2026-12-03; PROD not done)
+## Learner + trainer QA batch (DEV `b91a1ad68`, UAT `b0173e889`, 2026-12-03; PROD `v1.1.83`)
 
 **Configuration that changed behaviour**
 - `VITE_AI_PRACTICE_SESSION_PERSISTENCE_ENABLED="true"` is now in the tracked `.env` (deploy.sh adopts new `VITE_*_ENABLED` flags). Before this, AI MCQ Practice, AI Virtual Video Interview and AI Descriptive Simulation never wrote `ai_practice_sessions` (0 rows ever on UAT), so the Practice Hub always showed "No attempts" and attempt limits never applied. Saving goes through `src/lib/practiceSessions.ts`, which never throws — a failed save no longer blocks the practice.
@@ -63,7 +83,7 @@ The BRD journey (psychometric → JD gate → AI interviews → Role Fit → job
 - Proctoring Analytics also lists completed attempts of proctored assessments from `assessment_attempts` (TakeAssessment never wrote `proctoring_summary`).
 - Trainer sidebar: long menu names wrap; the tooltip is for the collapsed rail only.
 
-## Trainer Portal fixes: simulations, track switch, usage report, candidate detail (DEV `124e48c95`, UAT `d166bdd5b` + `2161b1728`, 2026-12-01; PROD not done)
+## Trainer Portal fixes: simulations, track switch, usage report, candidate detail (DEV `124e48c95`, UAT `d166bdd5b` + `2161b1728`, 2026-12-01; PROD `v1.1.83`)
 
 - **Simulation generation (`sim-generate-pack`, `_shared/content-quality.ts`)**: every fact in a draft must cite a verbatim quote (≥20 chars) from a source loaded server-side. The model sometimes copies a quote correctly but labels it with the wrong `source_id`, which failed every fact at once (422 "facts could not be verified"). `keepVerifiedSimulationFacts` now re-points such a link to the loaded source that actually contains the quote; the quote is still checked verbatim, so nothing unverified is stored. Approval (`checkSimulationEvidence`) is unchanged and strict. If generation still fails, the message tells the trainer to click Generate draft again or upload a source document; the error toast shows the first 3 checker issues + "…and N more" (`src/lib/simulationClient.ts`).
 - **Upload dialog (`CurriculumUploadModal`)**: a "What to upload" box (one heading per topic, real figures in text, no scans) and **Download a sample document** → `public/samples/module-source-sample.md` (FD/RD example).
@@ -292,7 +312,7 @@ Production deployed `e8558ff71` on `release/prod-v1.1` at 11:29 UTC on 2026-11-2
 
 All 92 authentication regression tests passed. Browser checks on the production pages used simulated OTP responses to verify the email reference, resend, rejected-code handling, local retry time, and access to password sign-in. Separate requests to the live request and verification endpoints used unregistered test addresses for both roles. Both deployed handlers matched their GitHub checksums.
 
-**Student Google sign-in goes through our server (2026-11-25), DEV + UAT, PROD not deployed**
+**Student Google sign-in goes through our server on DEV, UAT and PROD. Production shipped in v1.1.83.**
 - **Why:** GoTrue's Google provider matched only login accounts whose Auth email is the Gmail address. Student Auth emails are
   `<mobile>@bankready.app` (or don't exist before the first sign-in), so it worked for 12 of 2,257 UAT students (10 of 2,281 on PROD) and
   failed for the rest with "Signups not allowed for this instance" (422).
@@ -311,7 +331,7 @@ All 92 authentication regression tests passed. Browser checks on the production 
   - Google OAuth client `641154247196-9b3p…` must list `https://<host>/auth/google` as an authorised redirect URI. Added 2026-11-25
     for banking.dev, banking.uat and lms.pluginlive.com.
   - `~/banking-sb/functions-secrets.env` needs `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_SECRET` (copied from `.env`), then recreate the
-    functions container. Done on DEV and UAT; PROD still needs it.
+    functions container. Configured on DEV, UAT and PROD.
   - GoTrue's own `GOTRUE_EXTERNAL_GOOGLE_*` is no longer used by the app.
 - **Commits:** UAT `f0ab48747`, Development `492352e9d`.
 - **Verified on DEV and UAT:**
@@ -6126,9 +6146,9 @@ On 3 December 2026, authenticated Chromium tests on UAT covered both staff roles
 
 UAT serves `f8dc78e40` and bundle `index-DHUDaOPC.js`. The application changes were introduced in `5a7a5675f`. The final commit isolates a fallback test from the environment settings. The snapshot before the feature went live is `~/banking-sb/snapshots/20261203T135939Z`. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/f8dc78e40e70f10d5eee70c6e7910851819fb0fc)
 
-The production candidate is `d06a888f6`, based on live release `v1.1.80` (`1e9547122`). The production VM built the candidate using its own environment. The isolated stage at `/opt/banking/staged-project-workflow-d06a888f6` passed `deploy-release.py --ready` with bundle `index-OP5lvKN5.js`. The OCI v2 workflow at `bc70375` has no Banking LMS v1 service. Production activation of Projects is pending. [Production candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/release/project-workflow-20261203) · [OCI release workflow](https://github.com/PluginLive-Technologies/pl-oci-v2-infra/blob/bc70375d1957e6bd698e4de823b02569fc65f226/.github/workflows/v2-release.yml)
+The production candidate is `d06a888f6`, based on live release `v1.1.80` (`1e9547122`). The production VM built the candidate using its own environment. The isolated stage at `/opt/banking/staged-project-workflow-d06a888f6` passed `deploy-release.py --ready` with bundle `index-OP5lvKN5.js`. The OCI v2 workflow at `bc70375` has no Banking LMS v1 service. Production activated Projects in v1.1.83 after integrating the candidate with v1.1.82. [Production candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/release/project-workflow-20261203) · [OCI release workflow](https://github.com/PluginLive-Technologies/pl-oci-v2-infra/blob/bc70375d1957e6bd698e4de823b02569fc65f226/.github/workflows/v2-release.yml)
 
-## Learner QA batch, 4 December 2026 (UAT `24d337a74`; DEV code ready, not deployed; PROD not done)
+## Learner QA batch, 4 December 2026 (UAT `24d337a74`; PROD `v1.1.83`)
 
 Current behaviour on UAT after this batch:
 
@@ -6153,7 +6173,7 @@ only when no executor is configured).
 
 Config (UAT): `CODE_RUNNER_URL=http://172.17.0.1:9090` and `CODE_RUNNER_KEY` (same key as student-node) in
 `~/banking-sb/functions-secrets.env`; the functions container must be **recreated** (`docker compose up -d --no-deps functions`)
-— `deploy.sh` only restarts it, which does not reload `env_file`. DEV and PROD banking: not configured yet.
+— `deploy.sh` only restarts it, which does not reload `env_file`. LMS v1 PROD uses its own runner at `http://lms-code-runner:9090` as of v1.1.83. DEV configuration remains pending.
 
 Behaviour to know: a later wrong submission overwrites an earlier solve (upsert on `student_id,challenge_id`).
 
@@ -6172,10 +6192,10 @@ On 2 December, the final video response for PROD attempt `9ffd6fa2…` arrived 1
 
 Both live grading APIs returned HTTP 409 with `PT409` for stale questions and stale responses. Each database awarded 1/1 for a matching test response in a transaction that was rolled back. The finalizer retained its service-only execution grants. Chromium ran the deployed UAT and PROD student pages with a synthetic recording and simulated storage and grading requests. Holding the upload past 30 seconds kept the attempt open. After retry, the response save preceded completion and grading in each environment. The earlier DEV and UAT integration check in `~/banking-checks/grading-loop/e2e.sh` also exercised the grader reading a late answer on its second pass.
 
-## Learner fixes batch 3 (UAT `ac9a4e91d`, 4 December 2026; DEV code ready, not deployed; PROD not done)
+## Learner fixes batch 3 (UAT `ac9a4e91d`, 4 December 2026; see v1.1.83 above for PROD activation)
 
 - **AI Tools → Image Generation**: the Output box renders the returned data URL / https image with a **Download image** link; the "model does not support image output" text appears only when no image comes back. (`generate-image` itself already returned PNGs via the gateway task `pl/robo-faculty-image`.)
-- **Prompt Engineering Lab** (Tech → Prompts): opening a lesson saves `ai_practice_sessions` (mode `prompt`, subject `lesson:<id>`); "Score My Prompt" on a challenge saves subject `challenge:<id>` with the overall score and the three sub-scores. The lab shows "Your progress" (lessons opened, challenges scored) and best score per challenge. Migration `20261204122034_ai_practice_prompt_mode` adds `prompt` to `ai_practice_sessions_mode_check`; Practice History excludes mode `prompt`. Not counted in the Tech Journey "Overall Progress" (modules/topics only).
+- **Prompt Engineering Lab** (Tech → Prompts, UAT): opening a lesson saves `ai_practice_sessions` (mode `prompt`, subject `lesson:<id>`); "Score My Prompt" on a challenge saves subject `challenge:<id>` with the overall score and the three sub-scores. The lab shows "Your progress" (lessons opened, challenges scored) and best score per challenge. Migration `20261204122034_ai_practice_prompt_mode` adds `prompt` to `ai_practice_sessions_mode_check`; Practice History excludes mode `prompt`. Not counted in the Tech Journey "Overall Progress" (modules/topics only).
 - **RAG Study Sandbox**: PDFs are read with pdf.js (`extractPdfText`, first 50 pages) instead of raw-byte scraping that fed PDF metadata/binary into chunks. Image-only PDFs get "A scanned (image-only) PDF has no text…". RAG documents are still not persisted on UAT (`VITE_RAG_DOCUMENT_PERSISTENCE_ENABLED` off).
-- **Upload Video → MCQs** (Tech → Upload Video): `VITE_VIDEO_LESSON_PERSISTENCE_ENABLED="true"` (was a browser-only demo that cloned a sample "Existing Tech Lesson" with one loop question). Uploads go to the existing public `video-lessons` bucket under `<auth uid>/…` (code used to name a non-existent `lesson-videos` bucket). `generate-uploaded-video-mcqs` takes the lesson owner from the signed-in caller and returns 403 "You can only regenerate your own lessons" for anyone else's `lessonId` (admins/internal excepted). Migration `20261204122732_video_lessons_student_access` adds: students read `video_lesson_questions` of their own lessons; insert/delete own folder in `video-lessons`.
+- **Upload Video → MCQs** (Tech → Upload Video, UAT): `VITE_VIDEO_LESSON_PERSISTENCE_ENABLED="true"` (was a browser-only demo that cloned a sample "Existing Tech Lesson" with one loop question). Uploads go to the existing public `video-lessons` bucket under `<auth uid>/…` (code used to name a non-existent `lesson-videos` bucket). `generate-uploaded-video-mcqs` takes the lesson owner from the signed-in caller and returns 403 "You can only regenerate your own lessons" for anyone else's `lessonId` (admins/internal excepted). Migration `20261204122732_video_lessons_student_access` adds: students read `video_lesson_questions` of their own lessons; insert/delete own folder in `video-lessons`.
 - Ops note: `deploy.sh` snapshots include `banking_uat.dump` (`~/banking-sb/snapshots/<ts>/`); single-table restores work with `pg_restore -a -t <table>` into a temp table.
