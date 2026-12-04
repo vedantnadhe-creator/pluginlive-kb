@@ -140,13 +140,16 @@ every other request queued behind it. During a bulk re-score (UAT 2026-11-27, ~5
 `tests/test_resume_match_nonblocking.py`. If JD parse or other AI calls are slow again while a re-score runs, look
 for another `async def` route making a blocking LLM call.
 
-## Shared Redis — per-environment queue namespacing
+## Redis — one per environment (since 2026-12-04)
 
-DEV and UAT **share one Redis instance** (`129.154.231.72:6377`) but have
-**separate databases**. The queue and recovery lock are therefore namespaced by
-`QUEUE_ENV` (`cv-jd-match-dev` vs `cv-jd-match-uat`), set in `.env.dev` /
-`.env.uat`. Without this, one environment's worker could consume the other's job
-and look the candidate up in the wrong DB.
+DEV corporate-node uses the DEV box Redis (`129.154.231.72:6377`). **UAT
+corporate-node uses UAT's own Redis (`redis://172.17.0.1:6379`, the `redis`
+container on the UAT box)**, like admin-node, student-node and corporate-node-v2.
+Until 2026-12-04 UAT pointed at DEV's Redis, so any DEV outage (e.g. the DEV
+`/data` disk filling on 12-03 → `MISCONF ... unable to persist to disk`, plus
+`ECONNRESET` on DEV restarts) broke UAT ATS queues. Never point UAT at DEV again.
+The queue and recovery lock stay namespaced by `QUEUE_ENV` (`cv-jd-match-dev` vs
+`cv-jd-match-uat`) as a second guard.
 
 ## Key env vars
 

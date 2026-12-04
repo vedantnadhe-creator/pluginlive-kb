@@ -149,9 +149,10 @@ Ships with the dangerous levers off, matching PROD: `REMINDER_ENABLED=false`,
 `DEV_CORPORATE_ID` **absent** (set, it scopes untokened requests to a corporate
 anyway — unauthenticated access to real hiring data).
 
-`QUEUE_ENV=uat`. **DEV and UAT share one Redis**, so this string is the only
-thing keeping their BullMQ jobs apart; wrong, and one estate's worker eats the
-other's jobs and mails candidates from the wrong estate.
+`QUEUE_ENV=uat`. UAT corporate-node-v2 uses UAT's own Redis
+(`redis://172.17.0.1:6379`), and since 2026-12-04 so does UAT corporate-node (v1)
+— DEV and UAT no longer share Redis. Keep `QUEUE_ENV` correct anyway: it is the
+guard if an env file is ever pointed at the wrong Redis.
 
 `QUEUE_INLINE_WORKER=true` on UAT (one process, like DEV). PROD runs the worker
 as its own deployment.

@@ -1908,8 +1908,8 @@ keep total render concurrency below what student-node can absorb.
   DEV+UAT 2026-09-24 (admin-node `6d85776` / UAT `6eeecdb`); PROD pending.
 - **admin-node UAT has its own Redis** (`172.17.0.1:6379`) while DEV points at
   `129.154.231.72:6377`, so the unnamespaced `report-bundle` queue name cannot
-  collide across environments the way corporate-node's queues would (those use
-  `QUEUE_ENV` because DEV and UAT share one Redis).
+  collide across environments. (corporate-node UAT also moved to its own Redis
+  on 2026-12-04; it used to share DEV's.)
 
 ## Tenant scoping
 
