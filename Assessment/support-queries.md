@@ -30,6 +30,15 @@ assessment-react-v2  ⋯ menu → Support → SupportDialog (name, read-only ema
 The candidate never waits on the mail relay or Slack: the row is written and the job
 queued, then the dialog shows "Your message has been sent to the team."
 
+### Sender email for signed-in users
+
+The token carries a user id but no email, so the sender is looked up in
+`SupportQuery.findUserContact`. It reads **`user_management.users.login_email`** — the
+`email` column there holds the **encrypted** address (hex), which failed the email check
+and returned 400 "A valid email is required so the team can reply." before any row was
+saved (PROD bug 2026-12-03; fixed admin-node DEV `38b0966` / UAT `5548d9d`, PROD pending).
+`admin.admin_users.user_email` stays the fallback for admin tokens.
+
 ### Signed-out variant — sign-in screen "Get Support" (DEV + UAT 2026-10-13, PROD pending)
 
 The v2 sign-in page ("Trouble signing in? **Get Support**") has no token yet, so it uses a public endpoint into the **same** queue, recipients and Slack post:

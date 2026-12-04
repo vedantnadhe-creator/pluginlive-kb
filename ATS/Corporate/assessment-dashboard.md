@@ -1173,7 +1173,7 @@ jobs predate those specs fall back to the set (table below).
 | Type | Source |
 |---|---|
 | Behaviour stream | set's `assessment_domain` |
-| Aptitude | `selected_sub_section_ids` → section + sub-topic names (paper breakdown for older sets); **duration from paper length** 25/30/40 Qs → 30/45/60 min; difficulty from the set; negative marking from `assessment_assigned_students.is_minus_system` |
+| Aptitude | `selected_sub_section_ids` → section + sub-topic names (paper breakdown for older sets); **duration from paper length** 25/30/40 Qs → 30/45/60 min; difficulty from the set; negative marking from `assessment_assigned_students.is_minus_system` (a candidate added later to an existing assessment copies the flag from the paper's existing rows — before 2026-12-04 it defaulted to false and they were scored without deductions; admin-node DEV `38b0966` / UAT `5548d9d`, PROD pending; PROD rows already written are not back-filled) |
 | Communication / Hinglish | set CEFR + accent code (en-US → "US", en-IN → "Indian"), map `response_language`, map `enabled_sections` (`[]` = all four skills), domain → topics |
 | Role Based | set role/seniority + `assessment_config` (JD, skills, industry, region, duration, question counts) |
 | AI Interview | `ai_interview_config` (brief, parameters, resume policy, duration, max questions, voice, `stage_config` languages/probing/curve) |

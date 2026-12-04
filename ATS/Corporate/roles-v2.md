@@ -262,7 +262,7 @@ The Roles bulk bar resends each candidate's current assessment round, through `P
 
 ## Moves and offers
 
-A Move can carry a reason per candidate (`moves[].reason`, 500 characters). It is stored as the dispatch's `move_reason` and shown in the activity feed as "Reason: …". The engine's default reason is not shown. An offer answer (accepted or rejected) no longer needs the offered step: `/applicants/offers` moves the candidate into Offer first, and the final round accepts it from `offered` or `offer_sent`. A candidate marked not selected can't get an answer recorded. Deploy the backend before the frontend, because the frontend no longer sends the offered step.
+A Move can carry a reason per candidate (`moves[].reason`, 500 characters). With **Same for all** ticked, the reason is shared too: typing it on any row fills every row, and ticking the box copies a reason already typed (corporate-react-v2 DEV `976a812b` / UAT `95fbe058`, 2026-12-04; before, only the stage was copied and every other row demanded its own reason). It is stored as the dispatch's `move_reason` and shown in the activity feed as "Reason: …". The engine's default reason is not shown. An offer answer (accepted or rejected) no longer needs the offered step: `/applicants/offers` moves the candidate into Offer first, and the final round accepts it from `offered` or `offer_sent`. A candidate marked not selected can't get an answer recorded. Deploy the backend before the frontend, because the frontend no longer sends the offered step.
 
 ## Assign Training (LMS, since 2026-11-17, DEV + UAT)
 
