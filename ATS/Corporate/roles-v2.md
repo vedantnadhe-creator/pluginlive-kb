@@ -62,6 +62,7 @@ Known gap: `12th` and `Certifications` are offered by the picker but exist in ne
 Column order (since 2026-12-03, corporate-node DEV `4bcb9c84`, UAT `7fd2a31e`; PROD pending):
 **Applied Date & Time** (IST wall clock, `dd-mmm-yyyy hh:mm`) → **Name** → **Email** → **Phone** → **Stage** → **Status** →
 **Resume Match Score** → every other form question (normalized values, form order) → the score columns below.
+The **Resume Match Score** column is only exported when the role has an enabled Resume Screening stage (legacy roles always) — `showsResumeMatch` (since 2026-12-04, DEV `3bf06fbc`, UAT `b63c658a`). The applicants table follows the same rule (corporate-react-v2 DEV `1e06d5d6`, UAT `9fac56f0`): without a Screening stage there is no Resume Match column, no **Fitness** filter and no Resume Match Score range (the Score filter disappears if the role also has no assessments), and Applied rows read "Waiting for you to move them". See `cv-jd-match-scoring.md` → Skipped roles.
 Name / Email / Phone are the form answers (`formContact`: First + Last Name, else Full Name / Name; Primary Email
 Address / Email Address / Email; Mobile Number / Phone Number / Phone — keys from `rolesV2Intake.SLUG_TO_LABEL_KEYS`),
 falling back to the profile when the form has none; those questions are not repeated among the form columns. The old

@@ -167,6 +167,20 @@ both `.env` and `.env.uat`).
 Roles open **only** to ITI / Diploma candidates skip AI match entirely
 (vocational-only exclusion).
 
+**Roles v2 without a Resume Screening stage** (since 2026-12-04, corporate-node
+DEV `3bf06fbc`, UAT `b63c658a`; PROD pending): the CV vs JD match is only the
+Screening stage's input, so a role whose latest `evaluation_workflows` version
+has no **enabled** `screening` stage is never matched. `aiMatchHandler.roleSkipsAiMatch`
+(SQL `noScreeningStageSql`) gates all three paths: `triggerAiMatchForCandidates`
+returns before extracting criteria, the recovery sweep excludes those rows, and
+the worker skips queued jobs (`no_screening_stage`). Legacy v1 roles (no
+workflow) still match. Before this, the recovery sweep matched any candidate
+with a `stage`, so moving someone into a no-screening role's first round
+triggered a match. Adding a Screening stage later: `screenRole` triggers the
+match for the candidates in Screening as usual. Applicants of a no-screening role
+wait in Applied for the recruiter to move them (`screenRole` already returned
+early for these roles).
+
 ## Known gotchas / recent issues
 
 - **Cached criterion text can outlive a display fix** (UAT, 2026-08-21): role
