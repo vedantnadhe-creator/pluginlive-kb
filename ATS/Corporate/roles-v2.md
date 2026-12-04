@@ -811,6 +811,20 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   bullets under "What we're looking for". Intro text before the lists is unchanged.
 - corporate-react-v2 UAT `04b7255` (with the sheet preview, see bulk-candidate-upload.md).
 
+## 2026-12-04: JD section headings without a colon (DEV + UAT; PROD pending)
+
+`components/jobs/jd.ts` `splitJd` (Create role preview, Edit JD reorder, public apply page):
+- **"Mandatory / Essential / Key / Minimum / Basic / Core / Job Requirements"** start the requirements list
+  ("What we're looking for"), with or without a colon. Before, `REQ_HEAD` only matched headings *starting* with
+  "Requirements" etc., so "Mandatory Requirements" and its bullets showed as more Key responsibilities (sprint ticket
+  "9. Job Description – Entered content does not match role page preview").
+- **Other headings without a colon get their own `extras` section** inside a list: a whole-line bold line from the JD
+  editor (`<b>Benefits</b>`), or a short non-bullet line (≤ 40 chars, no `. : !`, optional trailing `?`) when the list
+  above uses `- `/`•` bullets and more content follows — e.g. "Benefits", "Perks & Benefits", "Why join us?".
+  Still read as items: lines in a list written without bullets, the JD's last line, and `Key: value` lines
+  ("Work location: Chennai"). `joinJd` round-trips these sections unchanged.
+- Tests: `tests/role-jd-sections.test.cjs`. corporate-react-v2 DEV `91aad00f` + `1f505f1c`, UAT `76feb34b` + `9c991c16`.
+
 ## Closing a moved-off round's link is best effort (since 2026-11-26, DEV + UAT; PROD hotfix ready)
 
 Moving a candidate off a round calls admin-node `POST /assessment/candidateAccess` (corporate-node
