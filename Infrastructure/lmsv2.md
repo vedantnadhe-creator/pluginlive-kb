@@ -204,6 +204,30 @@ from `supabase/functions/_shared/pluginlive-interview.ts`. No new PluginLive end
   functions with a real learner session: generate ~3.5 s, transcribe ~2 s, grade ~10–12 s, rubric score ~8 s.
 - UAT deploys with `bash ~/lmsv2-sb/deploy.sh` (queues itself); UAT `auto_deploy.sh` has no `lmsv2` entry.
 
+## Quiz question reuse before generating (DEV + UAT 2026-12-04, PROD pending)
+
+Every MCQ surface first serves **validated bank questions this learner has never been served**, and calls the LLM
+only for the shortfall; new questions are banked for the next learner. Shared code `supabase/functions/_shared/learning-reuse.ts`;
+tables `learning_reuse_bank` (questions) + `learning_reuse_exposures` (who got what, per learner + fingerprint).
+
+| Surface (edge function) | Bank scope | Reuse rule |
+|---|---|---|
+| Topic / chapter quiz (`ai-quiz`) | module + topic; a chapter reads all its topics' banks (+ its old chapter set) | banked question must still have its `evidence_quote` in the current topic content (any content revision qualifies); new questions are banked under the topic whose text holds their evidence |
+| Lesson video quiz (`generate-lesson-video-quiz`) | module + topic + video | same evidence re-check against the saved topic source |
+| Practice MCQs (`ai-practice-generate-mcq`) | module (+ topic) | shared bank first (seen-tracked), then legacy/trainer `quiz_question_bank` rows, then AI; needs `module_content_visible_to` (403 otherwise) |
+| Diagnostic, assigned modules (`generate-diagnostic-quiz {moduleIds}`) | kind `diagnostic`, per module | served from the bank only when **every** module has its share of 10 unseen questions; otherwise generated as before and banked |
+| Diagnostic, no assigned modules (generic AI baseline) | kind `diagnostic`, module ref `generic:ai-baseline` | 10 unseen → from the bank; otherwise generated and banked |
+| Reading content (`ai-content` expand) | module + topic + **exact content revision** | content is not re-checked, so it stays revision-locked |
+
+- "Seen" buckets: `quiz` + `video_quiz` share one (a question seen in a quiz is never served in practice), `diagnostic` and `content` are separate.
+- DB functions: `learning_reuse_candidates_v2` / `claim_learning_reuse_v2` (no revision match, topic list or NULL = any topic), `publish_learning_reuse_v1` (adds `diagnostic`: valid MCQ shape, no evidence, not mirrored into `quiz_question_bank`). v1 read/claim kept for content.
+- Claim conflicts raise **`PT409`** (HTTP 409 → "already delivered, retry"), never `40001`: PostgREST retries 40001 forever.
+- Responses carry `reusedCount` / `generatedCount` (quiz, video quiz, practice) or `source: "question_bank"` (diagnostic).
+- 62 DEV modules exist in both `modules` and `admin_modules` with the same id; the diagnostic dedupes by id.
+- Migration `20261204120000_learning_reuse_wider.sql` (DB-Scripts `LMS v2 Learning Reuse/`); commits Development `fe335a623`, `f01253267`, `246fdc83a`; UAT `15cd77561`, `41b1eb6df`, `876d24bf8`.
+- Live check (two throw-away learners, cleans up): `node ~/lmsv2-checks/learning-reuse-20261204/live.cjs dev|uat`.
+- Before this, on DEV only 50 of 1,111 banked questions (4.5%) had ever reached a second learner (revision lock + chapter hash).
+
 ## PROD on the PluginLive hosts (2026-11-18, release-v1.43)
 
 Same layout as DEV/UAT, but the PluginLive hosts are served by the PROD K8s ingress and LMS v2 runs on the
