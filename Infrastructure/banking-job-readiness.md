@@ -6157,28 +6157,20 @@ Config (UAT): `CODE_RUNNER_URL=http://172.17.0.1:9090` and `CODE_RUNNER_KEY` (sa
 
 Behaviour to know: a later wrong submission overwrites an earlier solve (upsert on `student_id,challenge_id`).
 
-## Assessment grading: a late answer can no longer loop grading (DEV `882d8384e` + UAT `a2f4faa3d`, 4 December 2026; PROD not done)
+## Assessment grading and late video answers (4 December 2026)
 
-**Incident (PROD, 2 Dec 2026):** a learner's last answer reached `assessment_responses` 1.5 s *after* submit marked the
-attempt complete. `grade-assessment-attempt` had already read 38 of 39 rows, so `coach_finalize_assessment_v1` rejected the
-grade ("Responses changed during grading"). That error used SQLSTATE `40001`, which **PostgREST retries in place with the
-same request body** — a stale snapshot never matches, so one call looped ~108×/s for 2 days at a full CPU core on
-`banking-sb-db` until the backend was terminated (4 Dec). The attempt (`9ffd6fa2…`) stayed ungraded.
+On 2 December, the final video response for PROD attempt `9ffd6fa2…` arrived 1.5 seconds after submission. The grader had read 38 responses and the database now held 39. PostgREST repeatedly retried the same stale request because the finalizer raised SQLSTATE `40001`. The request retried about 108 times per second until the connection was closed on 4 December. The reported attempt still had 39 responses and a pending grade after deployment that day. Historical attempts require a separate regrade.
 
-**Current behaviour (migration `20261204120000_grading_conflict_no_retry.sql`):**
-- `coach_finalize_assessment_v1`, `coach_finalize_source_v1` and `claim_learning_reuse_v1` raise conflicts as **`PT409`**
-  (PostgREST answers one HTTP 409, never auto-retried). The migration rewrites the live bodies in place and fails if any
-  public function still raises `40001`. **Rule: never raise `40001` from an RPC for an application-level conflict.**
-- `grade-assessment-attempt` grades in `gradeAndFinalize()`; on `PT409` it re-reads the attempt and rows and grades **once
-  more** (a second conflict returns 409 and the attempt stays `pending`). Logs `grading conflict, re-grading from a fresh read <id>`.
-- `TakeAssessment.tsx` submit awaits in-flight answer saves (`saveChainRef`) before setting `is_completed`.
-- `_shared/learning-reuse.ts` maps `PT409` to its 409 ("selection already delivered").
+- The LMS v1 assessment page registers a video answer when the recorder starts. Submitting stops the recorder and waits for the upload, signed media link and response row to save. It also waits for other answer writes. After 30 seconds with a save outstanding, the attempt stays open and the student can submit again. A retry can reuse the recording if the upload failed. When the assessment timer has expired, answers are locked and submission can be retried from any question.
+- The migration `20261204120000_grading_conflict_no_retry.sql` changes application conflicts in `coach_finalize_assessment_v1`, `coach_finalize_source_v1` and `claim_learning_reuse_v1` to SQLSTATE `PT409`. PostgREST returns HTTP 409. The grading edge function reads the latest attempt, questions and responses and makes at most one more grading pass. A second conflict returns 409 and leaves the attempt pending. The learning-reuse caller also handles `PT409`.
+- The first database and edge fix shipped to DEV in `882d8384e` and UAT in `a2f4faa3d`. The release below adds the video-save ordering and retry handling on UAT and promotes the combined fixes to PROD.
 
-**Checks:** `~/banking-checks/grading-loop/repro.sh <attempt>` (stale-snapshot RPC: expect `409` + ~1 rollback, not a
-hang) and `e2e.sh [assessment] [user]` (grades a test attempt while saving one answer 1.5 s late: expect HTTP 200, the
-conflict log line, late answer graded; deletes its rows). Both take `DB=banking_uat` on the UAT box. Both PASS on DEV and UAT.
+| Environment | GitHub revision | Served assessment bundle | Rollback snapshot |
+| --- | --- | --- | --- |
+| UAT | [9ba58baed](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/9ba58baedb8b5526b5efda091086512aa2042565) | `TakeAssessment-BJbA2-qh.js` | `~/banking-sb/snapshots/20261204T124215Z` |
+| PROD | [v1.1.82](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.82) at `d1d3df4ed` | `TakeAssessment-BrfVz7CJ.js` | `/data/backups/prod-grading-save-20261204T124505Z` |
 
-**PROD:** pending a release; afterwards re-grade attempt `9ffd6fa2-dfa5-467e-a200-e151f3322e06`.
+Both live grading APIs returned HTTP 409 with `PT409` for stale questions and stale responses. Each database awarded 1/1 for a matching test response in a transaction that was rolled back. The finalizer retained its service-only execution grants. Chromium ran the deployed UAT and PROD student pages with a synthetic recording and simulated storage and grading requests. Holding the upload past 30 seconds kept the attempt open. After retry, the response save preceded completion and grading in each environment. The earlier DEV and UAT integration check in `~/banking-checks/grading-loop/e2e.sh` also exercised the grader reading a late answer on its second pass.
 
 ## Learner fixes batch 3 (UAT `ac9a4e91d`, 4 December 2026; DEV code ready, not deployed; PROD not done)
 
