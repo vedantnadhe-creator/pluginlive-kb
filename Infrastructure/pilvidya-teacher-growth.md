@@ -41,3 +41,32 @@ Scheduled job `teacher-growth-snapshot-nightly` (21:30 UTC) → edge function `t
 
 ## Not yet
 HOD screen (DB access exists); labs/Teach Mode per topic in method variety; "closed half the goal gap" in goal attainment; term record into `teacher_kpi_history`.
+
+## Teacher Development hub (UAT `2200f71a`, 2026-12-04)
+`/teacher/development` tabs: **For you · Courses · CPD hours · Coach & journal · Mentoring**. Migration
+`20261205080000_teacher_development_hub.sql` (DB-Scripts `EduSpeak Postgres Migration/…__aividya_teacher_development_hub.sql`).
+The old School Operations "Teacher PD" tab (`TeacherPDPanel`) is removed; its AI coach + reflection journal moved to
+`components/teacher/development/CoachAndJournal.tsx`.
+
+- **Personal plan** (`lib/teacherDevelopment.ts`): growth metrics (`teacher_growth`, last 30 days) + latest observation rubric
+  (1–4 → 0–100). Up to 3 uncertified courses whose `skill_keys` include a skill < 60, weakest first, with a reason. No data or
+  nothing weak → 2 core pedagogy courses. Keys are metric keys or `rubric:<item>`.
+- **Class practice before certificate**: quiz pass → "Try it in class" (class, what I did ≥20 chars, what changed ≥10, share
+  with school) → `submit_course_practice()` writes `teacher_practice_evidence` and issues the certificate. A metric baseline
+  (`teacher_course_progress.baseline`, from `_teacher_skill_snapshot`) is taken when the course starts; "Since you took these
+  courses" shows before → now for the targeted skills.
+- **CPD hours** (NEP 2020 para 5.15, 50 h/year, academic year from 1 April, `_cpd_year_start`): Aividya certificates
+  (`cpd_hours`), each lesson observation (1 h), and `teacher_cpd_records` (outside training, self-reported → counts only after
+  a school leader runs `review_cpd_record`; nobody verifies their own). `teacher_cpd_summary(p_teacher)` (self or
+  `can_view_teacher_growth`), `school_cpd_summary(p_school)` (`can_observe_school`). Certificate = number/link, no file upload yet.
+- **Principal view**: School Admin → Teacher growth → `SchoolDevelopmentPanel` (hours per teacher vs 50, training to verify,
+  mentoring pairs). `assign_mentor` / `end_mentoring` (same school, leader only); `my_mentoring()` and
+  `school_practice_feed()` (shared reflections, same school, not your own) return names via SECURITY DEFINER.
+- **AI coach** `pd-coach-feedback`: requires a staff session (`requireStaff`), always the caller's own teacher profile, 10
+  calls/hour (`rate_limit_buckets` key `pd-coach:<user>`), 30–4000 chars, recommends only `teacher_micro_courses` ids. Was
+  unauthenticated + any `teacher_profile_id` before.
+- **RLS tightened**: `pd_courses`, `pd_enrollments` no client access; `pd_coaching_feedback` read via
+  `can_view_teacher_growth`, writes server-only; `pd_mentoring` read by the pair or school leaders, writes via RPC only.
+- Checks: `~/pilvidya-checks/teacher-dev/hub-dryrun.sql` (rolled-back role tests), `live.cjs` (17 browser checks as
+  principal@pilvidya.in; `cleanup.sql` removes its rows); unit/render tests `frontend/src/test/teacherDevelopment*.ts*`.
+- Not yet: the 5 new courses are English only; no recorded-lesson analysis (coach reads the teacher's description).

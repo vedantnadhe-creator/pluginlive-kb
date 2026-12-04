@@ -26,9 +26,14 @@ every plan for progress cards and teacher development.
 - 6 `skill_modules` labelled with the CBSE skill module they align to (AI, Coding, Financial Literacy, Design Thinking for 6–8; Data Science, Mass Media for 9–10), 3 projects each. No 11–12 modules yet.
 - `skill_project_submissions`: student writes the work (status forced to submitted, approved work locked); teacher can only set status/feedback.
 
-## Teacher Development (`/teacher/development`)
-- 4 `teacher_micro_courses` (AI in the classroom, Robo classes, chat simulations, competency-based assessment), 3 lessons + 3-question quiz each.
-- Table not readable by users; `teacher_micro_course_catalog` view (staff only) hides answers; `submit_micro_course_quiz()` grades on the server and issues `AVS-<code>-<yymmdd>-<6>` certificates at ≥ 70%. Correct answers are returned after grading (a retry can copy them; fine for learning, not an exam).
+## Teacher Development (`/teacher/development`) — hub since UAT `2200f71a` (2026-12-04)
+Full detail: `pilvidya-teacher-growth.md` § Teacher Development hub. Summary:
+- 9 `teacher_micro_courses`: 4 `platform` (AI in the classroom, Robo classes, chat simulations, competency-based assessment)
+  + 5 `pedagogy` (better questions, checking understanding, differentiation, clear objectives & pacing, multilingual classrooms / NEP).
+  Each has `skill_keys`, `cpd_hours` (1) and a `practice_task`.
+- `teacher_micro_course_catalog` view (staff only) hides answers. `submit_micro_course_quiz()` grades on the server and sets
+  `passed_at` only; the certificate (`AVS-<code>-<yymmdd>-<6>`) is issued by `submit_course_practice()` after the teacher's
+  classroom reflection. `teacher_course_progress` is SELECT-only for clients; lessons are saved via `mark_micro_course_lesson()`.
 
 ## Classes 1–5
 - 127 CBSE global `curriculum_topics` (school_name 'NEP foundational defaults'): English, Hindi, Mathematics for 1–5, EVS for 3–5. Competency-style topic names, not textbook chapters.
