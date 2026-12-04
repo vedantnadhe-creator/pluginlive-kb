@@ -458,6 +458,11 @@ scrolls (`.fp-custom { overflow-y: auto }`): Score's per-assessment sliders, Arr
 Complete role shows a muted "Location not set"; a Quick Evaluation role (`mode: "quick"` from the role detail GET) shows no
 location tag, since that path never asks for one (DEV `688bf01`, UAT `d0f724c`, 2026-11-20).
 
+**Quick Evaluation role header menu** (`HeaderActions.tsx`, `isQuick`): no Share icon, no Manage Invites and, since
+2026-12-04, **no Manage role** (DEV `94fc955c`, UAT `bbf64c97`). The role takes no applications, its assessment is sent
+at creation and evaluation has its own "Manage evaluation process" button. Its ⋮ menu is Add candidates · Duplicate
+role · Close role · Cancel role. `/roles/:id/edit` still opens if reached directly by URL.
+
 - **Data** — `GET .../roles/v2/:id/applicants` sends, on each applicant's `profile` (`RoleApplicantsV2.baseCte`, from the
   frozen personal profile `spp`):
   - `currentLocation` = `spp.corr_city`
