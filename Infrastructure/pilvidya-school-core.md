@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-The UAT release branch is `feat/chat-simulations`. The year-end promotion revision is `8eb4bdbc`.
+The 4 December 2026 school and teacher fixes are on UAT at `456db210` on `feat/indian-language-programmes`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
@@ -12,6 +12,17 @@ navigation, Today actions, session recovery and parent-facing retention surfaces
 
 Academic intervention cases, staff-owned actions and independently reviewed family updates are documented in
 `pilvidya-student-success-agent.md`.
+
+## School and teacher fixes on UAT, 4 December 2026
+
+- **Teacher sign-in.** Opening Students or Insights before sign-in returns the teacher to that page after authentication. Opening the admin login in a second tab preserves the staff session. My Day and My Class wait for the session, retry a read once after token expiry, and distinguish permission and connection errors. An idle learner is sent to student sign-in, including from lessons outside the `/student` route prefix.
+- **Teacher Students tab.** Add Student and Bulk Import link new learners to the teacher who added them. If the teacher leads one eligible section for that grade, the learner is placed there. With multiple eligible sections the teacher can see the learner while the principal chooses a section. Bulk Import uses the same CSV template and validation as Bulk Upload. Single add shows the learner's mobile number, temporary password, student sign-in address and a Copy button. Bulk import offers downloadable login slips.
+- **Principal school setup.** The academic year name and dates, class and section have visible required labels. In the class student picker, Select all operates on the results of the current search in each list. The principal can review the selection before saving.
+- **Attendance.** The register offers today and the previous seven days. A whole-school or class holiday closes the register on every date it covers, including its end date. Staff-only holidays leave it open. Daily and period attendance writes enforce the rule in the database. For database restores and replays, use the release SQL in DB-Scripts. Its `attendance_holiday` lookup checks `can_teach_class`, the permission used by the attendance sheet. [Holiday migration applied to UAT](https://github.com/PluginLive-Technologies/DB-Scripts/commit/1279ecfeb66824c320ada39eb1f6f117ae7e7d7a)
+
+Board selection in school onboarding and teacher curriculum mapping are documented in the corresponding guides. [School onboarding](pilvidya-platform-admin.md#one-way-to-add-a-school-one-place-to-maintain-it-18c0a8da) · [Teacher curriculum mapping and lesson subjects](pilvidya-school-curriculum-agent.md#teacher-curriculum-mapping-and-lesson-subjects)
+
+The release passed 64 focused frontend tests. Live UAT browser checks covered admin onboarding validation, principal class setup, teacher sign-in and navigation, lesson subject selection and student idle expiry. Two temporary Grade 9 learners created through single add and CSV import appeared immediately in the teacher's roster. Both had a teacher link and the correct section in the database, and both were removed after the check. State Board Class 1 draft generation with and without an approved source was checked with local service fixtures.
 
 ## Who sees what
 | Screen | Who | What |

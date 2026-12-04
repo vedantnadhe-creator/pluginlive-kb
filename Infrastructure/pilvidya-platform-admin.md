@@ -19,6 +19,7 @@ curriculum management) and 11 dead route declarations.
   (Institute Registry) → master; `#add-institute` → wizard. Functions `admin-create-school` and
   `admin-manage-institutes` were deleted (no other callers). Duplicate school names are refused by `schools_name_unique`.
 - Admin search links schools to the master filtered by name; the go-live board links each school to the master.
+- The wizard and the Institute editor use the same board choices. New State Board schools require the state whose curriculum they follow. The server recognises CBSE, ICSE, IB and State Board and their supported aliases. A submission using `ibsc` prompts the admin to choose a board. [Onboarding fix](https://github.com/PluginLive-Technologies/eduspeak-india/commit/f2b49d44944d4b86b147b9bf293bbdf121e7cca7)
 
 ## Navigation (4b9081ed)
 - `lib/goBack.ts`: Back = previous in-app page when React Router's `history.state.idx > 0`, else the role home. Used by

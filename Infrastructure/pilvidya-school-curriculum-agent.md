@@ -12,6 +12,12 @@ The agent actions `regular_state_coverage`, `regular_state_books`, `search_state
 
 UAT verification on 2 December matched every published chapter to the reviewed catalogue, including its state, class, subject, medium, title, chapter order and edition evidence. A Maharashtra Class 10 student and teacher both opened the same mathematics chapter. Karnataka Class 10 displayed the missing-syllabus message on arrival. Temporary new schools in all seven states inherited the correct board defaults. [Curriculum release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/cd6938ad84f1bb910954452c3f6178a486468e97) · [Student screen fix](https://github.com/PluginLive-Technologies/eduspeak-india/commit/6c488f79444339c2dbed1a1c62fd355a92ec3d78)
 
+## Teacher curriculum mapping and lesson subjects
+
+In the teacher portal, **Curriculum → Map NEP defaults** adds defaults for the teacher's school, selected board, class and subject. The global auto-mapping action checks for a platform administrator on the server.
+
+State Board generation takes the state from the teacher's school. When an approved source is missing, the teacher can save an unpublished draft labelled **Awaiting approved source**. **Retry failed topics** reruns the topics that failed. **Retry verification** checks a saved draft without regenerating it. In **Create Lesson**, the subject list follows the selected board and class, including Science for State Board Classes 6–8. [UAT application release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/456db2105d55477421eb555b49563e7468123bc3)
+
 ## What it does
 **School Operations → Curriculum Setup** (principal of the school, or a platform admin for the school picked in School Operations;
 teachers do not see it — server check `can_manage_school_curriculum(school_id)`):
