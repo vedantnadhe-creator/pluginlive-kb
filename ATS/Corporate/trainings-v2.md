@@ -1,6 +1,6 @@
 # Trainings (corporate v2) — LMS progress for assigned courses
 
-**Status:** DEV + UAT since 2026-12-02 (UAT: corporate-react-v2 `4d1518f`, corporate-node `38e82525`, lmsv2 `28117a839`). PROD not done.
+**Status:** DEV + UAT since 2026-12-02 (UAT: corporate-react-v2 `4d1518f`, corporate-node `38e82525`, lmsv2 `28117a839`, superseded 2026-12-04 by the UAT = Development sync `03468ae32`). PROD not done.
 **Where:** corporate-react-v2 `/v2/trainings` (sidebar **Trainings**), corporate-node `/corporates/:corporateId/trainings/*`,
 lmsv2 edge function `ats-training`. PRD: `pl-uat-public-docs/prds/PRD-corporate-trainings-module-apis.html`.
 
@@ -70,9 +70,7 @@ New routes `structure`, `progress` (≤500 learners), `learner`, `report`, `remi
 returned only if they are in the corporate's LMS entity **or hold the item** (a person who already had an LMS account elsewhere
 keeps that entity). `enroll` accepts `ref.assignmentId` for direct invites and writes `user_module_access.granted_by = students.id`
 (before 2026-12-02 it wrote the auth user id, which the learner app hides as self-granted: a second course for an
-already-signed-in learner never appeared; DEV had 1 such row, fixed; UAT had none). UAT branch only: the progress server ships
-its own copy of the Development progress rules (UAT's student app is older, so small differences from the UAT learner view are
-possible) and tolerates the missing `lesson_task_uploads` table.
+already-signed-in learner never appeared; DEV had 1 such row, fixed; UAT had none). Since 2026-12-04 the UAT lmsv2 code is identical to Development (see `Infrastructure/lmsv2.md` "UAT branch = Development"): the UAT-only progress copy and the missing-`lesson_task_uploads` workaround are gone; the table exists on UAT. Corporate Trainings list/detail/candidates/curriculum verified 200 on UAT after the sync.
 
 ## DB
 

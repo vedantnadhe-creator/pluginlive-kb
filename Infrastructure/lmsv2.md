@@ -57,13 +57,32 @@ objects are never auto-deleted (checked 2026-11-16 on `pl_dev_poc`, `pl-uat-asse
 | PROD | On the VM: `~/auto_deploy.sh lmsv2 release/student-ui-prod-20261119` for the approved 2026-11-19 release; prepare a pinned script for each subsequent release. | Backs up to `/data/backups/lmsv2/`, builds on PROD into `/opt/lmsv2/app-<sha>`, publishes `/opt/lmsv2/www/{admin/lms,candidate/lms/candidate}`, writes `/opt/lmsv2/DEPLOYED`. Uses the persisted PROD environment and explicit migration approval. See the 2026-11-19 release section below. The old single `/v2/` deploy is superseded. |
 
 The app env is the deploy's local `.env` (DEV `~/lmsv2-dev-app/.env`, UAT `~/lmsv2/.env`, PROD
-`/opt/lmsv2/app.env`). `VITE_STUDENT_LMS_V2_ENABLED`: DEV `true`, UAT `false`, PROD **`true`** since 2026-11-19. PROD students land at
+`/opt/lmsv2/app.env`). `VITE_STUDENT_LMS_V2_ENABLED`: DEV `true`, UAT `true`, PROD **`true`** since 2026-11-19. PROD students land at
 `https://student.pluginlive.com/lms/candidate/lms/dashboard`; the old `/lms/candidate/candidate/home` route redirects there.
 
 Checks (on DEV): `~/lmsv2-setup/checks/v2load.cjs <base> /v2/ /v2/login …` (headless: no page errors, every API
 call under `/v2/sb`, none to v1 `/sb`), `~/lmsv2-setup/checks/authcheck.sh <backend> <service> <anon>`
 (throwaway-user password sign-in round trip, cleans up). Setup scripts: `~/lmsv2-setup/` (`clone-stack.sh`,
 `copy-storage.sh`, `rehost.sh`, `install-nginx.sh`, `lmsv2-v2.nginx.tmpl`).
+
+## UAT branch = Development (sync 2026-12-04)
+
+Until 2026-12-03 the lmsv2 `UAT` branch was fed by cherry-picks only and had drifted (~120 Development commits missing,
+16 UAT-only commits). On 2026-12-04 `UAT` was synced to Development `db685f405` with merge commit `03468ae32`, whose
+**tree is identical to Development** and deployed to UAT the same day (snapshot `~/lmsv2-sb/snapshots/20261204T131640Z`).
+Migrations applied on UAT by that deploy: `20261116090000_lesson_task_uploads`, `20261116120000_sim_attachments`,
+`20261120060000_video_watch_gate_90`, `20261204130000_task_uploads_media`.
+
+Dropped from UAT by the sync (kept in git history, on `main`, and on branch `backup/UAT-pre-sync-20261204` = `876d24bf8`):
+- **College mode phases 1–3** + fixes (Prakash, `6052cdbee`…`2bf2c0bc9`, 14–15 Nov). It was never on Development; its
+  edge functions (`college-*`, `institute-trainer-actions`) are no longer served on UAT. Its DB tables remain on the UAT DB.
+  To bring it back it must land on Development first.
+- `2bf2c0bc9` trainer/institute rewrite, which had removed Development's trainer candidate edit and Inst/Corp-from-mapping
+  (the "UAT trainer-edit regression") — UAT now has the Development behaviour.
+- `28117a839` UAT-only `lesson_task_uploads` workaround in `ats-training` (the table now exists on UAT).
+
+Rule from now on: changes reach UAT from Development (merge or cherry-pick of Development commits); do not commit
+UAT-only code. Check drift with `git log --cherry-pick --left-right --no-merges origin/UAT...origin/Development`.
 
 ## Not carried over / open
 
