@@ -49,6 +49,24 @@ as `ASSESSMENT` on the existing `GET /corporates/:id/feature-access`. **No
 would let an admin turn the menu on for an account with no subscription. Fails
 closed on any error.
 
+### v2 Dashboard for ATS-only companies (accessLevel 1)
+
+The v2 `/dashboard` (corporate-react-v2) opens when the user has **"View
+dashboard & assessments"** OR the company has the **ATS** module
+(`modules.ats` from `GET /api/me/access`). `useDashboardAccess` decides which
+views show: **All** needs both, **Assessment** needs the permission, and
+**Application Tracking** needs ATS. If only one view is left, the tab switch is
+hidden. So an ATS-only company sees the Dashboard nav item and lands on
+Application Tracking. Without assessment access the page loads only
+`/api/dashboard/filters` (the FY picker), plus the ATS payload
+(`/corporates/:id/dashboard/v2/application-tracking`, which has no assessment
+gate). It skips the summary/assessment calls, the usage pill and the
+"Updated" stamp. Before this (fixed 2026-12-04, corp-react-v2 `a1e4286c` DEV /
+`59b1841c` UAT) the gate required the permission and bounced ATS-only users to
+`/roles`. A user with neither module goes to Manage Users, or sees the
+no-access state if they can't manage users either. Nav: `orCompanyModule: "ats"`
+on the Dashboard leaf in `src/config/nav.tsx`.
+
 ### The v1 menu item needs BOTH gates, and RBAC had to be bypassed
 
 `src/modules/Nav/navItems.js`'s Assessments entry carries
