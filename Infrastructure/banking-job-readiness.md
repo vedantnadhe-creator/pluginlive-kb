@@ -6140,3 +6140,19 @@ Current behaviour on UAT after this batch:
 - **Module stepper** (`ModuleDetailView`): Simulation / Robo Play status is preloaded from one `sim-attempt list` call (`useModuleStepPreload.ts`, same topic rule as the panels), and the topic quiz status from its saved result, so boxes no longer change only after being clicked. On the last topic the final button is **Complete "<first open topic>" to finish** while any other topic's content is incomplete; **Finish module** appears only when all topics are complete.
 
 Known gaps: the Quiz step's pass flag is module-wide (passing on one topic shows Complete on others); topic-quiz and AI Coach quiz answers are same-browser only.
+
+## Coding Challenges run and grade on PluginLive's code runner (UAT `541b8f07e`, 4 December 2026)
+
+Replaces the "Blocked on UAT: JDOODLE unset" note above. `execute-code` (Run) and `grade-coding-challenge` (submit) now call
+the platform `code-runner` service first (`_shared/codeRunner.ts`, `POST {CODE_RUNNER_URL}/execute` with header
+`x-code-runner-key`), and only fall back to JDoodle where `JDOODLE_CLIENT_ID/SECRET` exist. Runner languages: Python
+(`python3`), JavaScript, TypeScript, Java, C, C++, R; other catalogue languages return "can't be graded yet". A program counts
+as passing a test only with exit code 0 and stdout equal to the expected output (trailing whitespace ignored). Saved rows carry
+`result.executor = "pluginlive-code-runner"`. Run no longer shows AI-guessed output for runner languages (the AI fallback stays
+only when no executor is configured).
+
+Config (UAT): `CODE_RUNNER_URL=http://172.17.0.1:9090` and `CODE_RUNNER_KEY` (same key as student-node) in
+`~/banking-sb/functions-secrets.env`; the functions container must be **recreated** (`docker compose up -d --no-deps functions`)
+— `deploy.sh` only restarts it, which does not reload `env_file`. DEV and PROD banking: not configured yet.
+
+Behaviour to know: a later wrong submission overwrites an earlier solve (upsert on `student_id,challenge_id`).
