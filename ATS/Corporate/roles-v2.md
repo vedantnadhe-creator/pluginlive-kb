@@ -973,3 +973,11 @@ from it (`titleFromGeneratedJd` in `roles/new/_generatedJd.ts`, only when the ti
 qualifier). corporate-node DEV `b5e33f55` / UAT `e4074685`; corporate-react-v2 DEV `5d10a4ef` / UAT `5315ddc3`. The
 browser check `corp-jd-generate-experience.mjs` now also requires title "Full Stack Developer", skills and no error toast:
 PASS on DEV and UAT.
+
+## Filter range sliders stay inside the pane (since 2026-12-04, DEV + UAT; PROD pending)
+
+Filters → Score showed a horizontal scrollbar: the shared range slider's 20 px end handles sat centred on the bar ends,
+10 px outside the filter pane. corporate-react-v2 `src/styles/ds/app.css`: `.nslider__track` / `.nslider__scale` are inset
+12 px on each side, and `.fp-custom:has(.nslider)` (a filter tab holding sliders) gets 12 px side padding. Handles now sit
+14 px inside each edge, no horizontal scroll. Applies wherever `NumericRangeSlider` is used (role Score filter,
+Assessments page filters); list / search / tree filter tabs are unchanged. DEV `011b541b`, UAT `47074953`.
