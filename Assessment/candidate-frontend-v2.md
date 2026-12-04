@@ -72,6 +72,25 @@ scoped session an invited candidate holds, via
 student-node `POST /students/assessments/:id/session`. Past that point the two
 kinds of candidate are indistinguishable, which is the point.
 
+**Which login token is sent, and the 401 retry (2026-12-04).** The student
+login can sit in two places: `localStorage.token` (OTP verify / refresh) and
+redux-persist `persist:root` → `auth.token` (the v1 sign-in, which does **not**
+overwrite the plain key). `getToken()` in `src/lib/auth.ts` used to prefer the
+plain key, so a leftover `localStorage.token` from an earlier sign-in (no
+`student_id`) was sent, student-node answered **401** ("A signed-in student
+session is required") and the page showed "We couldn't load your assessments"
+— the assignment stayed PENDING. Now:
+- `getToken()` uses `pickNewerToken()`: the token with the later `iat` (else
+  `exp`) wins; ties/unreadable tokens keep the plain key.
+- `openStudentSession()` (`src/lib/studentSession.ts`), on a **401** from the
+  session exchange, calls `forceRefreshToken()` (`/v2/api/auth/refresh` with
+  the `pl_refresh_token` cookie), stores the new token in both places and
+  retries **once**. A failed refresh signs the candidate out (`clearSession`).
+  403 (not your assignment) and 409 (conflict) are not retried.
+Development `ab4d7b6`; UAT cherry-pick `15d8ef2`; deployed DEV + UAT, verified
+headlessly (stale plain token → 200; stale everywhere → 401 → refresh 200 →
+retry 200). PROD pending.
+
 **Completion returns institute students to v1 (2026-08-31).** The v2 completion
 page uses the trusted return-path marker created by the signed-in handoff to
 distinguish institute students from invite candidates. After clearing the
