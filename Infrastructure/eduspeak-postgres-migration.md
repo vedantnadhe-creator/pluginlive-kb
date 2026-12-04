@@ -2721,3 +2721,28 @@ QA scripts are on the DEV box in `~/pilvidya-checks`:
 - The migration adds `topic_lesson_cache`, the scoped `student_learning_summary(uuid)` RPC, `student_question_history.created_at`, the recent-activity index, and student-scoped question-history policies. It is additive and idempotent; PROD remains pending and aividya DEV remains the hosted Supabase environment.
 - The first browser check after DDL returned RPC 404 because PostgREST had not refreshed its schema cache. `NOTIFY pgrst, 'reload schema'` fixed it; the authenticated student `9820065335` then received RPC HTTP 200, rendered `/student`, and produced no page errors or failed requests.
 - Rule: after a UAT migration that adds or replaces a function, run `NOTIFY pgrst, 'reload schema';` (or restart only the REST container if the notification is unavailable) before UI verification.
+
+## 2026-12-04 — Aividya UAT `f93e60fe`: load audit, FK indexes, hidden-tab polling
+
+**Load audit (17:45 UTC).** No runaway loop. `eduspeak_uat` holds ~12 connections (PostgREST pool 9, GoTrue 2,
+storage 1) of the shared cluster's 100; ~2 transactions/s; Aividya containers <1% CPU; ~1,000 requests/hour.
+The top `/sb/functions/v1/journey-gate` caller in the shared nginx log is the **Banking JR-POC n8n** (2/min), not Aividya.
+
+**Indexes.** Repo migration `20261205070000_fk_indexes_hot_tables.sql` (DB-Scripts
+`EduSpeak Postgres Migration/20261204T175706Z__aividya_fk_indexes_hot_tables.sql`) indexes 21 FK columns on tables with
+>=100 rows (`question_bank.school_id/curriculum_topic_id`, `curriculum_topics.textbook_id/regular_source_version_id`,
+`robo_sessions`, `student_progress`, `student_curriculum_progress`, …). Applied UAT; FK columns without an index on
+tables >=100 rows: 21 → 0. ~320 FKs on tiny tables remain unindexed on purpose.
+
+**Polling.** Network pollers skip their tick while `document.hidden`: student live-poll card (10 s), teacher live-poll
+panel and QR hand-off (3 s), student device-session heartbeat (30 s, re-checked on `visibilitychange`), admin Live
+Platform Monitor and Observability (30 s). Test: `frontend/src/test/hiddenTabPolling.regression.test.tsx`.
+
+**Background jobs are NOT running on UAT (open decision).** The compose `scheduler` service calls
+`admin-cron-jobs?action=tick`, which upstream `7530f32f` replaced with event-driven `app_events` +
+`app-event-dispatcher` (`action=dispatch`, 50 events/call). Nothing calls the dispatcher, so **25,304 events are
+pending since 2026-10-26** — 23,871 `curriculum.video_refresh` (one per inserted curriculum topic, ~4k/day during
+curriculum builds; each = a YouTube search), 1,428 `alert.scan`, 1 each of outbox/subscription sweep/wellbeing/
+retention/translation. The scheduler container is left **removed**: pointing it at `dispatch` as-is would burn the
+YouTube quota on the backlog. Before enabling: mark stale `curriculum.video_refresh`/`alert.scan` events processed
+(or dedupe), then schedule `action=dispatch`.
