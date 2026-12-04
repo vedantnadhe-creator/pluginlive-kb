@@ -58,6 +58,20 @@ The bounce guard matters at PROD scale: there are a few hundred hard-bounced
 addresses, and without it each one would take 3 more sends straight into the
 suppression list and drag sender reputation down with it.
 
+**The bounce guard is per address, not per assignment** (admin-node `5b08a8a`, LIVE DEV + UAT 2026-12-04, PROD
+pending): `NOT EXISTS (… email_events WHERE lower(to_email) = lower(aas.primary_email) AND status = 'bounced')`,
+served by `email_events_to_email_idx`. Before, only a bounce on the *same* assignment counted, so every new invite
+to a known-bad address was chased again — on PROD that was 100 addresses with a live assignment on 12-04.
+
+**A provider-suppressed send is terminal, not a failure.** OCI Email Delivery refuses an address on its suppression
+list with SMTP `4.7.1 … is suppressed for sender …`; Mail-Server passes that text through, user-management-node
+(`589fe68`, `sendEmailWithOutcome`) answers **422 `Recipient suppressed by the email provider …`** instead of 502,
+and the reminder worker (`ReminderSendService.isProviderSuppressed`) records an `email_events` row with status
+**`bounced`** and resolves — neither the BullMQ job nor the durable dispatch row retries. Before, each such address
+failed and retried every hour up to the reminder budget (PROD 2026-12-04: 25 addresses OCI suppresses but our DB
+did not know, 89 failures, 63 of the day's 73 5xx). The Delivery column shows the existing
+"Our mail provider blocks this address after an earlier hard bounce" text for it.
+
 ## Architecture
 
 ```

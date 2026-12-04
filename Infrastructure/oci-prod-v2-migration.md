@@ -67,6 +67,7 @@ pl-v2-app with `rclone copy aws:pluginlive-prod oci:pl-prod-uploads` (Docker `rc
 `~/s3copy/`, mode 600, start time in `bulk-started-at`). Verified exact: **201,036 objects / 68,650,291,757 bytes**
 on both sides. Early PutObject 404s were IAM propagation and were retried by rclone. The v2 storage key
 (group `pl-v2-storage`) was granted `manage objects` on `pl-prod-uploads` in tenancy policy `pl-v2-storage-policy`
+**CV links need `PAR_MANAGE` on the live bucket (fixed 2026-12-04):** the CV parser uploads, then creates a pre-authenticated link. The policy only granted `PAR_MANAGE` on `pl-v2-uploads`, so after go-live every `/cv-parser/parseResumeAndUpload` stored the CV in `pl-prod-uploads` and then failed with 500 — OCI reports the denied link as **`BucketNotFound`**. Added `Allow group pl-v2-storage to manage buckets in compartment pl-prod-v2 where all {target.bucket.name = 'pl-prod-uploads', request.permission = 'PAR_MANAGE'}` (backup `~/pl-v2-setup/pl-v2-storage-policy-backup-20261204.json`); verified put + link + fetch with the parser's own key. The policy is hand-managed, not in Terraform.
 (old statements backed up in `~/pl-v2-setup/pl-v2-storage-policy-backup-20261127.json`).
 At cut-over, after PROD writes stop, run the same `rclone copy` again as the delta (it only copies new/changed objects).
 The apps still point at `pl-v2-uploads`; switching upload/CV reads to `pl-prod-uploads` is a go-live step.
