@@ -1208,6 +1208,25 @@ alone). That file's pre-existing cases were all erroring on a stale
 same commit. `docker exec -w /app datanormalization python -m unittest discover -s tests`
 → **119 tests, OK** on both DEV and UAT.
 
+### Behavior — empty `currentCourse.educationLevel` falls back to `ug` in create-full (2026-12-04)
+
+Corporate Add Candidate drawer uploads with CVs (UAT role "Full stack developer", sprint #175) sat in
+*Mismatched Candidates* as `api_failed`, `student_id` NULL. Normalization succeeded but the
+create-full payload carried `currentCourse.degreeId` with **`educationLevel: ""`** (experienced
+candidate, no level resolved). student-node's `preValidation` only resets `currentCourse` when
+**every** field is empty, so the `""` survived and the enum rejected the whole request:
+`400 body/currentCourse/educationLevel must be equal to one of the allowed values`.
+
+Fix — student-node `app/routes/student.js` create-full `preValidation` (Development `3f6096e8` →
+UAT cherry-pick `8bc0e5af`, deployed DEV + UAT 2026-12-04; **PROD pending**): an empty/blank
+`currentCourse.educationLevel` is deleted before validation, so the schema default **`ug`**
+applies — same as when the field is omitted. Valid values and aliases (`MBA`→`pg`) are unchanged;
+an unknown non-empty value is still rejected.
+
+**Limits.** A PG candidate whose level arrives empty is stored as `ug` (`ponytail:` note in the
+source; upgrade path = derive the level from `degreeId` via master data, or have normalization send
+it). Candidates already `api_failed` are **not** retried — re-push from Mismatched Candidates.
+
 ### Gotcha — city/state "mismatch" = entity-normalizer (vector-search) Gemini key invalid
 
 When the normalized-data UI flags **Current City / Current State** red (and `corrCityId` /
