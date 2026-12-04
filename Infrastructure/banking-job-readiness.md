@@ -18,6 +18,50 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Realtime live updates and the video-review retry fix: DEV, UAT and PROD (`v1.1.84`), 4 December 2026
+
+**Realtime `postgres_changes` now works on every banking stack.** It had never worked on the self-hosted DB, so
+notifications, export jobs, trainer roster, proctoring and the other 13 `.on("postgres_changes")` screens only
+updated after a refresh. PostgreSQL logged a steady stream of `could not access file "wal2json"` and
+`relation "realtime.subscription" does not exist` errors (PROD 1,477, UAT 3,912 in the sampled logs). Causes:
+`pgvector/pgvector:pg16` lacks `wal2json`; the `realtime` schema was never created; and `supabase_admin` is not a
+superuser, so Realtime's tenant migrations stopped part-way.
+
+Each stack now runs:
+
+- **DB image** `banking-sb-db:pg16-wal2json`, built from `db/Dockerfile` (pgvector plus `postgresql-16-wal2json`).
+  Installing the package moved the server from PG 16.13 to 16.16, which uses the same on-disk format.
+- **Two new `db` command flags:** `output_plugin_libraries=wal2json,pgoutput`, because PG 16.14 and later reject
+  output plugins that are not allowlisted, and `max_slot_wal_keep_size=2GB` as a backstop. Both Realtime slots are temporary.
+- **`sql/06_realtime_schema.sql`**, which is idempotent and runs on every `deploy.sh` after `03_grants`. It creates
+  the `realtime` schema owned by `supabase_admin` and grants:
+  - `SET` on `log_min_messages`
+  - `supabase_realtime_admin` with ADMIN and INHERIT
+  - `USAGE` on every schema
+  - `SELECT` on `public` tables
+
+  Without the last two grants, `subscription_check_filters` rejects filtered subscriptions as an "invalid column".
+  Learner visibility is still decided by RLS.
+- **Realtime tenant migrations:** 59 rows in `realtime.schema_migrations`. Realtime does not retry them by itself;
+  run the rpc from `infra/selfhost-db/README.md`.
+
+Source: `infra/selfhost-db/` in the repo; DB-Scripts `Banking Supabase to Postgres/*__banking_realtime_schema_and_grants.sql`.
+Check: `infra/selfhost-db/realtime-rls-probe.cjs`. Two synthetic learners subscribe, and one throwaway notification
+is inserted and then deleted. The expected result is `PASS {"A":1,"B":0}`. It passed on DEV, UAT and PROD.
+
+**Video review conflicts no longer retry forever.** `review_topic_video_v1` raised "The video to replace is no longer
+linked" as SQLSTATE 40001. PostgREST retries 40001 in place with the same body, so the request could loop like the
+2 December grading incident. Migration `20261204180000_video_review_conflict_no_retry.sql` rewrites every `public`
+function that still raises 40001 to raise PT409, matching case-insensitively. The trainer gets one HTTP 409 with
+"Refresh and retry". Live checks returned a 409 in 19–34 ms with no write. **Rule: never raise 40001 from app
+code; use PTxxx.**
+
+| Env | Code | DB snapshot before the change |
+|---|---|---|
+| DEV | `Development` `a3d52c3e5` (migration applied directly) | none (DEV) |
+| UAT | `UAT` `66e3dfb41` via `deploy.sh` | `~/banking-sb/snapshots/<ts>-pre-wal2json`, `20261204T175740Z` |
+| PROD | `release/prod-v1.1` `66b04e42a`, tag [v1.1.84](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.84). DB only; the frontend is the `f396a74d2` multilingual-board build already live | `/data/backups/prod-realtime-videofix-20261204T1800*` |
+
 ## LMS v1 production release v1.1.83, 4 December 2026
 
 PROD serves `9451a2b91469c060cef67343093120f3d830a3be` from `release/prod-v1.1`. The live frontend entry is `index-bhxIFxqv.js`. The initial v1.1.83 deployment used `index-Ceh1QtXO.js`. Its rollback snapshot is `/data/backups/prod-uat-fixes-20261204T134755Z`. It contains the previous app configuration, source files, frontend, functions, Compose configuration and a verified database dump. [Release v1.1.83](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.83)
