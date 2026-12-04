@@ -6240,3 +6240,33 @@ Both live grading APIs returned HTTP 409 with `PT409` for stale questions and st
 - **RAG Study Sandbox**: PDFs are read with pdf.js (`extractPdfText`, first 50 pages) instead of raw-byte scraping that fed PDF metadata/binary into chunks. Image-only PDFs get "A scanned (image-only) PDF has no text…". RAG documents are still not persisted on UAT (`VITE_RAG_DOCUMENT_PERSISTENCE_ENABLED` off).
 - **Upload Video → MCQs** (Tech → Upload Video, UAT and PROD): `VITE_VIDEO_LESSON_PERSISTENCE_ENABLED="true"` (was a browser-only demo that cloned a sample "Existing Tech Lesson" with one loop question). Uploads go to the existing public `video-lessons` bucket under `<auth uid>/…` (code used to name a non-existent `lesson-videos` bucket). `generate-uploaded-video-mcqs` takes the lesson owner from the signed-in caller and returns 403 "You can only regenerate your own lessons" for anyone else's `lessonId` (admins/internal excepted). Migration `20261204122732_video_lessons_student_access` adds: students read `video_lesson_questions` of their own lessons; insert/delete own folder in `video-lessons`.
 - Ops note: `deploy.sh` snapshots include `banking_uat.dump` (`~/banking-sb/snapshots/<ts>/`); single-table restores work with `pg_restore -a -t <table>` into a temp table.
+
+## Modules → Content: Read and Board reader (UAT `287e3f60a`; PROD `v1.1.85` `a6e47627f`, 4 December 2026)
+
+Candidate Journey → Curriculum & Modules → Modules → Content can show Aividya-style **Read** and **Board** views with one
+language selector (14 Indian languages + English (India), default English) shared with AI Coach.
+
+- **Off by default.** `app_settings.module_topic_board_mode` unset/`off` = Classic reader for everyone (state on UAT and PROD
+  after release). Admin → Modules → Modules & Topics → **Candidate topic reader**: `topic:<uuid>` = one-topic pilot, `all` =
+  every topic. The edge function checks the setting on every request; open screens re-check every 30 s. Roll back by
+  choosing **Classic reader** (or `update app_settings set value='off' where key='module_topic_board_mode'`); boards,
+  translations, audio and learner progress are kept.
+- **Reuse / cost.** Edge function `module-topic-board` (actions `status|part|audio`). The board is built from the published
+  topic text with no LLM call; translation (LiteLLM) and narration (`elevenlabs-tts`, `voice_profile: academic`,
+  `storage_reference: true`) run once per topic source revision + part + language and are stored in `ai_content_bank`
+  (`kind='module_topic_board'`, service-role only) and the private `tts-cache` bucket. Leases in
+  `module_reader_claim_v1/finish_v1` make concurrent learners share one generation. Editing a topic creates a new revision.
+- **Access.** `module_reader_source_v1` (authenticated) checks mode, publication, topic→module link and the learner's
+  `user_module_access` grant; unassigned users get `enabled:false` / 403.
+- **Narration timeout.** Live Robo speech keeps the 12 s provider limit (`TTS_PROVIDER_TIMEOUT_MS`); cached narration passes
+  `timeoutMs = 30 s` (`NARRATION_TTS_TIMEOUT_MS` in `elevenlabs-tts`). Urdu and Sanskrit go to Gemini TTS first and take
+  10–17 s per part — with 12 s they failed intermittently on PROD ("Teacher voice could not be saved", HTTP 503).
+- **Migration** `20261204161000_module_topic_board.sql` (rollback `supabase/rollbacks/…down.sql`); applied UAT + PROD.
+  SQL regression: `psql -v ON_ERROR_STOP=1 -f supabase/tests/module-topic-board.sql` (rolls back).
+- **Live check** (both envs, all 15 languages, two learners racing, replay = 0 new assets, stranger denied, Classic
+  switch-off): `~/banking-checks/module-board-release-20261204/live.mts` (env vars WT/SSH/SSHKEY/DB/DBC/HOST/ENVF; `LANGS=`
+  to subset). It creates and deletes its own QA users/module and restores the mode.
+- PROD release dirs: `/opt/banking/staged-module-board-f396a74d2` (web + functions + migration), backups
+  `/data/backups/prod-module-board-20261204T175310Z`, `/data/backups/prod-board-tts-timeout-20261204T180410Z`.
+- Gotcha: after a PROD/UAT DB container recreate, GoTrue keeps dead pooled connections for a few minutes and
+  `/auth/v1/admin/users` returns 500 "Database error checking email" (57P01) while sign-in still works; it clears on its own.
