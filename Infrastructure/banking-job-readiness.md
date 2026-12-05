@@ -6362,3 +6362,13 @@ PROD symptom: generating topics for a long module description saved 1 of 3 topic
 - Not app errors on that screen: the `AbortError` from a `data:audio/wav;base64,UklGRigA…` play() and the matching
   report-only CSP `media-src` warning come from a browser extension (no such audio exists in the app or the bundle); the
   `lock:sb-lms-auth-token was not released within 5000ms` line is a supabase-js multi-tab warning.
+
+## Trainer → Manage Candidates: Edit restored on PROD (`v1.1.88` `4f0357e6d`, 5 December 2026)
+
+UAT `28ed05019` (trainers edit their own candidates' name, email, mobile, college and location; Inst / Corp read-only from
+the trainer's mapping; an RLS-filtered write reports failure) promoted to PROD as `73605f9f1`, web-only build on the PROD
+VM (`/opt/banking/staged-trainer-edit-a8f34086b`, backup `/data/backups/prod-trainer-edit-20261205T112957Z`). PROD's
+screen had the same gap as UAT. `students_update_scoped` is identical on UAT and PROD. UAT live check:
+`~/banking-checks/college-e2e5/trainer-edit.cjs` (E2E5 TN faculty edits a student's location, DB confirms, reverts).
+`src/test/lazyWithRetry.test.ts` keeps PROD's assertion on the release branch (UAT's wording change does not match PROD's
+recovery screen). `trainerCandidateOrgWiring.test.ts` has 3 failures on both branches that predate this change.
