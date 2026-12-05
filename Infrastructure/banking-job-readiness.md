@@ -18,6 +18,30 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Trainer edit of own candidates back on UAT, 5 December 2026 (UAT `28ed05019` + `56806498c`)
+
+**Trainer → Manage Candidates has a per-row Edit again on UAT.** UAT's 15 November rewrite (`2bf2c0bc9`) dropped
+it; DEV kept it (`e40d58bc1`). Trainers can edit the following fields on the `students` record:
+
+- Name, email and mobile (required). Email and mobile are validated the same way as onboarding.
+- College and location.
+
+The **Inst / Corp** field is read-only and comes from the trainer's admin mapping. Row-level security
+(`students_update_scoped`) decides who can edit. A trainer can edit candidates they onboarded or candidates in
+their mapped institute. The screen now requests the updated row. An empty result therefore displays "You can't
+edit this candidate" instead of a false success. Verified live on UAT:
+- A trainer's own candidate returned its row.
+- Another institute's candidate returned `[]`.
+
+Both writes used the existing values.
+
+Four outdated wording tests were also updated (`lazyWithRetry`, `adminRosterPagination`, two in
+`moduleCoachContextSwitch`). The same test commit is on `Development` (`66b369305`). PROD: not done.
+
+**PROD data note:** Prescilla James Dantas's attempt `9ffd6fa2` (2 December grading incident) was re-graded on
+PROD on 5 December. MCQs scored 14 of 35 (overall 23%). Three descriptive answers and one video answer are waiting
+for trainer review, so the attempt stays `pending`. Backup: `/data/backups/prod-regrade-9ffd6fa2-*`.
+
 ## Realtime live updates and the video-review retry fix: DEV, UAT and PROD (`v1.1.84`), 4 December 2026
 
 **Realtime `postgres_changes` now works on every banking stack.** It had never worked on the self-hosted DB, so
