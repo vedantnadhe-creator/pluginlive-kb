@@ -291,3 +291,19 @@ This is the Board mode on the ordinary student lesson page, not the separate con
   *Data Handling and Presentation* learner flow passed in Board mode: the package was returned, raw tally markup was
   absent, timestamped TTS returned HTTP 200 and audio/board progress advanced without browser errors. The release image
   is `eduspeakreact:84b5b596` and public `/healthz` returned `ok`.
+
+## Quick 5-minute classes, resume, assignment roster (UAT `893fa43b`, 2026-12-05)
+- Why: on UAT 156 of 163 abandoned classes ended at warm-up/teach within a minute; a full class is ~16 student turns
+  (~16 min); 0 of 19 teacher-assigned classes were finished and teachers saw only "reached / tried".
+- `robo_sessions.mode` (`full` | `quick`, default `full`; migration `20261205090000`). `start` with `quick: true` → stage
+  `teach` (`firstStage`), budgets `QUICK_TURNS` (teach 2, example 1, check 2; warm-up, case study, video skipped) →
+  assessment after 5 student turns. `nextStage(…, quick)`; full class unchanged. The page ticks "Quick 5-minute class" by
+  default; the progress bar hides skipped stages (`RoboLessonProgress quick`).
+- "Leave class" is now **Save and leave**: the session stays `active` (no `end` call); My classes shows **Continue** →
+  `get` reopens it and replays the last teacher line. Resumed full classes skip the video stage (video id not re-fetched).
+- Teacher → Robo Classes → Assignments → **Students**: `robo_assignment_roster(p_assignment)` (school teachers only, via
+  `sim_teacher_schools`) lists each student Not started / In progress / Below target / Reached + best mastery; unfinished
+  students with a linked parent are pre-ticked and **Message parents** calls `send_parent_message` (parent app → Messages;
+  teacher must be allowed to message about the student). Parent dashboard adds "N overdue" to the Robo assignments line.
+- Checks: `~/pilvidya-checks/student-journey/live-student.cjs` (9) + `live-teacher.cjs` (4, needs an assignment in the demo
+  school), `~/pilvidya-checks/teacher-dev/journey-dryrun.sql`; tests `studentJourneyLoop.test.tsx`, `teacher.test.ts`.

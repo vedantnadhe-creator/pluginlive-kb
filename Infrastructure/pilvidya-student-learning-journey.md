@@ -81,3 +81,13 @@
 - **Progress fix**: `saveTopicProgress` sent the curriculum_topics id as `curriculum_content_id` for mapped topics →
   FK 409 → progress for curriculum-table topics never saved. Now null for mapped rows; quiz scores save.
 - Live check: `~/pilvidya-checks/student-9820065335/learnflow-live.cjs <Subject> "<Topic>" <tag>` (screenshots in `flow/`).
+
+## Student menu: Today · Learn · Practise · Ask · Me (UAT `893fa43b`, 2026-12-05)
+- 19 visible items (was 25). Sections: Today (Today, Timetable), Learn (Subjects & Topics, Library, Robo Teacher, AI Topic
+  Lessons, **Skills & Labs**), Practise (Homework, Assessments, Written papers, Test Series, Practice, Mock Tests,
+  Competitive Exams from Class 9), Ask (Ask AI, Ask Your Teacher), Me (My Progress, My Lessons & Goals, Fees).
+  `RoleNavSidebar` orders student sections explicitly.
+- English Lab, Foreign Languages, Science Labs, Simulations, Skill Projects and Aptitude Lab are `inMenu: false` (section
+  `Skills`) and open from the new hub `/student/skills-labs` (`StudentSkillsLabs.tsx`), which lists the `Skills` items from
+  `roleNav` with the same school switch (`schoolOff`) and plan lock (`isEnabled`). Their routes stay plan-gated
+  (`planGatedItemForPath`). Robo Teacher changes (quick class, Continue, assignment roster): `pilvidya-robo-teacher.md`.
