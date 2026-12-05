@@ -88,3 +88,20 @@ change, ±2 per point); missing parts are re-weighted.
   Practice, Academic curriculum, Subscriptions, My Profile — the trainer menus (Assessments, Grading, Dashboard, Reports,
   Manage Candidates) are hidden for college faculty by design of this release. Today says "not assigned to any course this
   semester" between terms (Sem 1/3 ended 30 Nov, Sem 2/4 start 14 Dec) although My Courses lists the Semester 2 courses.
+
+## Faculty menus and Today semesters — UAT `1d4e62464`, PROD `v1.1.90` `7750acda9` (5 December 2026)
+
+- College faculty (account role `teacher`, institute org) land on **Today** and see the college menus **plus** the teaching
+  menus of the Faculty journey (`COLLEGE_FACULTY_TEACHING_TABS` in `TrainerJourney.tsx`): Dashboard, Candidate Progress,
+  Candidate Engagement, Completion Funnel, Manage Candidates, Assessments, Create Assessment, Assessment Mapping, Question
+  Bank, Grading, Proctoring, Assessment Reports, SWOT, Practice Analytics, Curriculum Insights, Coding Insights. Corporate
+  menus (Modules, Module Content Builder, Simulations, LLM Usage, BI…) stay hidden.
+- `public.faculty_today()` uses new `private.active_terms(institute)`: every term running today; if none, the next terms to
+  start; if none, the latest started. `private.resolve_term` (single term, latest start) is still used by College overview,
+  faculty impact and term reports, so a college running two semesters in parallel shows only one of them there (open).
+- Migration `20261205170000_faculty_today_active_terms.sql`; DB test `supabase/tests/faculty-today-active-terms.sql`
+  (rolls back). PROD backup `/data/backups/prod-faculty-today-20261205T162324Z`.
+- Re-test kit: `~/banking-checks/rgcms-faculty/faculty-retest.cjs` (`ENV=uat|prod`, `ONLY=tab,tab`): RGCMS faculty Reema
+  (9820000010) via admin magic link; checks sidebar 18/18, corporate menus hidden, each menu opens with no page error/failed call.
+- Gotcha for tests: every full page load calls `/auth/v1/logout?scope=others` (single active session), so two testers using
+  the same account cancel each other's sessions (403 on `/auth/v1/user`). Use separate accounts or `scope=local` sign-out.
