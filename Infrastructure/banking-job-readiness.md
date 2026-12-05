@@ -18,6 +18,40 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## PROD AI gateway: topic generation moved to the v2 gateway, 5 December 2026
+
+**Symptom (PROD, Admin → Modules):** `ai-content` returned 422 and then 504 ("source checker unavailable").
+**Cause:** `ai-gateway.prod.pluginlive.com` still resolves to the **old frozen PROD cluster (152.67.29.77)**. That
+cluster's LiteLLM rejects `pl/banking-topic-content` with "Unknown centralized LLM task". `ai-content` then fell
+back to a direct Gemini row with thinking enabled. The 4,000-token reviewer call spent every token on reasoning
+(`reasoning_tokens: 4000`, `finish_reason: length`), causing the 422, and the retry ran past 300 s, causing the 504.
+`pl/banking-curriculum` (`generate-trainer-curriculum`) was missing for the same reason.
+
+**Fix (no code change):**
+- **Tasks:** `pl/banking-topic-content` (gemini-3-flash-preview low → gemini-3.8-flash medium, 60 s) and
+  `pl/banking-curriculum` (gemini-2.5-flash reasoning disable → gpt-6-luna, 120 s) were added to the v2 gateway
+  policy. ConfigMap `litellm-files` in `pl-ai`; backup `~/pl-v2-setup/backups/litellm-files-20261205T110459Z-pre-banking-tasks.yaml`;
+  rollout restart.
+- **v2 key:** `banking-app-prod-v2`, restricted to the 12 LMS tasks (`~/pl-v2-setup/envkeys/banking_app_prod_v2_vkey.txt`).
+- **Provider rows in `banking_prod.llm_provider_configs`:**
+  - `ai-content` now points at `https://ai-gateway.v2.pluginlive.com/ai-gateway/v1` with the new key.
+  - A new `generate-trainer-curriculum` row uses the same URL and key.
+
+  Backup: `/data/backups/prod-llm-gateway-v2-20261205T110857Z`.
+
+**Verified:**
+- Normal and forced-fallback calls returned 200 for both tasks on v2. The key gets 403 for tasks outside its list.
+- A full 5-topic `ai-content` run on the Wealth Management Sales module returned 200 in 14 s.
+- The admin saved 3 topics on PROD at 11:06–11:09 UTC.
+
+**Still on the old frozen gateway** (they work today because the old policy has their tasks): `simulation`,
+`simulation-turn`, `generate-image`, `image_generation`, `college-assignment-writing` and `bulk-export-worker`.
+Move them to v2 before the old cluster is switched off. Every task except `bulk-export-worker`'s physical
+`gemini-2.5-flash` already exists on v2.
+
+**Also:** the CSP (report-only) `media-src` now allows `data:`, for the audio-unlock clip
+(`/etc/nginx/snippets/lms-security-headers.conf`, backup `.bak-*-media-data`).
+
 ## Trainer edit of own candidates back on UAT, 5 December 2026 (UAT `28ed05019` + `56806498c`)
 
 **Trainer → Manage Candidates has a per-row Edit again on UAT.** UAT's 15 November rewrite (`2bf2c0bc9`) dropped
