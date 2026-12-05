@@ -1,6 +1,8 @@
 # Banking LMS (LMS v1) — college go-live, faculty Today, reminders, recovery, exam prep, employer proof
 
-Status: **LIVE on UAT 2026-12-05** (`UAT` = `47c718c86`, deploy snapshot `20261205T145152Z`). DEV database has the
+Status: **LIVE on UAT and PROD** (college gaps UAT 2026-12-05 / PROD v1.1.89–v1.1.91; Job Readiness Score UAT `f315304e3`,
+PROD **v1.1.92** `f757d81e4`, backup `/data/backups/prod-job-readiness-20261205T174842Z`). Earlier status line follows.
+Was: **LIVE on UAT 2026-12-05** (`UAT` = `47c718c86`, deploy snapshot `20261205T145152Z`). DEV database has the
 migration; DEV app (`Development`) does not contain the College module. **PROD: not deployed** (migration pending).
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
@@ -120,3 +122,26 @@ Found by the RGCMS Faculty-journey E2E run on UAT (Reema, MMS Finance Sem 2).
 - UAT deploy snapshot `~/banking-sb/snapshots/20261205T173252Z`; PROD backup `/data/backups/prod-faculty-e2e-20261205T173556Z`
   (dist, source, previous function definition, pg_dump). Verified on both: a rolled-back group-member insert succeeds (it fails
   on the old function), new bundles serve, `/login/trainer` loads with no page errors.
+
+## Job Readiness Score (0–100)
+Migration `20261205200000_job_readiness_score.sql`; DB test `supabase/tests/job-readiness.sql`; unit `src/test/jobReadiness.test.tsx`.
+`private.job_readiness_rows(institute, student)` per student: learning modules 20% (avg `student_module_progress`,
+keyed by students.id or auth uid), assessments 25% (best % per assessment, completed `assessment_attempts`),
+simulations 15% (best `sim_attempts.total_score` per pack, submitted, not preview), AI interview 15%
+(`interview_sessions.overall_score` is /10 → ×10, graded), projects 15% (faculty `course_project_reviews` marks/max +
+submitted employer scores), attendance 10% (held classes in the **last 180 days**). Signals with no evidence are left
+out and weights rescaled; `coverage` = % of weight with evidence. Bands: ≥75 Job ready, 55–74 Nearly ready, 35–54
+Developing, <35 Getting started.
+Screens: student My Courses → Job readiness (score, bars, next step); Academics → Job readiness (TPO/academic admin;
+department + minimum-score filter, CSV shortlist); trainer console College overview shows it to principals (whole
+college) and HODs (own department); public `/transcript/<token>` shows the score (`verify_skill_transcript` →
+`job_readiness`). RPCs: `my_job_readiness()`, `college_job_readiness(institute, department, min_score)`.
+PROD 2026-12-05: only ~12 college students have any scored activity (activation gap); ~30 ms for a 1,000-student college.
+
+## RGCMS exam bank (pilot content)
+130 **university-pattern practice** questions (not past papers; session label "Practice — university pattern
+(PluginLive)") for 10 MMS Finance subjects — C1PM402, C1PM404, C2PM414, F3PM507, F3SK508, F3PE509, F3PE516, F4PE533,
+F4PE536, F4PE537 — 10 MCQ (2 marks) + 3 written (10 marks, model answers) each. Loaded into `exam_question_bank` for
+RGCMS on UAT (b52ad5c7…) and PROD (940adefa…) on 2026-12-05. Source + loader: `~/banking-checks/rgcms-exam-bank`
+(`questions.py`, `build_sql.py <dir> <institute_id>`). Real past papers to come from the RGCMS exam cell via
+Course → Exam prep → Import; model answers need faculty review.
