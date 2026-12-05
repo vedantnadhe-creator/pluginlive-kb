@@ -6328,3 +6328,23 @@ language selector (14 Indian languages + English (India), default English) share
   `/data/backups/prod-module-board-20261204T175310Z`, `/data/backups/prod-board-tts-timeout-20261204T180410Z`.
 - Gotcha: after a PROD/UAT DB container recreate, GoTrue keeps dead pooled connections for a few minutes and
   `/auth/v1/admin/users` returns 500 "Database error checking email" (57P01) while sign-in still works; it clears on its own.
+
+## Admin → Modules → Generate topics: reviewer token cap and worker-time guard (UAT `4c72da2da`; PROD `v1.1.86` `7737f8a8a`, 5 December 2026)
+
+PROD symptom: generating topics for a long module description saved 1 of 3 topics ("2 topic(s) were not saved…"),
+`ai-content` returned 422, and a retry returned 504.
+
+- **422** — the independent semantic reviewer (`reviewTopics` in `supabase/functions/ai-content/topic-generation.ts`) sends the
+  whole source plus every lesson (~11.5k prompt tokens). `pl/banking-topic-content` (gemini-3-flash-preview, reasoning low)
+  spent the whole former 4000-token cap on reasoning (`finish_reason: length`, no verdicts). `REVIEW_MAX_TOKENS` is now
+  12000, the same headroom as `LESSON_MAX_TOKENS`.
+- **504** — the rewrite-and-re-review round started whenever elapsed time was under the 150 s retry budget, then needed
+  another lesson pass + review and crossed the 300 s edge-worker limit. It now starts only if
+  `elapsed + measured lesson time + measured review time < 270 s`; otherwise the rejected topics are returned with
+  `semantic_issue` (not saved) and the admin can generate them again.
+- Live check (saves nothing; creates and deletes a temporary unpublished module):
+  `~/banking-checks/topic-review-20261205/gen.mjs <host> <adminEmail> <password> <anonKey>` — UAT and PROD both returned 3/3
+  approved topics in 17 s for the PROD "Wealth Management Sales : Outreach toolkit…" description.
+- Not app errors on that screen: the `AbortError` from a `data:audio/wav;base64,UklGRigA…` play() and the matching
+  report-only CSP `media-src` warning come from a browser extension (no such audio exists in the app or the bundle); the
+  `lock:sb-lms-auth-token was not released within 5000ms` line is a supabase-js multi-tab warning.
