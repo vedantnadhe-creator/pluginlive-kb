@@ -105,3 +105,18 @@ change, ±2 per point); missing parts are re-weighted.
   (9820000010) via admin magic link; checks sidebar 18/18, corporate menus hidden, each menu opens with no page error/failed call.
 - Gotcha for tests: every full page load calls `/auth/v1/logout?scope=others` (single active session), so two testers using
   the same account cancel each other's sessions (403 on `/auth/v1/user`). Use separate accounts or `scope=local` sign-out.
+
+## Faculty E2E fixes — Development `9c1844da9`/`98bc14e9f`/`3e3a525af`, UAT `c06ecab8e`, PROD `v1.1.91` `3ada06acb` (5 December 2026)
+
+Found by the RGCMS Faculty-journey E2E run on UAT (Reema, MMS Finance Sem 2).
+- **Assignment groups save members.** `private.check_assignment_group_member()` used `old` as a table alias, which PL/pgSQL
+  treats as the trigger's `OLD` record → every insert into `course_assignment_group_members` failed ("ambiguous"). Migration
+  `20261205153500_assignment_group_member_trigger_alias.sql` renames the alias (`existing_member`); function-only, no schema
+  change. Checks it still enforces: learner in the course section, group size ≤ `max_group_size`, one group per assignment.
+- **Proctoring events persist.** `TakeAssessment` sends `event_data: {}` instead of `null` (the column rejects null), and closes
+  the audio context once (no "Cannot close a closed AudioContext" error on submit).
+- **Question-level analytics count graded written answers.** A free-text response with no selected option but a grader verdict
+  (`is_correct` set by manual review) now counts as answered/correct in Assessment Reports → question analytics.
+- UAT deploy snapshot `~/banking-sb/snapshots/20261205T173252Z`; PROD backup `/data/backups/prod-faculty-e2e-20261205T173556Z`
+  (dist, source, previous function definition, pg_dump). Verified on both: a rolled-back group-member insert succeeds (it fails
+  on the old function), new bundles serve, `/login/trainer` loads with no page errors.
