@@ -6372,3 +6372,5 @@ screen had the same gap as UAT. `students_update_scoped` is identical on UAT and
 `~/banking-checks/college-e2e5/trainer-edit.cjs` (E2E5 TN faculty edits a student's location, DB confirms, reverts).
 `src/test/lazyWithRetry.test.ts` keeps PROD's assertion on the release branch (UAT's wording change does not match PROD's
 recovery screen). `trainerCandidateOrgWiring.test.ts` has 3 failures on both branches that predate this change.
+
+- 2026-12-05 UAT: college go-live checklist, bulk import, faculty Today, reminders, recovery plans, exam prep, transcript/employer reviews, leaderboard, impact index — see `Infrastructure/banking-college-operations.md`.

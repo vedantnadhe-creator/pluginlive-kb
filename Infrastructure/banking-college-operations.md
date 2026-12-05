@@ -1,0 +1,76 @@
+# Banking LMS (LMS v1) — college go-live, faculty Today, reminders, recovery, exam prep, employer proof
+
+Status: **LIVE on UAT 2026-12-05** (`UAT` = `47c718c86`, deploy snapshot `20261205T145152Z`). DEV database has the
+migration; DEV app (`Development`) does not contain the College module. **PROD: not deployed** (migration pending).
+Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
+DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
+
+## Set-up checklist and go-live (Academics → Set-up checklist)
+`college_setup_checklist(institute)` reports, for the current semester: semester running today, departments
+registered, every section has students, courses exist, **every course has faculty**, **every teaching department
+has a HOD**, a principal/dean/director, **every course on the timetable**, **every course's curriculum
+HOD-approved** (build course `content_review_status='approved'`, or a manual `curriculum_id`). Optional: parent
+mobiles (≥80%), MSG91 configured. `college_set_live(institute, true)` refuses until all required steps pass;
+`institutes.college_live_at` can only change through it (trigger `institutes_college_live_guard`).
+**Nothing is messaged and no recovery plan opens for a college that is not live.**
+
+## Bulk import (Academics → Bulk import)
+1. **Staff CSV** `name,email,mobile,department,role` (Faculty/HOD) → `bulk-create-users`. A college's
+   institute-role admin may now create **teacher/hod logins for their own college only** (server forces the
+   institute; `admin_assign_managed_role` accepts that actor for teacher/hod). HOD rows also run step 2's HOD mapping
+   so existing accounts get their department.
+2. **Course faculty CSV** `section,course_code,email[,role owner|co_faculty]` and
+3. **Timetable CSV** `section,course_code,day(Mon–Sun),start,end[,room,email]` → `college_import_rows(institute,
+   kind, rows, dry_run)`. Staff are matched by email among the college's trainers; sections by name (current
+   semester first). Re-importing a (course, day, start) replaces that slot. "Check file" = dry run.
+
+## Faculty menus and Today
+Account role `teacher` (faculty, HOD, principal) at a college org sees **only the College menus + Profile** in the
+trainer console and lands on **Today** (`faculty_today()`): today's timetable classes with attendance status,
+pending counts (submissions, mock papers, results returned / to approve, lessons to approve as HOD, mentee leave,
+open recovery plans), at-risk learners in their courses, own impact index. Platform admins and plain trainers keep
+the full console.
+
+## Reminders (students and parents)
+`guardian_alerts` now has `recipient` (`guardian`|`student`) and kinds `inactive`, `recovery_plan`,
+`recovery_escalated`, `mock_exam`. Daily cron (03:30 UTC, `college-guardian-alerts {all:true}`) runs
+`queue_attendance_alerts_all()` then `college_daily_jobs_all()` (service-role only, internal check) for live
+colleges: early warning + inactivity (no activity 7+ days → student, weekly; 14+ days → parent too).
+MSG91 settings: **Admin → LLM Config → "College WhatsApp & SMS (MSG91)"** = `llm_provider_configs` rows
+`application_feature='college-reminders'`, `provider_key` `msg91_whatsapp` (default_model = approved template name,
+metadata integrated_number/language) and `msg91_sms` (default_model = DLT Flow template id). Env vars
+(`MSG91_AUTHKEY`, `COLLEGE_GUARDIAN_WA_TEMPLATE`, …) are the fallback. Templates need one body variable.
+
+## Early warning → recovery plans
+`remedial_plans`: opened when a learner is at risk (attendance below minimum, or provisional marks below pass) in an
+unpublished course. Tasks: attend, redo each weak gradebook component, a personal **recovery practice paper**
+(10 bank questions, if the bank has any), meet faculty/mentor. Refreshed daily; **recovered** automatically when
+no longer at risk; **escalated** (parent message) after 21 days with no improvement. Staff may close with a reason.
+Screens: Academics → Early warning (Run check now), Course → Recovery plans, student My Courses → My recovery plans.
+
+## Exam preparation
+`exam_question_bank` (per college + course code; staff-only RLS, students never read answers), CSV
+`course_code,unit,question,type(mcq|descriptive),options(a|b|c),answer(option no. / model answer),marks,year,session`.
+`mock_exams` (section-wide `mock` or per-learner `recovery`) built by `create_mock_exam`; students take them via
+`start_mock_exam`/`submit_mock_exam` (MCQ auto-scored; written answers marked by faculty with `grade_mock_attempt`).
+**Pass prediction** = 60% mock average + 40% internal marks (either alone if only one); below attendance minimum
+= At risk. Screens: Course → Exam prep; student My Courses → Exam prep.
+
+## Employer-facing proof
+- **Verified skill transcript**: student creates a link (My Courses → Share with employers) → public
+  `/transcript/<token>` (`verify_skill_transcript`, anon): published grades + course outcomes, employer-scored
+  projects, completed internships; never phone/email. Valid 1 year, revocable.
+- **Employer-scored projects**: faculty invite from Course → Projects → public `/employer-review/<token>`; 4 criteria
+  0–10 (accuracy, business relevance, completeness, job readiness) → score /100, once per link, 30-day expiry.
+- **Leaderboard** (Academics → Leaderboard, signed-in only): live colleges, score = 35% pass + 20% attendance +
+  20% active learners (30 d) + 15% employer score + 10% recovery rate; filter by own state.
+
+## Faculty impact index
+`college_faculty_impact(institute)` (academic admin / leaders; CSV download) and `my_faculty_impact()` (own, on
+Today): 40% pass rate + 30% recovery rate + 30% class improvement (first → latest gradebook component; 50 = no
+change, ±2 per point); missing parts are re-weighted.
+
+## Gotchas
+- Pre-existing `supabase/tests/college-curriculum-agent.sql` fails on maker-checker publish (unrelated, predates this).
+- PROD data on 2026-12-05: SRM Easwari 900 courses / RGCMS 285 / Thakur 8 — 8 with faculty, 1 HOD, 0 timetable slots;
+  they need the colleges' staff + timetable CSVs, then go-live.
