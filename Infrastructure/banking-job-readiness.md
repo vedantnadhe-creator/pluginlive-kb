@@ -44,10 +44,24 @@ back to a direct Gemini row with thinking enabled. The 4,000-token reviewer call
 - A full 5-topic `ai-content` run on the Wealth Management Sales module returned 200 in 14 s.
 - The admin saved 3 topics on PROD at 11:06–11:09 UTC.
 
-**Still on the old frozen gateway** (they work today because the old policy has their tasks): `simulation`,
-`simulation-turn`, `generate-image`, `image_generation`, `college-assignment-writing` and `bulk-export-worker`.
-Move them to v2 before the old cluster is switched off. Every task except `bulk-export-worker`'s physical
-`gemini-2.5-flash` already exists on v2.
+**All 8 LMS gateway rows moved to v2 the same day (release `v1.1.87`):** `ai-content`, `generate-trainer-curriculum`,
+`simulation`, `simulation-turn`, `generate-image`, `image_generation`, `college-assignment-writing` and
+`bulk-export-worker` now point at `https://ai-gateway.v2.pluginlive.com/ai-gateway/v1` and use key
+`banking-app-prod-v2`. The key can call the 12 LMS tasks and `gemini-2.5-flash`. The LMS no longer uses the old
+frozen gateway. The switch and its checks are in the repo under `infra/llm-gateway/`:
+- `apply_gateway.sql`: the key is passed when the script runs and is never stored.
+- `check_gateway.sh`: calls every task normally and with a forced fallback, plus one image.
+
+Backup: `/data/backups/prod-llm-gateway-v2-all-20261205T113016Z`.
+
+Verified on PROD:
+- Every task returned 200 on both its primary and fallback model.
+- `generate-image` returned an image through the function. The gateway is its only enabled image provider.
+- The `elevenlabs-tts` Hindi line (persona route) returned 200.
+- The college writing check was not run on PROD, because it writes onto a real student submission; its task passed
+  on v2.
+
+`simulation-turn` still has its direct Gemini backup row (priority 2).
 
 **Also:** the CSP (report-only) `media-src` now allows `data:`, for the audio-unlock clip
 (`/etc/nginx/snippets/lms-security-headers.conf`, backup `.bak-*-media-data`).
