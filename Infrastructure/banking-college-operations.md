@@ -74,3 +74,17 @@ change, ±2 per point); missing parts are re-weighted.
 - Pre-existing `supabase/tests/college-curriculum-agent.sql` fails on maker-checker publish (unrelated, predates this).
 - PROD data on 2026-12-05: SRM Easwari 900 courses / RGCMS 285 / Thakur 8 — 8 with faculty, 1 HOD, 0 timetable slots;
   they need the colleges' staff + timetable CSVs, then go-live.
+
+## PROD release — v1.1.89 (`e13e516a3`, cherry-pick of UAT `47c718c86`), 5 December 2026
+
+- Migration `20261205150000_college_gaps.sql` dry-run on PROD in a rolled-back transaction with `supabase/tests/college-gaps.sql`
+  (ALL COLLEGE-GAPS CHECKS PASSED), then applied; the DB test passes again on live PROD. DB-Scripts header PROD → applied.
+- Release dir `/opt/banking/staged-college-gaps-e13e516a3`, backup `/data/backups/prod-college-gaps-20261205T155100Z`
+  (dist, functions, app source, pg_dump). Functions `bulk-create-users`, `college-guardian-alerts`, `manage-llm-providers` updated.
+- **No college is live** after release (`institutes.college_live_at` all NULL), so no reminders are queued; PROD also has no
+  college WhatsApp/SMS templates configured. Nothing is messaged until an admin completes a college's go-live checklist and
+  enters the MSG91 templates in Admin → LLM Config.
+- Observed after release: college faculty (e.g. RGCMS Reema, Faculty, PROD) see only Today, My Courses, Foreign Language
+  Practice, Academic curriculum, Subscriptions, My Profile — the trainer menus (Assessments, Grading, Dashboard, Reports,
+  Manage Candidates) are hidden for college faculty by design of this release. Today says "not assigned to any course this
+  semester" between terms (Sem 1/3 ended 30 Nov, Sem 2/4 start 14 Dec) although My Courses lists the Semester 2 courses.
