@@ -1031,3 +1031,38 @@ core/audit courses if regenerated; published versions were not changed. Kits: `~
 **Learning sources (unchanged):** Open Library + Google Books are for textbook discovery only, not the syllabus. Only 38 %
 of published courses have a prescribed textbook attached; NDLI / NPTEL / OpenStax / DOAB / Crossref lookups are proposed,
 not built.
+
+## End-to-end college sequence and three wiring fixes — UAT `e5e7433d7`, PROD `v1.1.95` `1e668f8db` (6 December 2026)
+
+Tested on UAT with RGCMS MMS Finance as the real roles (faculty Reema 9820000010, HOD Varun 9820000011, temporary
+student); kit `~/banking-checks/rgcms-e2e/` (`step1`…`step8`, state in `state-uat.json`; `lib.mjs` signs in by admin
+magic link). The sequence that makes a lesson visible to a student:
+
+| # | Who | Step | Where |
+|---|---|---|---|
+| 0 | Admin | College, programmes, sections with batch year, **students with logins enrolled in sections**, faculty/HOD, course faculty | Admin → Institutes, Users, Academics |
+| 1 | Faculty/HOD (contributor) | Upload or import the official syllabus PDF(s) → agent reads → **Build** a version | Academic curriculum |
+| 2 | Contributor | Accept / reject / edit each course of the draft | Academic curriculum |
+| 3 | HOD (not the version's maker) | Publish → offerings linked by programme + semester + code | College overview → review |
+| 4 | Faculty | Course → Lessons from textbook: validate syllabus source (exact passage) + admission batch | My Courses |
+| 5 | HOD | Approve batch mapping | College overview |
+| 6 | Faculty | Attach learning source (open licence / permission) → prepare topic → **video discovery** (required before approval) | My Courses |
+| 7 | HOD | Approve the topic package | College overview |
+| 8 | Student | Academic Curriculum: subject → topic → lesson / quiz | Student |
+
+Fixes (migrations `20261206120000_curriculum_contributor_review.sql`, `…130000_publish_links_elective_offerings.sql`,
+`…140000_publish_carries_validation_and_lessons.sql`; test `supabase/tests/curriculum-review-wiring.sql`, rolls back):
+1. **Step 2 was silently broken** — Accept/Reject/Edit wrote `curriculum_build_courses` directly, which only academic admins may
+   write; faculty/HOD clicks changed nothing without an error, so colleges without an academic admin could never publish
+   (RGCMS PROD: only HR Sem I v1 ever published). Now `set_build_course_decision` / `save_build_course` (any curriculum
+   contributor, draft only, loud errors); `src/lib/curriculumAgentApi.ts` uses them.
+2. **Publish skipped electives** even when sections already list them (C2PE418, C2PE419, F4PE5xx) → no lessons, 0 topics.
+   Publish now links them (same programme + code, same semester when set) and reports `electives_linked`.
+3. **Re-publishing a version lost everything approved** — validation (keyed by build) and lesson packages (keyed by build
+   course) stayed on the old version. Publish now carries approved validations for the same syllabus file and moves
+   packages to the same course code + syllabus topic (`validations_carried`, `lesson_packages_moved`).
+
+PROD RGCMS state (not changed by this release): 250 enrolled students are roster placeholders without logins
+(`…@example.invalid`); the 2 RGCMS learners with logins are in no section; Finance/Marketing/Operations/Systems curricula
+are unpublished Sem I drafts; HR v2 draft repaired 12-06; Sem II/IV autonomous syllabus is uploaded but unbuilt; no batch
+validation, no lessons. Students see nothing until steps 0–8 are done on PROD.
