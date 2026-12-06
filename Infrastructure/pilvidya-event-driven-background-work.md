@@ -40,7 +40,7 @@ app-event-dispatcher: claim_app_events (SKIP LOCKED) → handler edge function �
 | `teacher.growth_snapshot` | teacher-growth-snapshot | on | re-queues daily 03:00 IST |
 | `wellbeing.followup` | wellbeing-followup-reminders | on | on follow-up change |
 | `alert.scan` | learning-alert-scan | **paused** | queues email/SMS/WhatsApp — no provider configured on UAT (see below) |
-| `outbox.dispatch` | outbox-dispatch | **paused** | sends real messages |
+| `outbox.dispatch` | outbox-dispatch | **on** (since 2026-12-06) | sends queued email/SMS/WhatsApp/push; providers unset on UAT → `sent_stub` |
 | `curriculum.video_refresh` | curriculum-videos | on | max 40 topics per Pacific day (`max_per_day`); on YouTube quota exhaustion the type pauses until the next Pacific midnight (`paused_until`) without using retries |
 | `content.translation_complete` | foreign-language-content | **paused** | AI generation cost |
 
