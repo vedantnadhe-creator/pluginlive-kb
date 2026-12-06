@@ -1066,3 +1066,21 @@ PROD RGCMS state (not changed by this release): 250 enrolled students are roster
 (`…@example.invalid`); the 2 RGCMS learners with logins are in no section; Finance/Marketing/Operations/Systems curricula
 are unpublished Sem I drafts; HR v2 draft repaired 12-06; Sem II/IV autonomous syllabus is uploaded but unbuilt; no batch
 validation, no lessons. Students see nothing until steps 0–8 are done on PROD.
+
+### RGCMS go-live data, 6 December 2026 (UAT + PROD)
+
+- **Students:** the 250 roster students (placeholders `rgcms<dept><batch><nnn>@example.invalid`) now have logins on UAT and PROD,
+  keeping their roster rows and section places. Student n (Finance 2025 1–25, Finance 2026 26–50, HR 51–100, Marketing
+  101–150, Operations 151–200, Systems 201–250) → mobile `99000000nn` (9900000001…9900000250), email
+  `prakash.chinnadurai+(10+n)@gmail.com`, login `<mobile>@bankready.app`, role `student`. No onboarding emails were sent.
+  Mapping CSVs: `~/banking-checks/rgcms-students/rgcms-students-{uat,prod}.csv` (identical); script `link.mjs` (resumable).
+- **PROD MMS Finance (steps 1–7 as faculty Reema / HOD Varun):** version "RGCMS Autonomous MMS 2025-26" v1 built from the
+  Sem I & III and Sem II & IV (v2) autonomous PDFs (493 pages, 101 courses, all with a semester, 42 other-stream courses
+  auto-rejected), published by Varun (55 offerings linked: Sem 1 13/15, Sem 2 8/8, Sem 3 24/26, Sem 4 10/11; 32 electives).
+  Batches 2026 and 2025 validated (source verified against rgcms.edu.in) and approved; first lesson C2PM412 "types of
+  research" (OpenIntro Statistics, 3 questions, 2 videos) approved. Student 9900000026 sees 21 subjects with curriculum and
+  the lesson; 9900000001 (2025 batch) sees 34. The older Finance draft "Autonomous MMS 2025–26 · Semester I" v1 is still in
+  the HOD queue (superseded; not deleted). Kit `~/banking-checks/rgcms-e2e/` (`state-prod.json`).
+- **Fix 20261206150000:** publishing links electives without renaming them (the syllabus prints slot headings such as
+  "Elective Course 2: …"). The college's list and the syllabus disagree on some elective codes (e.g. F4PE534 is "Behavioural
+  Finance" in the college list, "Fixed Income Securities" in the syllabus) — for the college to confirm.
