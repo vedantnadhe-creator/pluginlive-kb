@@ -997,3 +997,37 @@ with `cleanup.sql`, then `../journeys/cleanup.sql`. Unit tests: `src/test/curric
 `supabase/tests/college-curriculum-agent.sql` (rolls back; run on DEV, UAT and PROD 2026-11-16), `src/test/curriculumAgentChecks.test.ts`,
 API/browser scripts in `~/banking-checks/curriculum-agent/` on DEV (`flow.cjs`, `content.cjs`, `publish.cjs`, `regen.cjs`, `rep.sh`,
 `ui.cjs`; `CAG_ENV_FILE` / `CAG_BASE` point them at UAT). QA fixtures `fixtures.sql` / `cleanup.sql` + `cleanup-files.cjs`.
+
+## Semester from course code, other-specialisation courses, medium of instruction — UAT `3f13254bd`, PROD `v1.1.94` `523fd8ea6` (6 December 2026)
+
+**Semester from the code** (`_shared/curriculum-agent-checks.ts`: `semesterDigitByShape`, `semesterFromCode`, in `reconcile`).
+For each code format (letters → A, digits → 9) the agent learns which digit is the semester from the version's own courses
+with a known semester (≥ 6 courses, ≥ 90 % agreement, at least two semesters) and fills courses that have none. Elective
+**options** get a code-stated semester only in stream-coded colleges (`hasStreamScheme`: codes `^[A-Z][0-9][A-Z]{2}[0-9]{3}$`,
+C common + ≥ 2 other streams, e.g. RGCMS `H4PE533` → 4). Anna University options are borrowed from other programmes
+(`GI3491`, `AU3791`: digit = owning programme's semester) and stay unplaced as before; AU core/audit courses do get the
+code's semester (`GE3351` → 3, NCC levels → 2/4/6). Reviewer-edited courses are never changed. Elective options no longer
+count in semester credit totals (their slot row carries the credits).
+
+**Other specialisations** (`otherSpecialisationCodes`): in a stream-coded college, a department's version rejects other
+streams' courses (only pending, unedited ones) and the review flags them "Belongs to another specialisation"; a reviewer
+can still accept one. The department is passed to the checks in the agent (`applyReconcile`, `finalise`) and in both review
+screens (`CurriculumAgentPanel`, `CurriculumReviewQueue`).
+
+**Medium of instruction**: `institute_programs.medium` (default `en-IN`, 15 class languages) and `class_sections.medium`
+override (migration `20261206090000_programme_medium.sql`, DB-Scripts `Banking LMS College Mode/20261206T044335Z__…`,
+test `supabase/tests/programme-medium.sql`). Admin → Institute / Corporate Master → Colleges & departments sets it per
+programme. `my_offering_media()` gives the learner's offerings' medium; Read/Board (AcademicTopicFlow) and Robo Faculty start
+in it until the learner picks a language (`hasSavedLessonLanguage`). Lessons are still authored from the approved source and
+delivered in the medium through the existing cached translation; generating lessons natively in the medium is not done.
+
+**Data repair (PROD, 6 Dec):** a dry run over every draft/published PROD version showed one draft to repair — RGCMS MMS
+Human Resources v2 (`c0d8a94b`). The agent's own `recheck` (temporary QA admin, removed) took it from 47 courses without a
+semester to 4 (C1GE408–411, reviewer-edited generic electives) and rejected 19 Marketing/Operations/Systems courses; by
+semester 1=10, 2=11, 3=42, 4=5. It stays a draft for the HOD. Published SRM AU R2021 versions would gain semesters only for
+core/audit courses if regenerated; published versions were not changed. Kits: `~/banking-checks/curriculum-semester/`
+(`recheck-uat.mjs` copies the PROD HR v2 draft into a temporary UAT draft and runs the deployed recheck; `medium-ui.cjs`).
+
+**Learning sources (unchanged):** Open Library + Google Books are for textbook discovery only, not the syllabus. Only 38 %
+of published courses have a prescribed textbook attached; NDLI / NPTEL / OpenStax / DOAB / Crossref lookups are proposed,
+not built.
