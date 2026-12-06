@@ -146,7 +146,7 @@ RGCMS on UAT (b52ad5c7…) and PROD (940adefa…) on 2026-12-05. Source + loader
 (`questions.py`, `build_sql.py <dir> <institute_id>`). Real past papers to come from the RGCMS exam cell via
 Course → Exam prep → Import; model answers need faculty review.
 
-## College E2E5 UAT test fixes — UAT `d809463df` (6 December 2026, PROD not done)
+## College E2E5 UAT test fixes — UAT `d809463df`, PROD `v1.1.93` `8382acc79` (6 December 2026)
 
 From the 5-college E2E5 journey test (`~/banking-checks/college-e2e5/run/REPORT.md`, re-test `verify-fixes.cjs` + `verify-b8.cjs`, all PASS on UAT).
 Migration `20261206100000_assessment_and_sim_assignment_scope.sql` (function + policy only); DB test `supabase/tests/assessment-sim-scope.sql` (rolls back).
@@ -173,3 +173,11 @@ Migration `20261206100000_assessment_and_sim_assignment_scope.sql` (function + p
   AdminAccessDenied, Trainer Journey college-role tabs and non-college Academics; `MENU_ACCESS_MESSAGE` ("upgrade your plan…") only for plan locks.
 - **Learning tracker** charts segments in minutes when the period total is under 2 h (sub-0.1 h segments used to vanish → "No learning time").
 - **Create Assessment** labels are linked to their inputs (`ac-*` ids).
+
+**PROD v1.1.93** (`release/prod-v1.1` `8382acc79`, cherry-pick of UAT `d809463df`), 6 Dec 2026 04:02Z: migration dry-run + `assessment-sim-scope.sql`
+passed on banking_prod in a rolled-back transaction, then stage/publish (`/tmp/e2e5-stage` on the PROD VM; snapshot
+`/data/backups/prod-e2e5-fixes-20261206T040205Z` incl. the old function/policy SQL for rollback); `bulk-create-users` redeployed; bundle
+`index-fKkS5jEn.js`. PROD checks: 0 non-assigned access pairs on the 7 unmapped student_visible assessments (11 historic attempts by
+non-assigned learners, none in 30 days, lose access to those assessments); 28/29 assigned overrides open (the 1 is blocked by the unchanged
+institute gate); a college teacher now reads 0 of 1,215 sim_assignments; bundle has the role message, no ₹599/mo, no fake churn.
+PROD also has **no `public_payment_instructions`**, so learner upgrade requests stay disabled there too.
