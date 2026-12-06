@@ -10,19 +10,45 @@ The 2026–27 shared state-board catalogue was published on Aividya UAT on 2 Dec
 
 ## State-board coverage on UAT
 
-The one-time 2026–27 publication created 377 approved textbook versions and 3,198 chapter headings. Each book links to the board or publisher and to the evidence used to accept its edition. Google Books was used for bibliographic discovery. Three Gujarat books had exact ISBN matches and carry Google Books links. Chapter order and titles come from the board or publisher source.
+Since 6 December 2026 (`2c0bfae4`), the shared catalogue holds 888 approved textbooks and 10,363 chapter headings across 17 state boards. It is built by `supabase/seed/state_regular.py` from the states' public DIKSHA catalogues, plus hand-transcribed board books for Tamil Nadu, Telangana, Kerala, Gujarat and Maharashtra. All earlier books and topic IDs are kept.
 
-| Board | Classes with at least one verified book | Books | Chapters |
-| --- | --- | ---: | ---: |
-| Tamil Nadu | 4–12 | 104 | 926 |
-| Karnataka | 1–5, 7–8 | 53 | 368 |
-| Telangana | 1–10 | 21 | 373 |
-| Andhra Pradesh | 1–10 | 148 | 963 |
-| Maharashtra | 1–12 | 20 | 242 |
-| Gujarat | 1–6, 8–11 | 14 | 179 |
-| Kerala | 11 | 17 | 147 |
+Edition evidence, in order of preference:
+1. A school-year label in the title (`2026-27` or `2025-26`).
+2. A checked edition crosswalk.
+3. DIKSHA's own edition-year field (`2026` → 2026-27, `2025` → 2025-26). About 500 of the added books rely on this.
 
-Coverage is specific to a class, subject and medium. Maharashtra currently covers mathematics, including business mathematics. Gujarat and Karnataka cover mathematics and science in selected classes. A principal can add a missing authorised edition through School Operations → Curriculum Setup. The platform administrator can inspect each source in Curriculum Governance → Regular Curriculum. [UAT Curriculum Governance](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
+For each state, class, subject, medium and part, only the newest school year is kept. Books whose whole table of contents is one placeholder unit are skipped. `sort_order` is `(part × 10 + volume) × 100 + chapter`, so `sort_order / 1000` is the part (semester or term). Google Books is no longer used.
+
+| Board | Books | Chapters | School years | Mediums |
+| --- | ---: | ---: | --- | --- |
+| Andhra Pradesh | 283 | 1,928 | 2026-27, 2025-26 | English, Hindi, Kannada, Oriya, Sanskrit, Tamil, Telugu, Urdu |
+| Karnataka | 109 | 2,120 | 2026-27, 2025-26 | English, Hindi, Kannada, Marathi, Tamil, Telugu, Urdu |
+| Tamil Nadu | 104 | 926 | 2026-27 | English, Tamil |
+| Madhya Pradesh | 67 | 943 | 2026-27, 2025-26 | English, Hindi, Marathi, Urdu |
+| Assam | 65 | 740 | 2026-27, 2025-26 | Assamese, Bengali, Bodo, English, Hindi |
+| Punjab | 37 | 509 | 2026-27, 2025-26 | English, Hindi, Punjabi |
+| Telangana | 36 | 557 | 2026-27, 2025-26 | English, Telugu, Urdu |
+| Chhattisgarh | 30 | 783 | 2025-26 | Hindi |
+| Haryana | 28 | 345 | 2025-26 | English, Hindi, Sanskrit, Urdu |
+| Delhi | 23 | 303 | 2026-27, 2025-26 | English, Hindi |
+| Maharashtra | 20 | 242 | 2026-27 | English |
+| Tripura | 19 | 216 | 2026-27 | Bengali |
+| Kerala | 17 | 147 | 2026-27 | English |
+| Gujarat | 14 | 179 | 2026-27 | English |
+| Jammu & Kashmir | 12 | 171 | 2026-27 | Dogri, English, Hindi, Kashmiri, Sanskrit, Urdu |
+| Rajasthan | 8 | 170 | 2025-26 | Hindi |
+| Himachal Pradesh | 5 | 84 | 2025-26 | English, Hindi |
+
+Not covered:
+- UP, West Bengal, Odisha, Bihar, Jharkhand, Uttarakhand, Goa, Manipur and Sikkim have no 2025+ DIKSHA editions. They are not mapped, and their schools keep the previous behaviour.
+- DIKSHA has only old editions of Maharashtra Marathi, Gujarat Gujarati and Kerala Malayalam books.
+
+**How the reader chooses** (`regular_curriculum_topics`, migration `20261206090000_curriculum_medium_year_fallback.sql`):
+- **Medium.** The preferred medium comes from the student's `teaching_medium`, else their section's `classes.teaching_medium`, else the single medium shared by all current sections of that class (staff screens). Edge functions pass `p_student` for session-token students. Each subject uses that medium when a book exists, otherwise English, then the state language. An explicit `p_medium` (Curriculum Setup) is a hard filter. `regular_medium_key()` treats Odia/Oriya, Bangla/Bengali and "X medium" as the same.
+- **Year.** Per subject, medium and part, the newest edition up to the current school year wins, so a new school year without books falls back instead of going blank.
+- **Publishing.** `publish_regular_state_books` takes a per-book `academic_year` and any set of states. 2026-27 topic IDs are unchanged.
+
+Coverage is specific to a class, subject and medium. Principals set each section's medium in School Admin → School setup → Classes, and can give selected students their own medium in the Students dialog. A principal can add a missing authorised edition through School Operations → Curriculum Setup. The platform administrator can inspect each source in Curriculum Governance → Regular Curriculum. [UAT Curriculum Governance](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
 
 ## CBSE Classes 3-12, 2026-27 (official)
 

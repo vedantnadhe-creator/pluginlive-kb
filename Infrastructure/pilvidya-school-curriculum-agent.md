@@ -4,11 +4,11 @@ The platform's shared state-board catalogue and the school-specific textbook wor
 
 ## Publish the shared Regular Curriculum
 
-Platform admins open **Curriculum Governance → Regular Curriculum**. Choose a state and class to inspect textbooks, ordered chapter headings and edition evidence. Search Google Books by state, class, subject and medium for bibliographic references. **Publish reviewed curriculum** publishes the entire reviewed seven-state catalogue in one transaction. [Open Curriculum Governance on UAT](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
+Platform admins open **Curriculum Governance → Regular Curriculum**. Choose a state and class to inspect textbooks, ordered chapter headings and edition evidence. The table shows each state's classes, school years and mediums, and each book's year and part. **Publish reviewed curriculum** publishes the entire reviewed 17-state catalogue in one transaction (see [board sources](pilvidya-board-curriculum-sources.md)). [Open Curriculum Governance on UAT](https://pilvidya.uat.pluginlive.com/admin#curriculum-governance)
 
 On 2 December 2026 the admin publication approved 377 textbooks and 3,198 chapter headings for 2026–27. Existing and new state-board schools inherit the relevant chapters by state, class and subject. A school's own published, verified textbook for the same state, year, class and subject takes precedence. School principals can continue to manage their own books through Curriculum Setup. [Coverage by board](pilvidya-board-curriculum-sources.md#state-board-coverage-on-uat)
 
-The agent actions `regular_state_coverage`, `regular_state_books`, `search_state_google_books` and `publish_regular_state_defaults` use platform-admin access. Device-session students read their assigned syllabus with `student_regular_syllabus`. Staff curriculum tools and the learning agents use the same `regular_curriculum_topics` selection rules. Republication preserves existing topic IDs and withdraws editions removed from the reviewed catalogue. The migration is `20261205010000_shared_state_regular_curriculum.sql`.
+The agent actions `regular_state_coverage`, `regular_state_books` and `publish_regular_state_defaults` use platform-admin access. Device-session students read their assigned syllabus with `student_regular_syllabus`. Staff curriculum tools and the learning agents use the same `regular_curriculum_topics` selection rules. Republication preserves existing topic IDs and withdraws editions removed from the reviewed catalogue. The migration is `20261205010000_shared_state_regular_curriculum.sql`.
 
 UAT verification on 2 December matched every published chapter to the reviewed catalogue, including its state, class, subject, medium, title, chapter order and edition evidence. A Maharashtra Class 10 student and teacher both opened the same mathematics chapter. Karnataka Class 10 displayed the missing-syllabus message on arrival. Temporary new schools in all seven states inherited the correct board defaults. [Curriculum release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/cd6938ad84f1bb910954452c3f6178a486468e97) · [Student screen fix](https://github.com/PluginLive-Technologies/eduspeak-india/commit/6c488f79444339c2dbed1a1c62fd355a92ec3d78)
 
@@ -65,7 +65,7 @@ Observed: 2–9 s per call; 76-page book drafted in ~90 s, 176-page book in ~95 
   draft, book delete blocked) and `ui.cjs` (7 checks incl. student view) on PilVidya Test School A, NCERT Class 9 "Contemporary
   India" (QA-E2E edition) — left published there as sample data. NCERT's site TLS-fails from DEV/UAT; archive.org copies used.
 - Variability: regenerating gives different topic granularity run to run — review the diff before publishing.
-- Not yet: per-medium student filter, NCF competency codes.
+- Medium: students get their section's (or own) medium edition since 2026-12-06. Not yet: NCF competency codes.
 - Board-wide (global) topics and their official sources: [pilvidya-board-curriculum-sources.md](pilvidya-board-curriculum-sources.md).
 
 ## Book sources and "school book wins" (`349ff5aa`, live on UAT 2026-11-17)
@@ -89,13 +89,20 @@ Observed: 2–9 s per call; 76-page book drafted in ~90 s, 176-page book in ~95 
   - `ui-sources.cjs`: 6/6.
   - vitest `bookSources.test.ts`: 8 tests.
 
-## Google Books academic-source connector (`76d983fa`, live on UAT 2026-11-30)
+## DIKSHA textbook source (`2c0bfae4`, live on UAT 2026-12-06; replaced Google Books)
 
-- **Credential:** `GOOGLE_BOOKS_API_KEY` is a non-LLM source credential, not a direct model key. It appears in the shared **LLM API Keys, Secret Keys & Base URLs** panel on both Platform Admin → LLM and System Config and School LLM Config. The platform admin sets the global default; a school can set a masked override. The server resolves school override → global `app_secrets` row → private environment value. The browser never receives the full key. The panel's **Test** action calls the Google Books Volumes search endpoint from the server.
-- **Discovery:** Curriculum Setup now has **Search Google Books** alongside Upload and Link. It sends the selected board, class, subject, medium and optional title/author search text to `school-curriculum-agent` action `search_google_books`; only a principal or a platform admin working in that school passes the existing `can_manage_school_curriculum` check.
-- **Licensing boundary:** catalogue records can be viewed, but **Use source** is enabled only when Google Books reports both `accessInfo.publicDomain = true` and a direct PDF or EPUB `downloadLink`. Preview-only, paid, and otherwise restricted records remain reference-only; staff must upload an authorised copy or use a publisher link instead. A Google Books key alone is not proof that a school may import a commercial textbook.
-- **Import:** `fetch_google_book { volume_id }` retrieves the current volume details and downloads the permitted source server-side through the existing SSRF/file-size checks, stores it privately, and then reuses `register_book` → `read_book` → review → publish. The returned display URL has its query/hash stripped so access tokens or keys are not exposed in the UI.
-- **No schema migration:** this uses the existing `app_secrets`, textbook storage and curriculum-agent tables. Focused UAT release checks: frontend lint, 11 existing provider/book-source Vitest checks, production build/route manifest, authenticated endpoint smoke (unauthenticated callers receive 401), and container health.
+- **Discovery.** Curriculum Setup's third source is **Search DIKSHA (NCERT / state boards)**. Action `search_diksha { board, state_code, class_level, medium, subject?, query? }` searches DIKSHA's public `content/v1/search`:
+  - Filters: Digital Textbook, Live; CBSE → boards CBSE + NCERT; state → `State (<name>)`, including states outside the reviewed catalogue (e.g. Odisha); class; medium (Odia matches both Odia and Oriya); subject.
+  - If nothing matches with the subject, it retries without it.
+  - "All textbooks" bundles are dropped.
+  - A school-year label in the title beats DIKSHA's year field.
+  - ICSE and IB return 422, because DIKSHA has no such books.
+- **Import.** `fetch_diksha_book { content_id }` reads `course/v1/hierarchy` and takes each chapter's textbook PDF. It handles three layouts: per-chapter eTextbook units (AP, NCERT), a whole-book eTextbook unit (Odisha), or PDFs placed directly in chapters (Punjab). Only `*.diksha.gov.in` files are accepted. Chapters download one at a time (up to 40 chapters, 50 MB in total, the same limit as uploads) and are joined with pdf-lib into one private school file. The result returns suggested title, publisher, medium (mapped to app labels), class and school year, then continues `register_book` → `read_book` → review → publish. Helpers live in `_shared/diksha.ts`, tested in `diksha.test.ts`.
+- **Permissions.** Only a principal or platform admin working in that school can search or import (`can_manage_school_curriculum`).
+- **LLM Config.** `GOOGLE_BOOKS_API_KEY` was removed; `admin-set-secret` now rejects that name. The panel shows **DIKSHA textbook catalogue**, which needs no key. `DIKSHA_API_BASE_URL` (default `https://diksha.gov.in/api`) can be set only by a platform admin (`ADMIN_ONLY_NAMES`), so a school cannot point the server at another host. Schools can press **Test**, which runs an NCERT Class 6 search on the stored address. Old Google Books secret rows are left unused in `app_secrets`.
+- **UAT checks, 2026-12-06:**
+  - `~/pilvidya-checks/diksha-medium/live.mjs`: 21/21 passed. CBSE, Odisha and AP searches; a 12-chapter NCERT import (20 MB, 260 pages) registered, read and deleted; LLM Config test and admin-only guard; section and student medium; Tamil Nadu medium; 2027-28 fallback.
+  - `ui.cjs`: 10/10 passed. School setup Medium column and per-student medium, DIKSHA results in the browser, LLM Config at 390 px, no page errors. School leaders open School Operations in "focused view"; Curriculum Setup appears after **Show all operations**.
 
 ## End-to-end curriculum journey (`84f1aec7`, UAT 2026-11-17)
 
