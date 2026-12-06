@@ -130,7 +130,7 @@ keyed by students.id or auth uid), assessments 25% (best % per assessment, compl
 simulations 15% (best `sim_attempts.total_score` per pack, submitted, not preview), AI interview 15%
 (`interview_sessions.overall_score` is /10 → ×10, graded), projects 15% (faculty `course_project_reviews` marks/max +
 submitted employer scores), attendance 10% (held classes in the **last 180 days**). Signals with no evidence are left
-out and weights rescaled; `coverage` = % of weight with evidence. Bands: ≥75 Job ready, 55–74 Nearly ready, 35–54
+out and weights rescaled; `coverage` = % of weight with evidence. Bands (UAT `d809463df`: **Job ready / Nearly ready also need coverage ≥ 50%**, otherwise shown as Developing — `READINESS_MIN_COVERAGE` in `collegeGapsRules.ts`): ≥75 Job ready, 55–74 Nearly ready, 35–54
 Developing, <35 Getting started.
 Screens: student My Courses → Job readiness (score, bars, next step); Academics → Job readiness (TPO/academic admin;
 department + minimum-score filter, CSV shortlist); trainer console College overview shows it to principals (whole
@@ -145,3 +145,31 @@ F4PE536, F4PE537 — 10 MCQ (2 marks) + 3 written (10 marks, model answers) each
 RGCMS on UAT (b52ad5c7…) and PROD (940adefa…) on 2026-12-05. Source + loader: `~/banking-checks/rgcms-exam-bank`
 (`questions.py`, `build_sql.py <dir> <institute_id>`). Real past papers to come from the RGCMS exam cell via
 Course → Exam prep → Import; model answers need faculty review.
+
+## College E2E5 UAT test fixes — UAT `d809463df` (6 December 2026, PROD not done)
+
+From the 5-college E2E5 journey test (`~/banking-checks/college-e2e5/run/REPORT.md`, re-test `verify-fixes.cjs` + `verify-b8.cjs`, all PASS on UAT).
+Migration `20261206100000_assessment_and_sim_assignment_scope.sql` (function + policy only); DB test `supabase/tests/assessment-sim-scope.sql` (rolls back).
+
+- **Assessment access is assignment-only in the DB too.** `private.user_can_access_assessment` = published + institute gate + (candidate
+  override OR an accessible mapped module). The `metadata.student_visible` path (restored 2026-10-07 for seeded assessments) is gone: since
+  2026-10-29 the UI already listed only assigned/module-mapped assessments, but any student could still read unmapped student_visible
+  assessments and their `assessment_questions.correct_answer` through REST (16 published on UAT, incl. Trainer Create Assessment ones,
+  whose builder still writes `student_visible: true`). Known open: an *assigned* candidate can still read `correct_answer` of their own
+  assessment via REST (the take screen reads questions directly).
+- **`sim_assignments` read scope**: own row (learner), admin, or curriculum staff for rows they assigned, packs they own, their institute's
+  rows, or students `private.trainer_can_view_student_data` allows (was every trainer/teacher → all 1,215 rows).
+- **Plan prices** come from the admin plan catalogue (`subscription_plans`, `usePlanPrices()` / `formatPlanPrice()` in
+  `useMenuAccessControls.ts`); `TIER_META` no longer has prices (student badge was ₹599, catalogue ₹999). `InstituteSubscriptionView` keeps its
+  own institute-contract price list.
+- **Admin → Billing & Plans → Subscriptions** stats are live: candidates per tier (exact counts), paid-plan count, paid plans at list price per
+  month. The old fixed "1,000 subscribers / ₹131.7K / 3.2% churn" and the made-up revenue-trend chart are removed.
+- **Upgrade Plan — Manual Payment** offers only plans priced above the learner's current plan ("already on the highest plan" otherwise).
+  UAT still has **no `public_payment_instructions`**, so Submit stays disabled until an admin enters real UPI/bank details.
+- **Admin → Bulk upload** has an optional **Department** column; `bulk-create-users` saves `students.department` for candidates and, for a
+  college, requires it to match one of `institute_programs` (stored with the programme's spelling). Existing E2E5 students 001–100 still have
+  no department.
+- **Role vs plan denials**: `ROLE_ACCESS_MESSAGE` ("This page is not available for your role…") for AdminRoute, InstituteRoute,
+  AdminAccessDenied, Trainer Journey college-role tabs and non-college Academics; `MENU_ACCESS_MESSAGE` ("upgrade your plan…") only for plan locks.
+- **Learning tracker** charts segments in minutes when the period total is under 2 h (sub-0.1 h segments used to vanish → "No learning time").
+- **Create Assessment** labels are linked to their inputs (`ac-*` ids).

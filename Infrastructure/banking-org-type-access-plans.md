@@ -9,7 +9,7 @@ Migration: `supabase/migrations/20261125130000_org_type_menu_access_and_plans.sq
 
 ## Locked menu feedback
 
-Selecting a locked Trainer, Institute or Candidate menu keeps the current page open. The LMS shows one notification, “Please upgrade your plan or contact your Trainer / Admin.” Repeated clicks reuse the notification. On the Trainer Journey, the **Upgrade** button opens the plan comparison.
+Selecting a locked Trainer, Institute or Candidate menu keeps the current page open. The LMS shows one notification, “Please upgrade your plan or contact your Trainer / Admin.” A page outside the user's **role** (not their plan) says “This page is not available for your role. Contact your admin if you need access.” instead (UAT `d809463df`). Plan prices shown anywhere come from `subscription_plans`. Repeated clicks reuse the notification. On the Trainer Journey, the **Upgrade** button opens the plan comparison.
 
 Opening a restricted Trainer or Institute tab from a saved link shows the message in the page. A revoked Admin tab and candidate practice denied by menu permissions use the same wording. When the candidate’s permission lookup fails, the practice page asks them to refresh and try again.
 
