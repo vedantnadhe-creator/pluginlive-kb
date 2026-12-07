@@ -6387,3 +6387,13 @@ Fix: a `global` LiteLLM row with the LMS key (same key/url as `ai-content`, defa
 task-restricted key to a row that could sort first without also having a `global` row. Note
 `infra/llm-gateway/apply_gateway.sql` updates **every** LiteLLM row's key — re-running it would overwrite the curriculum
 agent's own key.
+
+### Assessment video answers without proctoring (fixed 2026-12-07, UAT `8ea53c617` + PROD v1.1.101)
+`TakeAssessment.tsx` starts the camera only when `assessments.proctoring_enabled` is true. A video question in an
+unproctored assessment left **Start Recording** doing nothing (handler returned on a null stream; UAT "automation
+tester", 2026-12-07). Start Recording now opens camera + microphone on demand when no live stream exists
+(`ensureRecordingStream`), picks a supported format via `src/lib/mediaRecording.ts` (`video/webm;codecs=vp8,opus`, else
+`video/webm`, else `video/mp4` for Safari — stored as `<question>.webm|.mp4` in `assessment-media`), and shows why
+recording cannot start (permission denied / camera in use / no device / unsupported browser). Verified on UAT: unproctored
+attempt → recording → 230 KB WebM uploaded → response row with `video_url`. PROD backup
+`/data/backups/prod-video-recording-20261207T105821Z`. Test `src/test/assessmentVideoRecording.test.ts`.
