@@ -181,3 +181,32 @@ passed on banking_prod in a rolled-back transaction, then stage/publish (`/tmp/e
 non-assigned learners, none in 30 days, lose access to those assessments); 28/29 assigned overrides open (the 1 is blocked by the unchanged
 institute gate); a college teacher now reads 0 of 1,215 sim_assignments; bundle has the role message, no ₹599/mo, no fake churn.
 PROD also has **no `public_payment_instructions`**, so learner upgrade requests stay disabled there too.
+
+## HOD My department, Approvals inbox, student Today — UAT `ace5aa5cb` (7 December 2026, PROD not done)
+
+Migration `20261207100000_hod_department_workspace.sql` adds read-only RPC `department_course_overview(institute, department, term)`:
+one row per course of the department in the semester (section, faculty, students, classes held, avg attendance, short and at-risk
+learners, lesson-plan items/delivered, results status, pass % once published, last class). Same access as `college_overview`
+(college leader or the HOD of that department; others 42501) and the same `private.term_learner_rows`, so numbers agree with
+College overview; courses with no learners yet are still listed. DB test `supabase/tests/hod-department-workspace.sql` (rolls back);
+UI tests `src/test/hodWorkspaceStudentToday.test.tsx`; live kit `~/banking-checks/college-e2e5/live-hod-today.cjs` (14 checks, PASS on UAT).
+
+- **Trainer console, College menus**: **Approvals** (HOD, principal, mentors) and **My department** (HODs). HODs no longer see
+  College overview (principal / academic-admin view). Plain faculty see neither.
+- **My department**: headline Students · Average attendance · Students at risk · Syllabus covered · Results waiting; tabs Courses &
+  sections (flags "Waiting for you" and "No faculty"; Open → course workspace as HOD), Faculty (built from the course rows),
+  Students at risk (with reasons), Job readiness (department). Semester picker; department picker for multi-department HODs.
+- **Approvals**: course results to approve/return (HOD, status `submitted`), principal sign-offs (status `approved`, not signed,
+  only when the college's principal sign-off is on), syllabus versions / textbook lessons to check (`CurriculumReviewQueue`), mentee
+  leave (mentors; leave is still decided only by mentors / academic admin). Today's "Waiting for you" items for results, lessons and
+  leave link here.
+- **Student Today** (`/today`): today's timetable classes (weekday + validity), unsubmitted assignments due within 7 days (overdue
+  only if late work is allowed), open tests (published, assigned, not completed, within start/end) with Start, attendance warning,
+  newly published grades, links to lessons / Robo Faculty / job-skills home, Job Readiness Score + next step, Share with employers.
+  `/candidate/home` sends learners who are in a class section to `/today`; `/candidate/home?classic=1` keeps the job-skills home.
+- **Student sidebar**: a "College" group first (Today, My Courses, Job readiness → `/my-courses?area=job-readiness`, Share with
+  employers → `?area=share`), shown only to learners in a section and gated by the My Courses menu permission.
+- **Plan provided by the college**: when `my_effective_access` says the organisation is a college whose subscription or default plan
+  covers the learner (`isPlanProvidedByCollege`), Subscription & Plans shows "Your plan is provided by your college" instead of
+  View Upgrade Options.
+- Gotcha: running `vite` dev rewrites `supabase/functions/mcp/index.ts` (projectRef) — never commit that change.
