@@ -278,3 +278,19 @@ Go-live order for messaging: stop PROD crons and background jobs, turn on the th
 
 ### Branch policy (2026-11-16)
 v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes) merged with PROD's current release branch, so v2 runs PROD code plus what v2 needs, against its PROD-copy schema. First build: PROD `release-v1.42-hotfix-4` (admin/corporate/institute/student), with `scoring_issues` applied to the v2 DB. Later PROD hotfixes: merge into `v2-release`, rebuild what changed, apply any DB script PROD applied after the copy. A new release branch is cut at go-live. Not UAT: UAT code needs 46 UAT-only DB scripts and carries Attempt Integrity, which is held for PROD.
+
+
+## Old PROD retirement (started 2026-12-07)
+
+**Scope (decided 12-07):** keep `Pl-Prod-Banking` (LMS v1 PROD, `lms.pluginlive.com`) and `Pl-Prod-Static-Website` (140.238.250.212, `pluginlive.com`/`www`); retire everything else in `PluginLivePROD`: OKE `Pl-Prod-OKS-Cluster` (5 × A1 4/24) + LB 152.67.29.77, PostgreSQL `pl-prod-pg16`, `Pl-Prod-Builder` (140.245.25.134), `Pl-Prod-Static-Website-v2` (80.225.232.141 — not in DNS, an unused copy of www), the cluster's PVC volumes and 5 unattached 50 GB CSI volumes.
+**Also keep (same compartment, still used):** OCI DNS zone `prod.pluginlive.com` (v2 records live there), buckets `pl-prod-assessment` (v2 media), `pl-prod-lms-backups`, `PL_PROD_CVPARSER`, `pl-prod-db-archive`, Email Delivery senders/DKIM, OCIR repos (medverse image), vaults, the VCN.
+
+**Phase 0 — dependencies moved to v2 (12-07):**
+- `whatsapp-engineer/scripts/cs-query.sh prod` (OliBot client support) read/wrote the frozen old DB via the builder since go-live; now tunnels DEV → pl-v2-app → 10.40.3.233 like `ro-query.sh`. v2 `pl_cs_rw` password reset (as `plproduction`, which holds ADMIN on it) and stored only in DEV `~/.pl-v2-cs-rw-password` (0600). No CS writes had gone to the old DB (no write log on the builder).
+- medverse deployed on v2 (ns `medverse`, same image `pl-medverse:20260706T155302Z-release-prod-v1`, secrets `medverse-env`/`oracleregistry`/`medverse-tls` copied; TLS valid to 2027-02-01). Verified identical responses via `--resolve`. **Route 53 `medverse.pluginlive.com` → 130.210.5.156 is pending (user, console).** It mails via `mail.prod.pluginlive.com` = the DEV box and uses a direct `GEMINI_API_KEY` — both pre-existing, not changed.
+- OCI DNS `ai-gateway.prod` and `vector-search.prod` → 130.210.5.156 (zone backup `~/golive/oci-dns-prod-zone-backup-20261207.json`). Old LiteLLM's last real caller was 12-05 (LMS v1/v2 moved to the v2 gateway).
+- `parser.pluginlive.com` / `llma-api.prod` (old resume/JD parsers): only scanner traffic — retired with the cluster, no replacement.
+- DevOps Control Center (DEV) reads PROD metrics/logs from old Grafana (`PROD_PROMETHEUS_URL`, `PROD_LOKI_URL`) — these are old-cluster metrics; PROD panels go blank on shutdown until it is pointed at OCI Monitoring/Logging (v2 has no Prometheus/Loki).
+- Backups: manual OCI backup `old-prod-final-before-retire-20261207` (365 days); old LiteLLM `pg_dumpall` in `pl-prod-db-archive/old-prod-retire-20261207/`.
+
+**Phase 1 (pause, reversible):** after the medverse Route 53 change — scale old OKE node pool to 0, stop `pl-prod-pg16`, `Pl-Prod-Builder`, `Pl-Prod-Static-Website-v2`; watch ~7 days. **Phase 2 (delete):** cluster + LB, DB system (final backup kept), builder, static-v2, volumes; remove A records → 152.67.29.77 from `prod.pluginlive.com`; drop `prod_pluginlive_v2_old` + `./rollback.sh remove` in v2; update CLAUDE.md.
