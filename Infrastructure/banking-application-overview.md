@@ -71,6 +71,11 @@ domains (19) → module_groups (22) → admin_modules (70) → admin_module_topi
   **only** from the trainer's own files (`curriculum_resources`) by `build-curriculum-from-content`.
   Student access goes through `student_has_curriculum`. Module documents live in the private
   `module-resources` bucket, and `extract-resource` turns them into `module_resource_chunks`.
+  Admins see every curriculum (trainer- and admin-built) in **Admin console → Curriculum Setup → Trainer Curricula**
+  (`/admin?tab=admin-journey-curriculum-builder`, per-admin tab permission `admin-journey-curriculum-builder`; UAT
+  `f8386922d`, PROD `v1.1.102` 2026-12-07). It reuses `TrainerCurriculumBuilder` with `ownerRole="admin"`; RLS already lets
+  the `admin` role read all rows (`curriculum_audience_read`). Trainer-built cards show "By trainer <owner_name>". Before
+  this, admins had no screen listing `trainer_curricula`. Check: `~/banking-checks/trainer-curriculum-admin/live.cjs`.
 - Topic videos: `ai-video-suggest` / `youtube-search` link YouTube videos. The YouTube key is read from
   Admin → LLM Settings (`llm_provider_configs`, provider `youtube`) via `_shared/youtube-key.ts`, env
   `YOUTUBE_API_KEY` only as fallback. The project allows **99 `search.list` calls/day**; one fetch uses at most
