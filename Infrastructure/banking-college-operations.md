@@ -283,7 +283,7 @@ Gap review (content diff of UAT vs `release/prod-v1.1`, not patch ids — PROD r
 - Test baseline: the full vitest run has 42 pre-existing failures on UAT (live-DB RLS probes etc.); the sync branch had
   the same 42 and no new ones.
 
-## Trainer assessment report "View / Download" 403 — UAT `8f27db015` (7 December 2026, PROD not done)
+## Trainer assessment report "View / Download" 403 — UAT `8f27db015`, PROD `v1.1.100` `b15aa4dc1` (7 December 2026)
 
 The trainer's Assessment Reports / Grading list (`pil-admin/AssessmentAnalytics`) shows every attempt the trainer can read
 under RLS (`assessment_attempts_scoped_read`: owner, admin, `grading` tab staff, or
@@ -293,3 +293,6 @@ and got 403 `forbidden` ("API error"; UAT nginx 10:16Z 4×, reproduced as RGCMS 
 Fix: the function reads the attempt with the caller's own client and serves the report exactly when RLS returns the row.
 Verified on UAT: Reema 3×200; an unrelated student on the same attempt → 403; owner → 200. Excel / PDF buttons are
 built client-side and were not affected. Test: `src/test/instantAssessmentReports.test.ts`.
+PROD (published 10:50Z, snapshot `/data/backups/prod-report-403-20261207T105047Z`): a rolled-back per-trainer RLS check
+showed all 26 PROD trainers with visible attempts had been refused some reports (632 attempts in total); the new rule
+serves every attempt their list shows.
