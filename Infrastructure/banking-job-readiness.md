@@ -18,6 +18,30 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Trainers rename their own modules (UAT `52dc998b3`; PROD `v1.1.103` `e889dd26a`, 7 December 2026)
+
+- **Where:** Trainer Portal → Curriculum Setup → **Modules** (`/journey/trainer?tab=modules`). Each module the trainer
+  created has a pencil **Edit** button (`aria-label="Edit <title>"`) next to Delete. It opens **Edit module**
+  (`EditModuleDetailsDialog`): title 3–200 characters (spaces collapsed), description up to 2,000 characters.
+  Admins see Edit on every module.
+- **Who owns a module:** `admin_modules.trainer_id`, else `metadata.trainer_id`, else `metadata.created_by_trainer`
+  (`src/lib/moduleOwnership.ts`). Global and group-mapped modules show no Edit button for trainers.
+- **Save path:** updates `admin_modules` first; if no row matched, it tries `modules` (the legacy catalogue).
+  If neither updates, it shows "Trainers can rename only modules they created."
+- **Database guard (needed):** the existing `admin_modules` update policy lets a trainer update every module in scope.
+  Migration `20261207160000_trainer_module_rename_guard` adds `private.guard_module_details_owner()` with triggers
+  `trg_admin_modules_details_owner` / `trg_modules_details_owner` (`BEFORE UPDATE OF title, description`).
+  A trainer-only user who is not the owner gets **42501** "Only the trainer who created this module can rename it".
+  Admins, taxonomy editors and the service role are not affected, and other trainer updates (publish state, topics)
+  are unchanged. DB-Scripts: `Banking LMS Trainer Module Rename/20261207T125052Z__trainer_module_rename_guard.sql`.
+- **Verified:** UAT browser E2E 11/11 (rename, persists after reload, title restored, API rename of the global module
+  "Microsoft Excel" → 403). PROD read-only E2E 7/7 (trainer with 19 own modules: 19 Edit buttons, none on the global
+  "Wealth Management Industry Overview", API rename → 403). The owner's rename was run in a rolled-back transaction
+  (1 row). PROD snapshot `/data/backups/prod-trainer-rename-20261207T124625Z`; the stage dir
+  `/opt/banking/staged-trainer-rename-e889dd26a` publish.sh drops the triggers on failure.
+- **Test kit:** `~/banking-checks/trainer-rename/e2e.cjs` (`READONLY=1` on PROD). Test-only: it removes the privacy
+  consent modal from the page instead of recording consent for a real trainer.
+
 ## PROD AI gateway: topic generation moved to the v2 gateway, 5 December 2026
 
 **Symptom (PROD, Admin → Modules):** `ai-content` returned 422 and then 504 ("source checker unavailable").
