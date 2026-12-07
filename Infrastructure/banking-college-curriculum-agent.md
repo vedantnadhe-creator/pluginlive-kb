@@ -899,7 +899,7 @@ Registered 2026-12-07 on UAT (`~/litellm/apply_policy.py`, backup `policy-backup
 (ConfigMap `pl-ai/litellm-files` `tasks.json` — subPath mount, so `rollout restart deploy/litellm`; CM backup in
 `~/pl-v2-setup/backups/`). Verified on both with the new key: text normal → gemini-2.5-flash, `mock_timeout` → gpt-6-luna;
 scan with a PDF normal → gemini-2.5-flash, forced fallback → gemini-3.8-flash read the PDF correctly; any other task → 403.
-Check kit: `/tmp/ccscan/check.py <keyfile> <gateway> <pdf>`. DEV banking uses the UAT gateway.
+Check kit: `~/banking-checks/curriculum-gateway/check.py <keyfile> <gateway> s.pdf`. DEV banking uses the UAT gateway.
 
 ## Measured behaviour (2026-11-16)
 
