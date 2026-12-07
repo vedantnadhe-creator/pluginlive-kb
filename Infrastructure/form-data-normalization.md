@@ -2257,3 +2257,12 @@ FDN DEV `9164844`, UAT `ded9140` (`workers/normalization_worker.py`, called in `
 - `is_certificate_not_degree`: NISM / CFA / FRM / "Series N" / certification values never become a degree, unless the value also names a real degree ("MBA and CFA").
 - `ensure_highest_level`: `highest_qualification_*` is re-pointed to the highest level that still has data.
 - `derive_specialisation_from_combined`: a combined `<LEVEL> - Department / Specialisation` answer also fills `education_<level>_specializations` ("CSE/AIML" → "AIML", "CSE - AI and ML", "CSE (AI&ML)"; an acronym in brackets like "Computer Science Engineering (CSE)" is not a specialisation). It goes through the existing specialisation-master lookup, which now also knows AI/ML, DS and IoT short forms. Before this, 24 of 4,313 PROD November applicants had a specialisation, and the role export's Specialization column (`current_course.specialisation`) was empty. UAT check: Sailesh Ragavan "CSE/AIML" → Artificial Intelligence and Machine Learning (master id), visible in the role list and export after a refill + snapshot refresh.
+
+#### Combined Department / Specialisation, decided by the masters (2026-12-07)
+
+FDN DEV `f9a33fb`, UAT `1c7c20a`: `resolve_combined_department_specialisation` replaces the position-based split for `<LEVEL> - Department / Specialisation` answers (QA 2026-12-04). It uses `DbService.resolve_specialisation_master` and the new `DbService.resolve_stream_master` (active department by the clean-up key).
+- Two values: the half that is a specialisation master is the specialisation and the other the department, in either order. "Human Resource / Management" gives Management / Human Resource; "CSE/AIML" gives CSE (AI&ML) / Artificial Intelligence and Machine Learning. A department changed here also gets its master id (education row and `currentCourse.streamId`).
+- One value that is a specialisation master on a management PG (MBA, PGDM, PGDBM, PGPM, "Business Administration"): department Management, specialisation the value ("Business Analytics").
+- Any other lone value stays department-only. Agreed with product: a value is never copied into both fields.
+- A separate Specialisation question (or a specialisation from the model) always wins.
+UAT check: QA's candidates baresume2 (MBA, "Business Analytics") and formdata290 ("Human Resource / Management") now show Management / Business Analytics and Management / Human Resource, live and in the role snapshot.
