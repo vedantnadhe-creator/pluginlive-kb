@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `19c5e462` on `feat/indian-language-programmes` (7 December 2026). The previous release was `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
+UAT runs `bec4b3e4` on `feat/indian-language-programmes` (7 December 2026, timetable fixes in `pilvidya-homework-timetable.md`). Earlier that day: `19c5e462`; before it `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
