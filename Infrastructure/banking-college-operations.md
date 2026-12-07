@@ -182,7 +182,7 @@ non-assigned learners, none in 30 days, lose access to those assessments); 28/29
 institute gate); a college teacher now reads 0 of 1,215 sim_assignments; bundle has the role message, no ₹599/mo, no fake churn.
 PROD also has **no `public_payment_instructions`**, so learner upgrade requests stay disabled there too.
 
-## HOD My department, Approvals inbox, student Today — UAT `ace5aa5cb` (7 December 2026, PROD not done)
+## HOD My department, Approvals inbox, student Today — UAT `ace5aa5cb`, PROD `v1.1.98` `abbf9950c` (7 December 2026)
 
 Migration `20261207100000_hod_department_workspace.sql` adds read-only RPC `department_course_overview(institute, department, term)`:
 one row per course of the department in the semester (section, faculty, students, classes held, avg attendance, short and at-risk
@@ -254,3 +254,10 @@ see two tabs:
   batch — Semester 2, 3213213213 → MMS Marketing 2026 batch — Semester 2. Read-only PROD check
   (`prod-9820000012-check.cjs`): 9820000012 sees 8 Semester 2 subjects (all with topics) in My Curriculum and the two
   Learning Path tabs, 0 page errors. Undo: drop triggers `students_join_sections`, `class_sections_take_batch`.
+
+**PROD v1.1.98** (`release/prod-v1.1` `abbf9950c`, cherry-pick of UAT `ace5aa5cb`, on top of v1.1.97), 7 Dec 2026 03:32Z: migration + 
+`hod-department-workspace.sql` rehearsed on banking_prod in a rolled-back transaction (passed), then stage/publish (`/tmp/hod-stage` on the
+PROD VM; snapshot `/data/backups/prod-hod-today-20261207T033153Z`; no edge functions changed; bundle `index-D9RYD5nP.js`). Stage drift check
+found PROD's `src/test/menuRbacReconciliation.test.ts` still at the `ea31c4343` copy (test-only, never installed by an earlier release);
+accepted and replaced. PROD checks (read-only): the one PROD HOD (Finance) reads 15 courses / 375 learner rows via
+`department_course_overview`; a student and a non-HOD faculty of the same college get "Not allowed"; `/today` serves the new bundle.
