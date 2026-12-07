@@ -300,7 +300,7 @@ lmsv2 edge functions pick providers from the `llm_provider_configs` table (Admin
 through `_shared/llm.ts`: the feature's own rows → `global` rows (lowest priority first) → env keys → deterministic
 placeholder. Rows reload every 30 s; no deploy needed.
 
-| | UAT (gateway-only, 2026-12-07) | PROD |
+| | DEV + UAT (gateway-only, 2026-12-07; DEV uses the UAT gateway + `banking-app` key) | PROD |
 |---|---|---|
 | Feature rows (ai-content, simulation, simulation-turn, college-assignment-writing, bulk-export-worker, ai-video-listen on UAT) | `litellm` → `uat.pluginlive.com/ai-gateway`, key `banking-app`, `pl/…` tasks | `litellm` → `ai-gateway.v2.pluginlive.com`, key `lmsv2-app-prod-v2` (moved off the frozen old-PROD gateway 2026-12-07) |
 | Everything else (quiz, coach, assistant, MCQs, grading, recommendations, video ranking, transcript editing …) | global `litellm` row, priority 0, task **`pl/lms-general`** (gemini-2.5-flash no thinking → gpt-5.4-mini, 35 s) | still direct: OpenAI gpt-5 → NVIDIA → Gemini → DeepSeek → GLM |
@@ -311,6 +311,6 @@ Exception kept on purpose: the global **gemini** row (default model gemini-2.5-f
 `build-curriculum-from-content`, STT/TTS fallbacks). The same row and the env key also remain the last chat fallback
 if the gateway is fully down; removing that needs a `_shared/llm.ts` change (drop non-litellm rows and `envFallbacks`
 from chat chains). Voice (Sarvam/ElevenLabs), STT (Deepgram), YouTube and Google Books keys are not chat models.
-UAT backup: `~/lmsv2-sb/snapshots/llm-gateway-only-20261207T063758Z`; gateway policy backup
+UAT backup: `~/lmsv2-sb/snapshots/llm-gateway-only-20261207T063758Z`; DEV backup: `/data/backups/lmsv2-dev-llm-gateway-only-20261207T064727Z`; gateway policy backup
 `~/litellm/policy-backups/tasks-20261207T063731Z.json`. PROD backup (gateway move):
 `/data/backups/lmsv2-prod-llm-gateway-v2-20261207T060531Z` on the LMS VM.
