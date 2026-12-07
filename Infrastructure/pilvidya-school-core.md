@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `9a1395c0` on `feat/indian-language-programmes`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
+UAT runs `19c5e462` on `feat/indian-language-programmes` (7 December 2026). The previous release was `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
@@ -12,6 +12,16 @@ navigation, Today actions, session recovery and parent-facing retention surfaces
 
 Academic intervention cases, staff-owned actions and independently reviewed family updates are documented in
 `pilvidya-student-success-agent.md`.
+
+## Teacher test papers and student quiz fixes on UAT, 7 December 2026
+
+- **Test paper drafts.** Generate Test Paper and Upload Questions from File both save the paper as a draft (`save_teacher_test_paper`) and open its preview at `/teacher?draft=<id>#create`. Drafts are listed in Test List with **Open draft**. Students cannot see them because `assessments_student_read` requires `status = 'published'`. Saving needs a teacher profile that is approved and linked to a school. Demo logins `teacher@` and `teacher.demo@pilvidya.in` have no teacher profile, so `principal@pilvidya.in` is the working demo account.
+- **Publish.** `publish_teacher_test_paper` assigns the paper to approved students in the teacher's school with the same class and board. It accepts board aliases, and a student with no board on file matches any paper board. Each paper stores its own question copies under `mode = 'teacher-assessment:<id>:<n>'`. Without that, the board-blind unique index `idx_question_bank_unique` dropped questions already stored for another board, which caused "No saved questions found for publishing". Do not use `ON CONFLICT` or `RETURNING` when inserting into `assessments` as a teacher: either one makes Postgres apply the SELECT policy `can_manage_assessment` to the new row, which cannot see the row yet, so the insert fails.
+- **Run as Student** previews the saved paper itself and creates no attempt.
+- **Upload.** The upload shows "Reading file…", then "Extracting questions…". It gives up after 85 seconds with a retry option. It accepts PDF, DOCX and CSV but not `.doc`. `process-questions-upload` now requires a signed-in user or the service-role key. Before this release, any caller was treated as service role.
+- **Students.** Virtual Tutor shows voice settings only to staff and admins; students get the default teacher voice. Ask AI replies render Markdown. The end of a lesson quiz lists each answer, the correct answer and the explanation. **Print or save notes** prints the lesson notes, using a portal on `body`.
+
+[Application changes](https://github.com/PluginLive-Technologies/eduspeak-india/compare/3e76cb0d...19c5e462) · [Database functions](https://github.com/PluginLive-Technologies/DB-Scripts/commit/a5aa9c3) · UAT checks: `~/pilvidya-checks/qa-23-30` (`draft-flow.cjs`, `publish.cjs <draft-id>`, `student-tutor.cjs`)
 
 ## Teacher materials and student lesson assessment on UAT, 4 December 2026
 
