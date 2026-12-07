@@ -296,3 +296,26 @@ built client-side and were not affected. Test: `src/test/instantAssessmentReport
 PROD (published 10:50Z, snapshot `/data/backups/prod-report-403-20261207T105047Z`): a rolled-back per-trainer RLS check
 showed all 26 PROD trainers with visible attempts had been refused some reports (632 attempts in total); the new rule
 serves every attempt their list shows.
+
+## College student journey: five-part menu, one semester rule, college wording, lessons launch step — UAT `ff9c85e17` (7 December 2026, PROD not done)
+
+From the 12-07 student-journey review (35 menu items, ~20 empty pages, semester shown differently per screen; PROD
+RGCMS 1 approved lesson for 1,429 syllabus topics). **Scope: only learners in a college class section**
+(`my_courses` has rows); corporate candidates, trainers (incl. college faculty) and admins are unchanged.
+- **Menu** (`src/lib/collegeStudentMenu.ts`, used by `AppSidebar`): Today · Learn (Academic Curriculum, Robo
+  Faculty, Learning Path, language practice) · Practice (Assessments, Quiz, Interview Practice, AI Coach) · Career
+  (Job readiness, Share with employers, Certificates) · Me (My Courses, My Progress, Profile); every other permitted
+  menu sits under one collapsed "More tools & reports" node — no access removed. Menu-access permissions still apply.
+- **Semester rule** (`currentTermRows`): running semester, else the **next** one between semesters (same as the
+  study plan), else the last. Today / My Courses add "· starts 14 Dec"; Today's results card shows the latest
+  semester with published results; My Courses points to Transcript & CGPA before the semester starts.
+- **Wording** (`useIsCollegeLearner`): Dashboard subtitle (no "bank job ready"), subscription badge "Provided by your
+  college" (when the college supplies the plan), certificates empty state for college learners.
+- **Launch checklist** (institute Academic setup only; migration `20261207160000_college_checklist_lessons_step.sql`):
+  new required step "Every course has at least one approved lesson students can open" (approved academic topic
+  package, or topics in a linked curriculum). Gates go-live like other required steps; live colleges stay live.
+  UAT now: RGCMS 1/66, SRM Easwari 1/201, Thakur 0/8 courses ready.
+- **Proof of scope**: crawl before/after on UAT (`~/banking-checks/student-journey-review`, `compare.py`): corporate
+  candidates 2667788999 + 9687543258 (34 pages) and trainers 8452857836 + Reema → identical; college 9900000026 →
+  only the intended 8 pages differ, 0 page errors. Tests `collegeStudentMenu.test.ts`, `currentTermRows.test.ts`,
+  `supabase/tests/college-gaps.sql` (its "today's class listed" check fails after class hours IST, pre-existing).
