@@ -261,3 +261,24 @@ PROD VM; snapshot `/data/backups/prod-hod-today-20261207T033153Z`; no edge funct
 found PROD's `src/test/menuRbacReconciliation.test.ts` still at the `ea31c4343` copy (test-only, never installed by an earlier release);
 accepted and replaced. PROD checks (read-only): the one PROD HOD (Finance) reads 15 courses / 375 learner rows via
 `department_course_overview`; a student and a non-HOD faculty of the same college get "Not allowed"; `/today` serves the new bundle.
+
+## UAT ↔ PROD sync, 7 December 2026 — UAT `ccba164f6`, PROD `v1.1.99` `c84c45ade`
+
+Gap review (content diff of UAT vs `release/prod-v1.1`, not patch ids — PROD releases are cherry-picks/staged copies):
+- **On hold by decision (do not touch):** new student LMS design (`src/student-lms`, off via `VITE_STUDENT_LMS_V2_ENABLED`) and
+  the UAT-only video suggester fixes (`ai-video-suggest`, 4 Nov). `OtpRecoveryActions` keeps accepting the old
+  `requestedAt` prop so the held LMS login needs no edit.
+- **PROD → UAT (UAT was missing PROD fixes):** `execute-code` requires a signed-in account + validates input
+  (0f0dacf74); one-minute resend window for sign-in codes (12255ab0a: `_shared/login-otp-timing.ts`,
+  `reserveLoginOtpSend` on `auth_login_otp_rate_limits.last_sent_at`, `otp_cooldown` 429 + `retry_after_seconds`,
+  Resend unlocks at the server deadline). Verified on UAT: code runner 401 signed out / runs signed in / 400 oversized;
+  2nd code request within 60 s → 429 `otp_cooldown` (temporary example.com student, removed).
+- **Local-only fixes shipped (UAT + PROD v1.1.99):** trainer/admin module list keeps mapped modules when topics fail to
+  load ("Topic count unavailable" + Retry), wraps long titles (1c20a0ab2); simulation persona and assessor are told
+  today's date in India (`todayLine()` in `_shared/sim-rules.ts`, 520297e76).
+- **Not shipped, needs a decision:** UAT's individually assigned language-practice demos (ea0bd67ac/871c6b52c,
+  `curriculum.metadata.private_language_practice` + Robo Faculty guard) differ in design from PROD's section-based demos
+  (`PL-DEMO-LANG-` / `PL-PRACTICE-` codes) — not a missing guard on PROD. Local 5d7916ec8 (admin lesson approvals) is
+  stale: its 12-03 migration would overwrite newer academic functions; needs rework before shipping.
+- Test baseline: the full vitest run has 42 pre-existing failures on UAT (live-DB RLS probes etc.); the sync branch had
+  the same 42 and no new ones.
