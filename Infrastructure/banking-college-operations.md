@@ -211,7 +211,7 @@ UI tests `src/test/hodWorkspaceStudentToday.test.tsx`; live kit `~/banking-check
   View Upgrade Options.
 - Gotcha: running `vite` dev rewrites `supabase/functions/mcp/index.ts` (projectRef) — never commit that change.
 
-## Learners join their class sections; college learning path (subject scores / job role) — UAT `c8f8c6c3e` (7 December 2026, PROD not done)
+## Learners join their class sections; college learning path (subject scores / job role) — UAT `c8f8c6c3e`, PROD `v1.1.97` `c7d6b67e8` (7 December 2026)
 
 **Why:** only the bulk roster import placed learners in class sections. A learner added one at a time — faculty/trainer
 **Add student** (`trainer-bulk-import` action `create-one`), institute onboarding — had no section, so My Courses, the
@@ -248,5 +248,9 @@ see two tabs:
 - UAT browser check (`plan-ui.cjs`, RGCMS 9900000026, restores the learner's own path): Semester 2, 11 subjects, 263
   topics / 21 weeks / 31 milestones, entry opens the topic, regenerate keeps targets, Credit Analyst path + 6 subject
   units, 0 page errors. The DPDP notice was accepted for that UAT test learner.
-- PROD release staged locally only: branch `rel/college-enrol-plan-20261207` (cherry-picks of `6486fee52`, `1ae2a0824`,
-  `c8f8c6c3e` onto v1.1.96, applies cleanly without the HOD/Today commit), not pushed.
+- **PROD `v1.1.97`** (`c7d6b67e8` = cherry-picks of `6486fee52`, `1ae2a0824`, `c8f8c6c3e` onto v1.1.96; the HOD/Today commit
+  `ace5aa5cb` is NOT on PROD). Published 2026-12-07 03:26Z, snapshot `/data/backups/prod-college-enrol-plan-20261207T032635Z`
+  (`placed.txt` lists backfilled rows). Backfill placed 9820000012 Mahalakshmi Prakash and 4324324324 → MMS Finance 2026
+  batch — Semester 2, 3213213213 → MMS Marketing 2026 batch — Semester 2. Read-only PROD check
+  (`prod-9820000012-check.cjs`): 9820000012 sees 8 Semester 2 subjects (all with topics) in My Curriculum and the two
+  Learning Path tabs, 0 page errors. Undo: drop triggers `students_join_sections`, `class_sections_take_batch`.
