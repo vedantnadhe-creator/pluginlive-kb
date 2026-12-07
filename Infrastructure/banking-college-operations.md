@@ -210,3 +210,43 @@ UI tests `src/test/hodWorkspaceStudentToday.test.tsx`; live kit `~/banking-check
   covers the learner (`isPlanProvidedByCollege`), Subscription & Plans shows "Your plan is provided by your college" instead of
   View Upgrade Options.
 - Gotcha: running `vite` dev rewrites `supabase/functions/mcp/index.ts` (projectRef) — never commit that change.
+
+## Learners join their class sections; college learning path (subject scores / job role) — UAT `c8f8c6c3e` (7 December 2026, PROD not done)
+
+**Why:** only the bulk roster import placed learners in class sections. A learner added one at a time — faculty/trainer
+**Add student** (`trainer-bulk-import` action `create-one`), institute onboarding — had no section, so My Courses, the
+academic curriculum and Today were empty (PROD 9820000012 Mahalakshmi Prakash, RGCMS MMS Finance, added by Reema 12-06;
+also 3213213213 / 4324324324). `batch_id` on those rows is the trainer roster ID ("1"), not an admission year.
+
+**Section auto-enrolment** (migration `20261207140000_college_section_auto_enrol.sql`, test
+`supabase/tests/college-section-auto-enrol.sql`):
+- Programme = `institute_programs` with the learner's institute + degree + department (`metadata.specialisation` wins
+  over department); must match exactly one programme.
+- Batch = `students.metadata` `batch` / `batch_year` / `admission_year` (a year), else the batch of a core section of that
+  programme they already have, else the programme's **newest batch with an open core section**.
+- Joins every core (non-elective) section of that programme + batch whose term has not ended. Electives stay the
+  learner's choice (`choose_elective`). A learner who already has an open core section in the programme is left as placed.
+- Triggers: `students_join_sections` (after insert / update of institute, degree, department, metadata, status) and
+  `class_sections_take_batch` (a new core section for a term takes its batch — next semester needs no roster upload).
+- Backfill for learners without a section ran with the migration. Dry run on PROD (rolled back): 3 learners → their
+  programme's 2026 batch Semester 2. UAT: none pending. Verified on UAT: Reema `create-one` → "MMS Finance 2026 batch —
+  Semester 2", 11 subjects (`~/banking-checks/rgcms-e2e/add-student-wiring.mjs`, removes its test student).
+
+**Learning path for college learners** (`/learning-path`, `src/lib/collegeStudyPlan.ts`,
+`src/components/college/SubjectGoalsForm.tsx`, test `src/test/collegeStudyPlan.test.ts`). Learners with college subjects
+see two tabs:
+- **Subject score goals** — target % per subject of the semester in progress (between semesters: the next one; this
+  differs on purpose from My Courses' "last started" rule) + study hours a week. Every syllabus topic not mastered
+  (lesson read and quiz ≥ target) is spread over the weeks to the semester end; subjects furthest from target (×credits)
+  come first (smooth weighted round-robin, syllabus order kept per subject). Current score = published result, else the
+  average of lesson quizzes. One milestone per week + a revision/mock-exam milestone per subject in the last week. Each
+  entry opens `/academic-curriculum?subject=&unit=&topic=&lesson=`. Saved in `learning_paths` with
+  `metadata.kind = 'subject_scores'` (targets, hours); **Regenerate** keeps the targets. No LLM call.
+- **Job role** — the existing role path (mapped role modules or `ai-learning-path`) plus up to four best-matching units per
+  semester subject (top 3 subjects) by word overlap with the role name, description / JD and competencies.
+- PROD has **0 `job_roles`** (UAT has some): the role tab uses the suggested roles + AI generation until roles are mapped.
+- UAT browser check (`plan-ui.cjs`, RGCMS 9900000026, restores the learner's own path): Semester 2, 11 subjects, 263
+  topics / 21 weeks / 31 milestones, entry opens the topic, regenerate keeps targets, Credit Analyst path + 6 subject
+  units, 0 page errors. The DPDP notice was accepted for that UAT test learner.
+- PROD release staged locally only: branch `rel/college-enrol-plan-20261207` (cherry-picks of `6486fee52`, `1ae2a0824`,
+  `c8f8c6c3e` onto v1.1.96, applies cleanly without the HOD/Today commit), not pushed.
