@@ -282,3 +282,14 @@ Gap review (content diff of UAT vs `release/prod-v1.1`, not patch ids — PROD r
   stale: its 12-03 migration would overwrite newer academic functions; needs rework before shipping.
 - Test baseline: the full vitest run has 42 pre-existing failures on UAT (live-DB RLS probes etc.); the sync branch had
   the same 42 and no new ones.
+
+## Trainer assessment report "View / Download" 403 — UAT `8f27db015` (7 December 2026, PROD not done)
+
+The trainer's Assessment Reports / Grading list (`pil-admin/AssessmentAnalytics`) shows every attempt the trainer can read
+under RLS (`assessment_attempts_scoped_read`: owner, admin, `grading` tab staff, or
+`private.trainer_can_view_student_data` — institute / roster scope). The `assessment-report` edge function, which serves
+**View / Download**, allowed a trainer only for candidates linked in `trainer_students`, so college faculty saw attempts
+and got 403 `forbidden` ("API error"; UAT nginx 10:16Z 4×, reproduced as RGCMS Reema: 3 attempts, 3×403).
+Fix: the function reads the attempt with the caller's own client and serves the report exactly when RLS returns the row.
+Verified on UAT: Reema 3×200; an unrelated student on the same attempt → 403; owner → 200. Excel / PDF buttons are
+built client-side and were not affected. Test: `src/test/instantAssessmentReports.test.ts`.
