@@ -101,3 +101,9 @@ without exposing technical details when unauthenticated.
   `/sb/functions/v1/state-school-lite` and `/sb/functions/v1/admin-set-student-password` returned
   their expected structured authorization responses. This verifies deployment and avoids mutating
   a real school account during release validation.
+
+## Fix 2026-12-07 — offline sync for Classes 1–9 (UAT `119177a5`)
+
+- Before: `state-school-lite` required `class_level` to be at least 2 characters, so every queued action for Classes 1–9
+  (the form sends `"8"`) failed on reconnect with `class_level is too short`.
+- Now: `class_level` minimum length is 1. Verified live: a Class 8 lesson queued offline synced on reconnect.

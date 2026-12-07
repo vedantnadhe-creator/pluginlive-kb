@@ -47,3 +47,12 @@ This gate uses the existing consent ledger; it does not by itself provide the ou
 - Focused frontend checks: TypeScript, targeted ESLint and 4 Vitest cases for deterministic rules and the case workspace.
 - UAT migration dry-run and live application: four RLS tables, consent/scope/audit triggers and service-only access verified.
 - UAT runtime: frontend container `eduspeakreact:448c727f` healthy; unsigned function request returns the structured `unauthorized` response (intended status 401) and no Student Success runtime error was logged.
+
+## Fix 2026-12-07 — support actions save (UAT `119177a5`)
+
+- Before: every **Add support action** failed with `record "new" has no field "sender_teacher_profile_id"`. The shared
+  trigger `student_success_case_scope_guard` read that column with `TG_TABLE_NAME = … AND NOT EXISTS (… NEW.sender_teacher_profile_id …)`;
+  PL/pgSQL does not short-circuit `AND`, and `student_success_case_actions` has no such column.
+- Now: nested `IF` (migration `20261207170312_student_success_scope_guard_fix.sql`, applied to `eduspeak_uat`; PROD pending).
+  Gotcha for any shared trigger: only read table-specific `NEW.<col>` inside an `IF TG_TABLE_NAME = …` block.
+- Verified live: principal added an action on a consented case and saw it after reload.
