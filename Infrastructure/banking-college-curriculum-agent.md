@@ -884,11 +884,22 @@ during a build, the result is still saved.
 
 ## AI route
 
-Task **`pl/college-curriculum`** (gemini-2.5-flash, reasoning disabled → gpt-6-luna, 120 s per attempt, 0 retries, text; PDF
-file parts work on the primary). Registered 2026-11-16 on the UAT gateway (policy backup `policy-backups/tasks-20261116T152521Z.json`,
-key `banking-app`) and the PROD gateway (backup `policy-backups/tasks-20261116T152550Z.json` on the PROD builder, key
-`banking-app-prod`); normal → gemini-2.5-flash and `mock_timeout` → gpt-6-luna verified on both, PDF input verified on PROD.
-DEV banking uses the UAT gateway. Tags `service:banking-app,module:college-curriculum-agent`.
+Two tasks, both on the agent's **own gateway key** (alias `college-curriculum-agent`, model-restricted to these two tasks; soft
+budget alert $25 UAT / $100 PROD, never a hard block) through its own `llm_provider_configs` row (`application_feature =
+'college-curriculum-agent'`, priority 1). The agent prefers that row, then `generate-trainer-curriculum`, then `global`.
+Spend per key: gateway `/key/info` (UAT key file `~/litellm/college_curriculum_agent_vkey.txt` on the UAT host; PROD
+`~/pl-v2-setup/college_curriculum_agent_prod_vkey.txt` on DEV).
+
+- **`pl/college-curriculum`** (text): gemini-2.5-flash, reasoning disabled → gpt-6-luna, 120 s, 0 retries.
+- **`pl/college-curriculum-scan`** (any request carrying a PDF `file` part — scanned syllabus pages): gemini-2.5-flash,
+  reasoning disabled → **gemini-3.8-flash** low, 120 s, 0 retries. Gemini-only so the fallback can still read the scan
+  (GPT cannot). The gateway hook does not check file parts, so the agent picks the task (`callAi` in `index.ts`).
+
+Registered 2026-12-07 on UAT (`~/litellm/apply_policy.py`, backup `policy-backups/tasks-20261207T020537Z.json`) and PROD v2
+(ConfigMap `pl-ai/litellm-files` `tasks.json` — subPath mount, so `rollout restart deploy/litellm`; CM backup in
+`~/pl-v2-setup/backups/`). Verified on both with the new key: text normal → gemini-2.5-flash, `mock_timeout` → gpt-6-luna;
+scan with a PDF normal → gemini-2.5-flash, forced fallback → gemini-3.8-flash read the PDF correctly; any other task → 403.
+Check kit: `/tmp/ccscan/check.py <keyfile> <gateway> <pdf>`. DEV banking uses the UAT gateway.
 
 ## Measured behaviour (2026-11-16)
 
@@ -1018,8 +1029,8 @@ screens (`CurriculumAgentPanel`, `CurriculumReviewQueue`).
 override (migration `20261206090000_programme_medium.sql`, DB-Scripts `Banking LMS College Mode/20261206T044335Z__…`,
 test `supabase/tests/programme-medium.sql`). Admin → Institute / Corporate Master → Colleges & departments sets it per
 programme. `my_offering_media()` gives the learner's offerings' medium; Read/Board (AcademicTopicFlow) and Robo Faculty start
-in it until the learner picks a language (`hasSavedLessonLanguage`). Lessons are still authored from the approved source and
-delivered in the medium through the existing cached translation; generating lessons natively in the medium is not done.
+in it until the learner picks a language (`hasSavedLessonLanguage`). Since 2026-12-07 the agent **writes lessons in the
+medium** (see below); English-medium programmes are unchanged.
 
 **Data repair (PROD, 6 Dec):** a dry run over every draft/published PROD version showed one draft to repair — RGCMS MMS
 Human Resources v2 (`c0d8a94b`). The agent's own `recheck` (temporary QA admin, removed) took it from 47 courses without a
@@ -1084,3 +1095,21 @@ validation, no lessons. Students see nothing until steps 0–8 are done on PROD.
 - **Fix 20261206150000:** publishing links electives without renaming them (the syllabus prints slot headings such as
   "Elective Course 2: …"). The college's list and the syllabus disagree on some elective codes (e.g. F4PE534 is "Behavioural
   Finance" in the college list, "Fixed Income Securities" in the syllabus) — for the college to confirm.
+
+## Own gateway key, scanned-syllabus fallback, lessons in the medium — UAT `0bf208641`, PROD `v1.1.96` `44c1f9894` (7 December 2026)
+
+- **Own key / row** and **`pl/college-curriculum-scan`**: see *AI route* above.
+- **Lessons in the medium of instruction**: `programmeMedium()` reads `institute_programs.medium`. For a non-`en-IN` programme
+  the unit build (`buildContent`) and the faculty topic package (`prepare_academic_topic`) tell the model to write lessons, key
+  points, questions, options, explanations and the simulation's learner text in that language and native script, with
+  subject terms in English in brackets. **Evidence quotes and simulation facts stay verbatim in the source's language**, so the
+  evidence checks are unchanged. The topic stores `metadata.language` (e.g. `ta-IN`); the HOD reviews it in that language.
+  Read/Board does not offer to "translate" a lesson that is already in the learner's chosen language.
+- **Duplicate checks for non-Latin scripts**: `norm()` keeps only `a-z0-9` (it matches English sources), so Tamil stems
+  collapsed to their English terms and were dropped as duplicates (first UAT run: 422 "Questions kept: 2; duplicate: 1").
+  Stem and lesson identity now use a script-aware key (`textKey` in `_shared/curriculum-quality.ts`); quote matching unchanged.
+- Re-test: UAT RGCMS MMS set to `ta-IN` temporarily → "research approaches" package: Tamil lesson + 3/3 Tamil questions,
+  English evidence verbatim, `language: ta-IN`, then medium reverted and the package removed (`medium-ta-check.mjs`).
+  PROD: same topic in `en-IN` as Reema → 3/3 questions, `language: en-IN`, spend landed on the new PROD key; test package
+  removed (`prod-medium-check.mjs`). Kits in `~/banking-checks/rgcms-e2e/`. No DB migration (config rows only).
+- Tests: `src/test/curriculumQuality.test.ts` (Tamil stems/lessons), academic + curriculum suites 217 passed.
