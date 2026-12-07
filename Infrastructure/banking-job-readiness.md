@@ -6374,3 +6374,16 @@ screen had the same gap as UAT. `students_update_scoped` is identical on UAT and
 recovery screen). `trainerCandidateOrgWiring.test.ts` has 3 failures on both branches that predate this change.
 
 - 2026-12-05 UAT: college go-live checklist, bulk import, faculty Today, reminders, recovery plans, exam prep, transcript/employer reviews, leaderboard, impact index — see `Infrastructure/banking-college-operations.md`.
+
+### LiteLLM `global` row — Robo Faculty 503 (fixed 2026-12-07, UAT + PROD)
+`robo-faculty` (via `_shared/robo-faculty-gateway.ts`), `document-tutor`, `academic-lesson-diagrams` and
+`curriculum-starter-lesson` read their own `llm_provider_configs` LiteLLM row, then `application_feature='global'`,
+then **the first enabled LiteLLM row by priority**. PROD and UAT had no `global` row, so once v1.1.96 added
+`college-curriculum-agent` (key limited to `pl/college-curriculum` + `pl/college-curriculum-scan`) they could pick
+that key → gateway 403 → "Robo Faculty is unavailable right now" (503). No class started on PROD 12-03 → 12-07.
+Fix: a `global` LiteLLM row with the LMS key (same key/url as `ai-content`, default model `pl/robo-faculty`) on PROD
+(backup `/data/backups/prod-llm-global-row-20261207T090816Z`) and UAT. Verified: PROD key → `pl/robo-faculty` /
+`-plan` 200; UAT `~/banking-checks/robo-faculty/flow.cjs` all pass. **Rule:** keep the `global` row; never give a
+task-restricted key to a row that could sort first without also having a `global` row. Note
+`infra/llm-gateway/apply_gateway.sql` updates **every** LiteLLM row's key — re-running it would overwrite the curriculum
+agent's own key.
