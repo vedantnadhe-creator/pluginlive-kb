@@ -347,3 +347,27 @@ ended, whose subjects had no approved curriculum → every card "0 topics · 0 a
   `currentTermRows(rows, today, "next")` used by Academic Curriculum only — My Courses/Today keep "last started" until
   `ff9c85e17` is released to PROD; when it is, take its `currentTermRows` (drop the `between` parameter).
 - Data gap: PROD RGCMS has approved curriculum for 8/40 Sem 2 and 10/53 Sem 4 subjects; the rest show "Lessons coming soon".
+
+## Today's study + code-review fixes — UAT `60eec1ef8`, `c2f173481`, `3f0519d16` (8 December 2026, PROD not done)
+
+- **Today's study** (college learners' `/today`, `TodayStudyCard` + `src/lib/collegeDailyPlan.ts`): up to two published
+  lessons to read and one quiz to take, in the order of the active subject-score plan (falls back to the syllabus when
+  the plan points to another semester), else the syllabus with subjects in turn; each lesson used once; every step
+  opens the exact topic. Weekly streak (Monday-start, calendar weeks) + this week's count. College lesson progress is
+  NOT readable directly (`curriculum_topic_progress` restrictive policy `academic_progress_write` hides
+  college_academic rows; academic RPCs own them), so the streak uses each lesson's `studied_at` from the subject index.
+- **Code-review fixes**: launch-checklist lessons step also counts unit-review lessons (migration
+  `20261208030000_college_checklist_lessons_unit_path.sql`); bulk approval reports the real count when stopped;
+  Today shows work due / attendance of a semester that ended in the last 30 days and "Results published" only for the
+  current semester or one ended ≤60 days ago; college "More" menu keeps the original nodes (icon-only sidebar works).
+- **Performance (Modules / Tech Assessments / Reminders slow pages) — investigated, not shipped.** Causes measured on
+  UAT: whole-table reads of `topics` / `admin_module_topics` (per-row `module_content_visible_to` ≈ 4 ms × 895 rows;
+  ~37 ms per call) and `curriculum_assignments` (per-row access functions + nested `students` RLS; the Reminders query
+  ≈7.6 s). A per-key RLS rewrite kept rows identical for 11 users but made single-module topic reads slower
+  (35 → 354 ms) and did not speed the real Reminders query, so it was dropped
+  (`~/banking-checks/student-journey-review/perf/attempt/`). Real fix needs a set-based rewrite of module visibility
+  (`user_can_access_module` per user, not per module) and of `curriculum_assignments` / `students` read policies.
+- **E2E on UAT after the final deploy**: corporate candidates 2667788999 / 9687543258 (34 pages) and trainers
+  8452857836 / Reema → identical to the previous crawl; college 9900000026: Today's study → Read opens the topic →
+  after reading, "1-week streak · 1 topic this week" and the step becomes "Take quiz"; 0 page errors; full vitest
+  = the same 42 pre-existing failures, none new.
