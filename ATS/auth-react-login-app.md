@@ -199,6 +199,11 @@ the user's app, with no login form.
   Legacy apps send `users/signout` with `withCredentials`. The v2 Next apps forward the
   browser `Cookie` header through `/api/logout`. On Development all apps do;
   the 2026-11-17 UAT checkouts of admin/corporate-react-v2 did not yet.
+  The app must **wait for** `users/signout` before navigating: student-react used to
+  redirect first, which cancelled the call, so the cookie survived and resume signed the
+  student straight back in (QA 2026-12-02). Fixed 2026-12-08 (student-react DEV `bee9c338`,
+  UAT `4c6f183e`): Logout and the idle logout await sign-out; the roleMetrics count no
+  longer blocks it.
 - **Limit:** with it on, switching user means logging out first. The multi-account
   `mat` token is not re-issued on resume, so the account switcher only appears
   after a password sign-in.
