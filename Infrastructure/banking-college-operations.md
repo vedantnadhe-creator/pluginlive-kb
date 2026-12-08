@@ -319,3 +319,20 @@ RGCMS 1 approved lesson for 1,429 syllabus topics). **Scope: only learners in a 
   candidates 2667788999 + 9687543258 (34 pages) and trainers 8452857836 + Reema → identical; college 9900000026 →
   only the intended 8 pages differ, 0 page errors. Tests `collegeStudentMenu.test.ts`, `currentTermRows.test.ts`,
   `supabase/tests/college-gaps.sql` (its "today's class listed" check fails after class hours IST, pre-existing).
+
+## HOD bulk approval of topic lessons + approvals-queue count — UAT `b04608f9b`, `97575a736` (8 December 2026, PROD not done)
+
+- **Bulk approval** (course preparation panel, `AcademicPreparationPanel`; college academic curricula only — reached by
+  HODs from Trainer console → Approvals → Review): one review note (≥10 chars) and **Approve all ready topics (n)** or
+  **Approve unit N (n)**. Ready = pending, prepared by someone else (maker-checker), video discovery `ready`/`no_match`.
+  Each topic still goes through `review_academic_package` (validation, source + permissions, video, simulation rules);
+  failures are skipped and listed with the reason; Stop after current topic. Bulk *generation* (25 topics per run)
+  already existed in the same panel. Test `src/test/academicBulkApproval.test.tsx`.
+- **Approvals queue count** (migration `20261208020000_review_queue_counts_topic_lessons.sql`): `curriculum_review_queue`
+  counted only pending units ("0 unit(s) / topic packages waiting" with 2 topics pending); now "N unit(s), M topic
+  lesson(s) waiting" and the topic maker's name. Test assertion in `supabase/tests/academic-learning-packages.sql`.
+- Live UAT check (`~/banking-checks/rgcms-e2e/bulk-prep.mjs` + `bulk-approve-ui.cjs`): Reema prepared 2 RGCMS C2PM412
+  topics (videos marked no_match for the test), Varun bulk-approved both from the UI → both `approved` with his note,
+  0 page errors. They stay published on the UAT test course.
+- Scope proof: corporate candidates 2667788999 / 9687543258 and trainers 8452857836 / Reema crawled after the deploy →
+  identical to the previous crawl (34 pages + trainer menus).
