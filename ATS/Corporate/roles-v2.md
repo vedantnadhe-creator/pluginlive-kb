@@ -1145,3 +1145,13 @@ Builder card preview after the limit was lifted (corporate-react-v2 Development 
 "Candidate fills in their <label>" box repeated the whole label and spilled over the cards below. `candidateHint`
 drops labels over 40 characters ("Candidate fills this in"); `.fb-field__input` is one line with an ellipsis and
 `.fb-field__textarea` clips and wraps (`overflow-wrap: anywhere`). Both classes are used only by `FieldCard.tsx`.
+
+## Sprint 44 QA fixes, batch 3 (2026-12-08, DEV + UAT; PROD pending)
+
+corporate-node DEV `73dbc379`, `686d3095` / UAT `fdc139fd`, `fc6811d5`. No frontend change.
+
+- **Public apply page shows the age range**: `PUBLIC_SETUP_KEYS` (`RoleApplyService.js`) now includes `ageMin`/`ageMax`, so `/v2/apply/<id>` "Who can apply" matches the create-role preview. Reverses the 2026-11-02 choice to keep age private; gender, open positions, marks and backlog limits stay private.
+- **Applicant Institute fallback** (`RoleApplicantsV2.js`): invited / picked campus, then the saved campus name (unchanged), then the education row at the current course level, else the highest college-level row (PG → PG Diploma → UG → Diploma; never 10th/12th), then the college typed on the application form ("Other College Name", then PG/UG/Diploma/ITI college name). Fixes "—" for candidates who chose "Other". The export's "Select Your College" reads the same value, so those rows show the college instead of "Other". DEV: 10,676 of 23,378 applicants had an institute before and after; none changed.
+- **Export End Month-Year**: a blank work end date with an answered start date exports "Currently working" (`exportAnswerCell`, same rule as the drawer's `isCurrentlyWorking`). "Currently working here" is stored as a blank end date, so an optional blank end date with a start also reads this way.
+- **ATS dashboard without an ATS subscription** (ISS-mx8rnr7x2d0aa1): already fixed by corporate-react-v2 `a1e4286c` (2026-12-04, DEV + UAT + PROD): `useDashboardAccess` shows Application Tracking only with `modules.ats`, Assessment only with `viewAssessmentDetails`, All only with both; one view → no tabs.
+
