@@ -399,3 +399,20 @@ DB-Scripts: `Banking LMS College Mode/…__quick_syllabus_approval.sql`, `Bankin
 - **HOD leave**: `private.is_student_hod`, `decide_leave_request` also allows the student's HOD, `hod_pending_leave()`; shown in Approvals
   ("Leave and on-duty requests", merged with mentee leave).
 - **Course page**: the 16 views are grouped into Classes, Content, Work, Marks, Students (`src/lib/courseAreas.ts`).
+
+## PROD release v1.1.105 (`169fdacc`, 8 December 2026) — college student journey + HOD bulk approval + Today's study
+
+Cherry-picks of UAT `ff9c85e17`, `b04608f9b`, `97575a736`, `60eec1ef8`, `c2f173481`, `3f0519d16` onto v1.1.104;
+migrations `20261207160000`, `20261208020000`, `20261208030000` (function replacements only), applied in one
+transaction; snapshot `/data/backups/prod-college-p0-20261208T035730Z` (DB dump + dist + functions).
+- `currentTermRows` on PROD had a `between: "next"` parameter (v1.1.104, used only by Academic Curriculum); it now
+  matches UAT (next semester between terms for every college screen), and Academic Curriculum calls it without it.
+- Remaining PROD↔UAT differences in touched files are PROD's own: Academic Curriculum has no individual
+  language-practice demos (design split, not shipped), Dashboard keeps PROD's `useOrganizationType`.
+- PROD launch checklist (lessons step): SRM Easwari 2/202, RGCMS 0/69, Thakur 0/8 courses with an openable lesson.
+- PROD checks (test accounts only, read-only): Reema's trainer console identical before/after; RGCMS 9900000026
+  sees the five-part menu (its 7 Learn/Practice links were already allowed inside collapsed groups), "Semester 2 ·
+  starts 14 Dec", Today's study → opens C2PM412 "types of research", college wording; 0 page errors. Varun's
+  Approvals loads (C2PM412 shows "0 unit(s), 0 topic lesson(s) waiting": course flagged pending with nothing waiting).
+  No sanctioned corporate-candidate test account exists in PROD LMS; corporate safety rests on identical gated code +
+  the UAT corporate before/after crawls.
