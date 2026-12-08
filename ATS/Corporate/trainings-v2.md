@@ -43,9 +43,12 @@ Queued/failed deliveries show as Not started with a "Sending to LMS" / "Enrolmen
 
 - **Completion** = the student LMS `courseProgress` units (each lesson, partly done counts partly, plus the chapter quiz when the
   learner's plan has quizzes), summed over the item's courses; never 100 before the last unit.
-- **Plan gates apply per learner**: `menu_access_controls` × the learner's tier. ATS learners get the tier of their LMS entity's
-  plan (`institutes.default_plan_code` + validity, set at first sign-in); with no plan they are **free → readings only** (no
-  quizzes, no role-plays). Give the corporate's LMS entity a plan before its learners first sign in.
+- **Plan gates apply per learner**: `menu_access_controls` × the learner's tier, but **every candidate is at least Advanced**
+  (videos, quizzes, tasks/simulations, voice) since 2026-12-08 (DEV `30089a21b`, UAT `6ab00483e`; PROD pending). The floor is
+  applied at read time in the learner app (`src/student-lms/lmsApi.ts` `loadAccess`), the simulations entitlement
+  (`_shared/sim-core.ts`) and the progress/reports learner tier (`_shared/lms-progress/server.ts` `loadLearners`); stored
+  Free/Beginner tiers no longer restrict anything (admin Plan Mapping may still *show* them). Enterprise stays Enterprise.
+  New ATS learners are created with `students.subscription_tier = 'advanced'` (`ats-training`). No data backfill needed.
 - **Score** = mean of chapter-quiz best scores (quizzes only). Chapter quiz results are recorded from 2026-11-30:
   `coach_quiz_sessions.scope = 'chapter:<week>'`; older passes show "Passed (score not recorded)".
 - **Time spent** = tracked `student_usage_daily` minutes (learning, simulation, robo_assistant) for the item's modules plus
