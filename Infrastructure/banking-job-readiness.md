@@ -6421,3 +6421,15 @@ tester", 2026-12-07). Start Recording now opens camera + microphone on demand wh
 recording cannot start (permission denied / camera in use / no device / unsupported browser). Verified on UAT: unproctored
 attempt → recording → 230 KB WebM uploaded → response row with `video_url`. PROD backup
 `/data/backups/prod-video-recording-20261207T105821Z`. Test `src/test/assessmentVideoRecording.test.ts`.
+
+## ai-quiz grounding shortfall 422 — UAT `2d9efa240` (8 December 2026, PROD not done)
+
+Report: corporate learner (TNS India Foundation) generating a module quiz on PROD "Wealth Management Sales: Outreach
+toolkit…" got 422; the same request succeeded a minute later. Cause: ai-quiz's source-evidence checker
+(`checkQuestionEvidence`, score ≥ 65) rejected some generated MCQs and the two rounds (+25% over-ask) ended short of
+`count`, so the quiz was refused (by design: no short or ungrounded quiz). Fix: each round over-asks by
+max(2, 50%) and a third round may start inside the existing 65 s top-up window; the checker is unchanged.
+UAT live run (learner 1235567895, richest module): 6/6 mixed module/topic quizzes OK in 7–9 s; a deliberately
+exhausted single topic (~90 questions already served to that learner) still returns 422 "not enough unseen,
+source-grounded material" after 3 rounds — legitimate. The 401 on `privacy_consents` in the same report was a single
+expired-token read at page load (53 × 200, 1 × 401 in 24 h), unrelated.
