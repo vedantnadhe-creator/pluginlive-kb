@@ -91,3 +91,30 @@
   `Skills`) and open from the new hub `/student/skills-labs` (`StudentSkillsLabs.tsx`), which lists the `Skills` items from
   `roleNav` with the same school switch (`schoolOff`) and plan lock (`isEnabled`). Their routes stay plan-gated
   (`planGatedItemForPath`). Robo Teacher changes (quick class, Continue, assignment roster): `pilvidya-robo-teacher.md`.
+
+## My learning hours (UAT `764f426b`, 2026-12-08)
+- My Lessons & Goals shows **My learning hours**: This week (from Monday) / This month / This quarter (calendar) /
+  Overall, IST, with a bar per activity: Learn (Subjects & Topics, Library, Robo Teacher, AI Topic Lessons, Skills & Labs
+  incl. its six skill pages), Practise (Homework, Assessments, Written papers, Test Series, Practice, Mock Tests,
+  Competitive Exams), Ask (Ask AI, Ask Your Teacher). Page → activity map: `frontend/src/lib/learningTime.ts`.
+- `useLearningTimeTracker` (AppLayout, signed-in students only, not admin previews) counts 15 s ticks while the tab is
+  visible and the student interacted in the last 2 min or audio/video is playing; sends every 60 s, on page change and on
+  hide. Server `log_learning_time(activity, seconds)` accepts ≤ 120 s per call and never more than the real time elapsed
+  since that student's last report; daily cap 16 h; table `student_learning_time` (own rows readable only).
+  `my_learning_hours()` returns totals + per-activity seconds. History starts at deployment.
+- Learning days / streak (`student_learning_summary`) now count a day with ≥ 1 min of learning time instead of
+  `student_daily_activity` (written only by demo seeds).
+
+## Analytics corrections (UAT `4087b51e`, 2026-12-08)
+- Built-in dashboards (`class-performance`, `student-dashboard`, `parent-dashboard`, `admin-dashboard`) are computed per
+  viewer by `dashboard_live_panels(slug)` (teacher school / self / linked children / platform admin); they were typed-in
+  JSON (68/61/74, 88%, 86%). Custom dashboards are labelled "Static". Global (school_id NULL) dashboards are now readable
+  by the matching role (they were admin-only, so staff saw "No dashboards yet").
+- Principal morning brief: fees outstanding = unpaid part of pending + partial invoices; late = present; IST date;
+  "Open alerts" removed (read a non-existent table).
+- HPC prefill: assessment % = correct/total (older rows store a raw count in `score`); term dates from the school's own
+  terms (fallback Jun–Nov / Dec–Apr). `report-card-generate` no longer invents per-standard scores; grade entries limited
+  to the report period.
+- Still open: admin SWOT Analytics page is subscription status relabelled; SWOT writer `ai-swot-report` held;
+  `student_progress` (admin accuracy/test counts) is mostly seed data; My Growth material uptake/weekly reach skew.
+- Checks: `~/pilvidya-checks/learning-hours/{dryrun.sql,analytics-dryrun.sql,live.cjs}`.
