@@ -1077,6 +1077,7 @@ Commits: corporate-node Development `96fe6837` / UAT `db504541`; corporate-react
 
 corporate-react-v2 DEV `8e409e72..b7145087` / UAT `..713b29cd`; corporate-node DEV `989dbbea..fb854490` / UAT `..66b229d3`.
 
+- **Edit role / Manage role, empty Educational qualifications** (corporate-react-v2 DEV `68794dc7`, UAT `ffeb28a3`): on a failed Continue the screen opens the first invalid field's section by `[aria-invalid]` — the qualifications multi-select (`ChipMultiSelect`) only sets `data-invalid` on its wrapper, so the error stayed inside the closed Additional inclusions section and Continue looked dead (UAT role 9ed23154, first edit of a role floated before qualifications existed). `firstInvalidField` also matches `data-invalid`, focusing the wrapper's aria-invalid input if any (stipend / CTC / marks unchanged), else its first control.
 - **Edit role / Manage role**: validation covers only the sections the screen shows. A role floated before Educational qualifications existed has none; that check sat in the hidden Additional inclusions section and made Continue do nothing (no message, no request) — UAT role c9438c40 couldn't be republished. `editErrors` in `_hooks/useRoleEdit.ts`, test `tests/role-edit-hidden-errors.test.ts`.
 - **Invitations**: the AI Suggested and Other colleges tabs keep their own search and count (`InstitutesPanel.tsx`).
 - **Select all under a search** (shared `DegreeTree`: role Degree picker, candidate Location/State filters) ticks only the matching options; with no search, the whole group.
