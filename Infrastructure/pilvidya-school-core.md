@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `3f8905f7` on `feat/indian-language-programmes` (8 December 2026, fixes from the pass-2 full E2E report). Earlier: `3fb754ae` (7 December E2E fixes), `bec4b3e4` (timetable, see `pilvidya-homework-timetable.md`), `19c5e462`, `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
+UAT runs `c6962f58` on `feat/indian-language-programmes` (8 December 2026, QA sheet rows 35–42). Earlier: `3f8905f7` (E2E pass 2), `3fb754ae`, `bec4b3e4`, `19c5e462`, `9a1395c0`.
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
@@ -34,6 +34,16 @@ Migrations `20261208100000_e2e_pass2_school_write_guards.sql` and `2026120812000
 - **Product decisions**: no Google Books source (removed on purpose; only DIKSHA). Unchanged exceptions: the access token stays valid about 1 h after sign-out, and parents have no multi-child comparison view.
 - **QA test data** (pass 3) is applied on UAT from `~/pilvidya-checks/e2e-pass2/fixtures/apply.sql`: 2 new schools named "QA pass3 …", 106 learners, KA seats raised 12 → 140, language programmes for TN/KA Class 8-A, a 2025-26 TN catalogue edition and portfolio consent. Remove it with `remove.sql`. Logins are in `fixtures/LOGINS.md` on the DEV box. Run the Indian-language cases as the KA teacher, because TN's plan hides that menu.
 - Checks: `~/pilvidya-checks/e2e-pass2/batch-a-probe.sql` (rolled-back DB probes as teacher, principal, student and admin) and `functions-probe.cjs`.
+
+## QA sheet rows 35–42 (UAT `b3f3220e` + `c6962f58`, 8 December 2026)
+
+- **One attempt per assigned assessment** (`assessment-attempt`). The first `load` sets the assignment to `in_progress` with `started_at` and returns `deadline_at` (`started_at` + `time_limit_minutes`), `server_now` and `saved_answers`. `save` stores answers in `assessment_assignments.draft_answers`. Reopening resumes the same attempt at the first unanswered question, and the timer counts down to the server deadline. After the deadline, plus 60 s for the network, `load` submits the saved answers, and a late `submit` scores the saved answers, not new ones. The Practice-only **Clear saved** and **Ask Tutor** buttons are hidden in assessments. Migration `20261208150000_assessment_attempt_resume.sql` (DB-Scripts `d0db795`).
+- **Assessment progress.** `submit` also writes `student_progress`, `student_test_history` (mode `assessment`) and `student_question_history`, so "Your progress so far" includes assessments. In Practice the panel reloads after the save finishes; before, it showed one attempt behind.
+- **Virtual Tutor** keeps the latest 20 turns and shortens earlier tutor replies to 3,800 characters before validating. Before, any follow-up after a lesson over 4,000 characters got HTTP 400 ("Something went wrong").
+- **Add Student** uses the school's `schools.board` and locks the field. `teacher-bulk-upload-students` fills in a blank board and refuses a different one.
+- **Class subjects** (School setup → Subjects) come from the board and grade subject list (all streams for Classes 11–12), plus **Other subject…** for any name up to 60 characters.
+- **`/admin/login`** sends a principal (`is_school_admin_of`) to `/teacher/school-admin` and other institute leaders (institute admin, principal, vice principal in `institute_users`) to `/teacher/ops`. Other accounts still get the "no admin dashboard access" message.
+- Checks: `~/pilvidya-checks/e2e-fixes-20261208` (`attempt.cjs`, `attempt-ui.cjs`, `tutor-admin.cjs`, `board-subjects.cjs`, `progress-panel.cjs`).
 
 ## Fixes from the 7 December 2026 full E2E report (UAT `3fb754ae`, 8 December 2026)
 
