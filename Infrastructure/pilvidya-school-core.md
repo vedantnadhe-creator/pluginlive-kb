@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `3fb754ae` on `feat/indian-language-programmes` (8 December 2026, fixes from the 7 December full E2E report). Earlier: `bec4b3e4` (timetable, see `pilvidya-homework-timetable.md`), `19c5e462`, `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
+UAT runs `3f8905f7` on `feat/indian-language-programmes` (8 December 2026, fixes from the pass-2 full E2E report). Earlier: `3fb754ae` (7 December E2E fixes), `bec4b3e4` (timetable, see `pilvidya-homework-timetable.md`), `19c5e462`, `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
@@ -12,6 +12,28 @@ navigation, Today actions, session recovery and parent-facing retention surfaces
 
 Academic intervention cases, staff-owned actions and independently reviewed family updates are documented in
 `pilvidya-student-success-agent.md`.
+
+## Fixes from the 8 December 2026 full E2E pass 2 (UAT `3f8905f7`, 8 December 2026)
+
+Migrations `20261208100000_e2e_pass2_school_write_guards.sql` and `20261208120000_e2e_pass2_frontend.sql` (DB-Scripts `1cf96b7`).
+- **Leadership helper `ops_school_leader(school)`**: principal or HOD of the active ops school, or a platform admin. The write rules below use it as extra restrictive policies on top of the existing school-scoped ones.
+- **Holidays** (`calendar_events.event_type = 'holiday'`): only leadership can add, change or delete them. Teachers can still add other event types. A holiday must fall inside one of the school's `academic_years` (when the school has any), and the same school + class + date + title can exist once (`calendar_events_holiday_uq`).
+- **Timetable**: only leadership can write `timetable_slots`, both directly and through `teacher_replace_timetable_slots`. Teachers can still view it; Save returns "Only the principal or HOD can edit the timetable".
+- **Homework** (`homework_write_guard` trigger): the due time must be after the homework was set, and a teacher can only target a class and section they teach (`teacher_class_mappings` or class teacher). Leadership, admins and service-role calls skip the class check.
+- **Curriculum Builder** rows (`trainer_curricula`) can only be saved for the teacher's own school.
+- **Seat totals**: `school_seat_usage(school)` refuses callers who are not staff of that school or platform admins. Triggers and admin functions use the internal `_school_seat_usage` (service role only). **UAT `platform_billing_settings.seat_enforcement` is now `block`**. Bulk upload (`teacher-bulk-upload-students`) checks seats before inserting anything: in block mode it returns 409 and adds nobody, in warn mode it adds them and returns `seat_warning`.
+- **Exams**: `exam_set_status` refuses `marks_locked` and `published` while any student/subject has neither a mark nor the absent flag. The error names up to 10 of them.
+- **Fees**: one invoice per student + fee structure + due date (`fee_invoices_no_duplicate` trigger with an advisory lock; not a unique index because UAT already has one paid duplicate pair). Generate invoices skips students who already have the invoice.
+- **Platform billing**: plan terms need at least 1 licensed student. `admin_save_school_billing` requires bill-to name, address, email and a state. `admin_create_invoice` refuses a school with no state instead of treating it as same-state GST.
+- **Test series**: `class_levels` must be classes 1–12, item titles cannot be blank, and the same series + title + date can exist once.
+- **DPDP**: one open erasure request per child (`privacy_requests_one_open_erasure_uq`).
+- **Opening time for test papers**: `assessments.opens_at` (must be before `due_at`). `publish_teacher_test_paper(p_id, p_due_at, p_opens_at DEFAULT NULL)` replaces the 2-argument version. Students see a scheduled paper with Start disabled, and `assessment-attempt` refuses to start it early. This covers MCQ test papers only.
+- **Workload**: `school_teacher_workload` returns a teacher's own row; leadership still sees the whole school. **Transport**: a stop needs a pickup time (NOT VALID check, so old rows are unaffected).
+- **Functions**: `teacher-grade-entry` scopes grades to the teacher's classes from `my_classes()`; it no longer reads the missing `teacher_profiles.class_level`. `ai-curriculum-live-session-manager` was rewritten so every query runs as the caller, and it was **released from `functions.hold`**. Chat and polls return 501. `admin-cron-jobs` has `action=replay` (admin only), which moves a failed or dead-letter app event back to pending. `robo-teacher` marks untouched active sessions as abandoned (quick after 15 min, full after 60). Same-school principals and HODs can approve shared lessons in teacher-360.
+- **Screens**: teacher tools (quiz builder, curriculum builder, gradebook, attendance, report cards and others) sit behind `StaffRoute`. Quiz Builder warns about unsaved changes. Operations home only shows shortcuts to tabs the user may open; Fees, Admissions, HR and Principal Brief are leadership-only. Worksheets need a topic before Print/PDF. Urdu and Kashmiri text is right-to-left. Media Studio includes the teacher upload panel (50 MB limit). The Metabase dashboard scope reads a parent's school through their children.
+- **Product decisions**: no Google Books source (removed on purpose; only DIKSHA). Unchanged exceptions: the access token stays valid about 1 h after sign-out, and parents have no multi-child comparison view.
+- **QA test data** (pass 3) is applied on UAT from `~/pilvidya-checks/e2e-pass2/fixtures/apply.sql`: 2 new schools named "QA pass3 …", 106 learners, KA seats raised 12 → 140, language programmes for TN/KA Class 8-A, a 2025-26 TN catalogue edition and portfolio consent. Remove it with `remove.sql`. Logins are in `fixtures/LOGINS.md` on the DEV box. Run the Indian-language cases as the KA teacher, because TN's plan hides that menu.
+- Checks: `~/pilvidya-checks/e2e-pass2/batch-a-probe.sql` (rolled-back DB probes as teacher, principal, student and admin) and `functions-probe.cjs`.
 
 ## Fixes from the 7 December 2026 full E2E report (UAT `3fb754ae`, 8 December 2026)
 
