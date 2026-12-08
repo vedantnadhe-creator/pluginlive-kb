@@ -6433,3 +6433,15 @@ UAT live run (learner 1235567895, richest module): 6/6 mixed module/topic quizze
 exhausted single topic (~90 questions already served to that learner) still returns 422 "not enough unseen,
 source-grounded material" after 3 rounds — legitimate. The 401 on `privacy_consents` in the same report was a single
 expired-token read at page load (53 × 200, 1 × 401 in 24 h), unrelated.
+
+### Video discovery stays in the module's field (2026-12-08, UAT `878ae7bbd` + PROD v1.1.107)
+Hold exception approved by the user for this fix only (rest of the ai-video-suggest hold stands). `ai-video-suggest`
+now anchors every YouTube query to the module's domain phrase (`supabase/functions/ai-video-suggest/domain-anchor.ts`:
+text before ":" after a "Week N:" prefix, else after " in ", else first 5 words) and the retry hint after a rejection
+asks to stay in that field (was "creator-style phrasing"). PROD backup `/data/backups/prod-video-search-20261208T061506Z`.
+Verified on PROD (Wealth Management Sales : Outreach toolkit… / "Appointment setting and qualification"): queries became
+"Wealth management prospect qualification explained", "HNI RM appointment setting call structure Wealth Management
+Sales", "Wealth RM appointment booking role play examples", and candidates now include domain videos — but the topic
+still returns no match: the keyword pre-filter (`snippetRelevanceScore`/`checkYouTubeVideo`, floor 30) scores domain
+videos low when they don't repeat the topic words (HNI-clients video 20, JPMorgan private-client advisor 13), and the
+checker rejects generic sales videos. Open: give domain/outcome words weight in the shared scorer, or curate the topic.
