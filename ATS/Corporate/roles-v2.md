@@ -832,6 +832,17 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   ("Work location: Chennai"). `joinJd` round-trips these sections unchanged.
 - Tests: `tests/role-jd-sections.test.cjs`. corporate-react-v2 DEV `91aad00f` + `1f505f1c`, UAT `76feb34b` + `9c991c16`.
 
+## 2026-12-08: JD lines with only formatting tags are not bullets (DEV + UAT; PROD pending)
+
+The JD editor leaves lines holding only tags (`<b>`, `</b><b>`, `</b>`) when bold is toggled on a blank line.
+`splitJd` read each as a list item, so the public apply page showed empty bullets (PROD role `09719c54…`, Pranitya
+Wealth — that row's `description` was cleaned by hand on PROD on 12-08; backup on pl-v2-app
+`~/role-09719c54-description-backup-20261208.txt`). Now a line whose `jdPlain` is empty is not an item: its tags are
+carried onto the next line with words (after its bullet marker; empty pairs like `<b></b>` / `</b><b>` dropped), so the
+heading after it keeps its bold in `RichJd`. Test in `tests/role-jd-sections.test.cjs`. corporate-react-v2 DEV
+`760cf064`, UAT `ba42d490`. Stored JDs are not rewritten — other roles with these lines render fine once the release
+reaches PROD.
+
 ## Closing a moved-off round's link is best effort (since 2026-11-26, DEV + UAT; PROD hotfix ready)
 
 Moving a candidate off a round calls admin-node `POST /assessment/candidateAccess` (corporate-node
