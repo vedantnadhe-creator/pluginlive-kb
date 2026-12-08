@@ -714,6 +714,37 @@ source there is nothing to push. Fill the email via the drawer's Edit → Push t
 API, or re-upload the ERP sheet with Email/Mobile columns. Regression checks:
 `tests/test_missing_email_and_name_fallback.py` (runs standalone, no DB/LLM).
 
+### Behavior — email filed under a look-alike slug is recovered (Dec 2026)
+
+**Symptom:** a corporate sheet/form row **with** an email still landed in
+Mismatched Candidates with *"Skipped create-full — admin.email is missing or
+malformed ('')"*. The LLM had returned the sheet's "Primary Email Address" as the
+slug `primary_email_address` (or `secondary_email_address`, `secondary_email`,
+`cv_email`) instead of `email`; only `email` maps to `admin.email`, so the value
+ended up in `extra.*` / `responceData.*` and `admin.email` stayed blank. It is
+per-row LLM variance — the same sheet produced a good row and a dropped row.
+PROD impact: **127 rows, 2026-10-09 → 2026-12-08**, every one with an email in
+the sheet (114 under `primary_email_address`).
+
+**Fix (`50fdec3` DEV, cherry-picked `9748dc2` UAT, 2026-12-08):** right after
+`self._ai.normalize(...)` in `process_candidate` — before duplicate checks, CV
+matching and `insert_candidate_job_details` — if `normalized["email"]` is not a
+valid address, `_fallback_email(normalized, raw_data)` fills it from
+`_EMAIL_FALLBACK_SLUGS` (primary → secondary → `cv_email` last), then from any raw
+sheet column whose header contains "mail" (non-secondary/alternate headers
+first). Logged as `email fallback for candidate_id=…`. Regression test:
+`tests/test_email_slug_fallback.py` (standalone, no DB/LLM). Sheets with **no**
+email at all (institute ERP) are still skipped by the check above.
+
+**PROD backfill 2026-12-08:** all 137 recoverable Mismatched rows were re-pushed
+through the worker's own `create_full_student` with the email filled, then
+`candidate_job_details.student_id` + `api_status='synced'` set (same as the
+drawer's Push to API); each has an INFO `push_to_api` log *"… (backfill
+2026-12-08: email slug fallback)"*. Mismatched went 140 → 3 (3 ERP rows with no
+email in source). Re-added applicants on full-mode Roles v2 workflows sit in
+**Applied** until a recruiter moves them to Screening — no AI match or invites
+fire on their own.
+
 ### Behavior — Tally/normalization students are NOT linked to a college (`source` field, Jun 2026)
 
 Students ingested via a Tally form through normalization are **not registered through a
