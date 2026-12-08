@@ -1052,3 +1052,23 @@ Filters → Score showed a horizontal scrollbar: the shared range slider's 20 px
 12 px on each side, and `.fp-custom:has(.nslider)` (a filter tab holding sliders) gets 12 px side padding. Handles now sit
 14 px inside each edge, no horizontal scroll. Applies wherever `NumericRangeSlider` is used (role Score filter,
 Assessments page filters); list / search / tree filter tabs are unchanged. DEV `011b541b`, UAT `47074953`.
+
+## Manage Invites institute search: state + Load more (since 2026-12-08, DEV + UAT; PROD pending)
+
+Role page → More actions → **Manage Invites → Add institutes** (`roles/[id]/_components/InstitutesDrawer.tsx`, hook
+`roles/[id]/_hooks/useInstituteSearch.ts`).
+
+- **Search matches campus name, city or state** (was name or city). One clause, `CAMPUS_MATCH_SQL` in corporate-node
+  `app/models/RoleWorkflowsV2.js`, feeds `searchCampuses` (enriched and `lite`) and `countCampuses`, so the create-role
+  wizard's *Other colleges* tab also matches state. DEV: "tamil nadu" → 273 reachable campuses.
+- **Paged, 50 a page.** Before, the drawer fetched `limit=12` and showed no count, so a search for "polytechnic"
+  (32 on DEV) hid 20. Now `GET /corporates/:id/institutes/v2?search=&limit=50&offset=N` (BFF `/api/institutes`
+  passes `offset`; handler clamps 0–5000; `lite=1` ignores it and still returns every match). The dropdown shows
+  "Showing X of Y institutes" and a **Load more** button that appends the next page. Sort is
+  tier, name, **id** (id added so offset pages are stable). A stale page from an older query is dropped.
+- **Select all ticks only the loaded rows** — load more first to pick more than 50.
+- Only *reachable* campuses ever appear: not deleted, active, onboarded, with a placement contact email.
+- Rows show "City, State · contact person"; placeholder "Search by name, city or state".
+
+Commits: corporate-node Development `96fe6837` / UAT `db504541`; corporate-react-v2 Development `a299f989` / UAT
+`c0182671` (cherry-picked). Ship both together.
