@@ -118,3 +118,17 @@
 - Still open: admin SWOT Analytics page is subscription status relabelled; SWOT writer `ai-swot-report` held;
   `student_progress` (admin accuracy/test counts) is mostly seed data; My Growth material uptake/weekly reach skew.
 - Checks: `~/pilvidya-checks/learning-hours/{dryrun.sql,analytics-dryrun.sql,live.cjs}`.
+
+## SWOT from real results, admin SWOT page removed, admin tests from history (UAT `64f41d44`, 2026-12-08)
+- `/swot` reads `swot_item` + `swot_report`. Writers: `generate_student_swot(student)` (the student, their teacher, admin)
+  and `generate_school_swot()` (teacher's students; principal/HOD whole school, ≤ 600) → `_build_student_swot`. Rules
+  `rules-v1-2026-12-08`, no AI: subject average (exam marks + completed assessments via `_assessment_pct` + Robo Teacher
+  mastery, last 12 months, ≥ 2 results) ≥ 75 Strength, < 50 Weakness, 50–74 Opportunity ("Improving" when last 30 days ≥
+  earlier + 5); Threats: subject dropping ≥ 10 points, attendance < 75% (≥ 10 days, last 60), ≥ 3 homework overdue.
+  Students' own SWOT is built on first visit ("Update my SWOT"); staff have "Rebuild from latest results".
+  `score_snapshot` (outcome scores) stays empty — needs learning outcomes.
+- The held `ai-swot-classification` / `ai-swot-report` / `ai-swot-scoring-engine` write the unused `swot_classifier` /
+  `swot_reports` tables; nothing calls them — they stay held.
+- Admin "SWOT Analytics" page (`/admin/swot-analytics`, subscription status relabelled) removed; the path redirects to `/swot`.
+- Admin dashboard tests/accuracy are derived from `student_test_history` (`progressFromHistory`); `admin-dashboard-data`
+  no longer returns `student_progress` (mostly demo seed: 592 "tests" vs 62 real). Check: `~/pilvidya-checks/learning-hours/live-swot.cjs`.
