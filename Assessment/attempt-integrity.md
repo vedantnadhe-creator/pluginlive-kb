@@ -143,7 +143,10 @@ action is “Retry Assessment”. No retry count is exposed. The runner itself i
 Institute v2: `https://institute.uat.pluginlive.com/v2/assessments`. The assessment student row
 shows the issue chip (“Errored · retry available”, “Retry limit reached · result accepted”,
 or prior error). The report drawer's **Attempt issues** section preserves the errored entry,
-reason and linked retry. Errored results are excluded from overview/roster/report score,
+reason and linked retry. Errored rows are also excluded from the **Assessments list and dashboard
+completion counts** (units sent/taken, students done, cockpit and KPI totals; institute-node
+`74c7183` / UAT `8085dcc`, 2026-12-08): the retry replaces the errored row instead of adding one
+more sent and taken. Errored results are excluded from overview/roster/report score,
 NPS, trend and attempt aggregates. A limit-accepted result counts normally. Institute CEFR
 behavior is unchanged. There is no new admin action panel or errored KPI/filter.
 
