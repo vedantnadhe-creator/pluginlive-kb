@@ -6445,3 +6445,17 @@ Sales", "Wealth RM appointment booking role play examples", and candidates now i
 still returns no match: the keyword pre-filter (`snippetRelevanceScore`/`checkYouTubeVideo`, floor 30) scores domain
 videos low when they don't repeat the topic words (HNI-clients video 20, JPMorgan private-client advisor 13), and the
 checker rejects generic sales videos. Open: give domain/outcome words weight in the shared scorer, or curate the topic.
+
+### 2026-12-08 PM — v1.1.108 (UAT `66f7d1f43`): video shortlist, learning hours, auth lock
+- **Video checker shortlist** (`ai-video-suggest`, hold exception): `domainFirst()` orders the 6-video checker shortlist by
+  how many module-domain words a video mentions. Verified on PROD: the shortlist for "Appointment setting and
+  qualification" is now wealth-management content; the checker rejects it with specific reasons (family-office
+  structuring, PMS registration ≠ appointment setting). No suitable English video exists for that topic → curate.
+- **Learning hours = 0 for multi-role accounts**: `PlatformUsageTracker` skipped anyone with trainer/teacher/institute/admin
+  roles. Now `tracksLearningTime(roles, isAdmin, path)` (`src/lib/platformUsage.ts`): any student/candidate role on a
+  learner page; never on /admin, /journey/(trainer|institute|admin|coordinator), sign-in or public pages. Verified UAT:
+  70 s on /dashboard → 60 s recorded.
+- **Auth lock**: client uses `lock: processLock` (in-tab) instead of the cross-tab Web Lock; fixes "Lock broken by another
+  request with the 'steal' option" / "lock:sb-lms-auth-token was not released within 5000ms" aborting dashboard, org
+  type, sidebar and learning-hours loads. GoTrue default refresh-token reuse interval (10 s) covers two-tab refreshes.
+- PROD backup `/data/backups/prod-v1-1-108-20261208T154023Z`.
