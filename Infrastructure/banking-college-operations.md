@@ -336,3 +336,14 @@ RGCMS 1 approved lesson for 1,429 syllabus topics). **Scope: only learners in a 
   0 page errors. They stay published on the UAT test course.
 - Scope proof: corporate candidates 2667788999 / 9687543258 and trainers 8452857836 / Reema crawled after the deploy →
   identical to the previous crawl (34 pages + trainer menus).
+
+## Academic Curriculum landing between semesters (2026-12-08)
+Between semesters (RGCMS: Sem 1/3 ended 30 Nov, Sem 2/4 start 14 Dec) the landing page showed the semester that had
+ended, whose subjects had no approved curriculum → every card "0 topics · 0 approved lessons" (looked blank).
+- **UAT** (`bf536ea2c`, on top of `ff9c85e17`): `currentTermRows` = running term, else the **next** term, else the last
+  (applies to Academic Curriculum, My Courses and Today). Landing lists subjects with topics first, heading names the
+  semester, empty subjects read "Lessons coming soon" with a count of subjects waiting for the college.
+- **PROD v1.1.104** (`4b7c3a967`, backup `/data/backups/prod-academic-curriculum-20261208T030820Z`): same landing UI;
+  `currentTermRows(rows, today, "next")` used by Academic Curriculum only — My Courses/Today keep "last started" until
+  `ff9c85e17` is released to PROD; when it is, take its `currentTermRows` (drop the `between` parameter).
+- Data gap: PROD RGCMS has approved curriculum for 8/40 Sem 2 and 10/53 Sem 4 subjects; the rest show "Lessons coming soon".
