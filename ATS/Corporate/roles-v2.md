@@ -1067,7 +1067,7 @@ Role page → More actions → **Manage Invites → Add institutes** (`roles/[id
   "Showing X of Y institutes" and a **Load more** button that appends the next page. Sort is
   tier, name, **id** (id added so offset pages are stable). A stale page from an older query is dropped.
 - **Select all ticks only the loaded rows** — load more first to pick more than 50.
-- Only *reachable* campuses ever appear: not deleted, active, onboarded, with a placement contact email.
+- Only *reachable* campuses ever appear: not deleted, active, and either onboarded with a contact email **or** mapped by this corporate with its own TPO (see the next section).
 - Rows show "City, State · contact person"; placeholder "Search by name, city or state".
 
 Commits: corporate-node Development `96fe6837` / UAT `db504541`; corporate-react-v2 Development `a299f989` / UAT
@@ -1092,3 +1092,40 @@ corporate-react-v2 DEV `8e409e72..b7145087` / UAT `..713b29cd`; corporate-node D
 - **Reports**: recording players (Role Based, Communication, AI Interview full interview) open above the candidate drawer (`--z-dialog`); the AI Interview Hiring Recommendation shows the same verdict as Overview (recruiter override, else AI verdict).
 
 Open (needs decision): candidate invite email preview before inviting; an "assessment scheduled" email at dispatch time for future-start stages.
+
+## Campus picker lists the corporate's mapped TPO colleges (since 2026-12-08, DEV + UAT; PROD pending)
+
+Applies to both callers of `GET /corporates/:id/institutes/v2` (BFF `/api/institutes`): the create-role wizard's
+**Other colleges** tab and **Manage Invites → Add institutes**.
+
+- **Before:** only onboarded campuses (`is_onboard`) with a `contact_email` — 1,927 on PROD. Colleges a corporate
+  mapped its own TPO for in `institute.corporate_institute_details.poc_details` (the per-corporate mapping sheets, e.g.
+  Anand Group, 613 colleges) were hidden when the campus was not onboarded — 497 of Anand's on PROD.
+- **Now** (`REACHABLE_CAMPUS_SQL` + `MAPPED_TPO_CTE` in corporate-node `app/models/RoleWorkflowsV2.js`): active,
+  not deleted, and **(onboarded with a contact email) OR (this corporate has a `poc_details` entry with an email that
+  is not `@plugin.com`)**. Count and list are per corporate (`countCampuses({ corporateId, search })`). Other
+  corporates see nothing new. PROD estimate: Anand 1,927 → 2,412; corporates with no mapping unchanged.
+- Each row's `contactPerson` / `contactEmail` is the mapped TPO (first non-placeholder POC, primary first) instead of
+  the campus master contact (`searchInstitutes` in `app/services/evaluation/workflowLookups.js`).
+- Invites already go to `poc_details` first (wizard publish, Manage Invites, reminders: `recipientsOf`), then wizard
+  contacts (`corporate.campus_placement_contacts`, 0 rows on PROD), then the campus `contact_email`.
+- **Data gotcha:** the campus master's `contact_email` is a placeholder for ~99% of non-onboarded campuses and ~79% of
+  onboarded ones on PROD (`maskedmaill@plugin.com`, `sample@plugin.com`…). That address is still added to invite
+  recipients (open: drop placeholders from `recipientsOf`). Removing `is_onboard` alone would list ~64k campuses, almost
+  all unreachable — rejected; options and counts in
+  https://bmv2bqg5gpcd.compat.objectstorage.ap-mumbai-1.oraclecloud.com/pl-uat-public-docs/prds/roles-v2-other-colleges-list-options-20261208.html
+- State search does not alias old names: the master says "Odisha", Anand sheets say "Orissa" (0 results).
+
+Commits: corporate-node Development `6455e4fb` / UAT `bd838edd`. Test `test/searchInstitutesMappedTpo.spec.js`.
+Backend only. DEV check: a corporate with 6 mapped non-onboarded campuses 1,577 → 1,583; UAT 1,585 → 1,591.
+
+## Application form: no length limit on questions or options (since 2026-12-08, DEV + UAT; PROD pending)
+
+The form builder (`roles/new/_components/FieldCard.tsx`) cut a question label at 120 characters, and corporate-node
+`validateQuestion` (`app/helpers/roleFormV2.js`) refused a question over 300 or an option over 200 characters. Both
+limits are removed (recruiter request); only the request-body limit bounds the form, and still at most 200 options
+per question. The builder card shows a long label on one line with "…" (full text on hover and while editing); the
+saved form and the candidate's `/apply` page get the full text (stored as JSON in `job_roles.application_form_template`).
+
+Commits: corporate-react-v2 Development `f2a63680` / UAT `cf738526`; corporate-node Development `5f39c0b6` / UAT
+`c1a8acb1`. Ship both together.
