@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `bec4b3e4` on `feat/indian-language-programmes` (7 December 2026, timetable fixes in `pilvidya-homework-timetable.md`). Earlier that day: `19c5e462`; before it `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
+UAT runs `3fb754ae` on `feat/indian-language-programmes` (8 December 2026, fixes from the 7 December full E2E report). Earlier: `bec4b3e4` (timetable, see `pilvidya-homework-timetable.md`), `19c5e462`, `9a1395c0`. The earlier 4 December 2026 school and teacher release was `456db210`. The earlier year-end promotion revision is `8eb4bdbc`. [Four application commits](https://github.com/PluginLive-Technologies/eduspeak-india/compare/6c488f79444339c2dbed1a1c62fd355a92ec3d78...456db2105d55477421eb555b49563e7468123bc3)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,
@@ -12,6 +12,19 @@ navigation, Today actions, session recovery and parent-facing retention surfaces
 
 Academic intervention cases, staff-owned actions and independently reviewed family updates are documented in
 `pilvidya-student-success-agent.md`.
+
+## Fixes from the 7 December 2026 full E2E report (UAT `3fb754ae`, 8 December 2026)
+
+- **Access guards.** Ten SECURITY DEFINER RPCs used the guard `IF … OR NOT (<access test>) THEN RAISE`. For a caller who is not a teacher (signed out, a student, or a student of another school) the access test is NULL, `NOT NULL` is NULL, and `IF NULL` skips the `RAISE`. The affected functions were `exam_remark_context`, `exam_mark_sheet`, `exam_save_notes`, `homework_roster`, `mark_daily_attendance`, `library_cancel_reservation`, `library_renew_loan`, `record_fl_assessment_attempt`, `hpc_guard` and `robo_assignment_roster`. Callers could read class marks, trigger paid AI report remarks through `school-ai`, write remarks, mark the register, read homework rosters, cancel or renew library loans, and record FL attempts. Each guard is now `NOT coalesce((…), false)`, the exam/class match uses `IS DISTINCT FROM`, and the anonymous role can no longer execute these functions. **Rule for new RPCs: wrap every access test in `coalesce(…, false)`.** Signed-out callers now get 401, students 403, and the principal 200.
+- **`outbox-dispatch`** accepts only internal service-role calls and platform admins (`requireStaff`). Before, anyone could trigger it, even signed out. The event worker and `learning-alert-scan` call it with the service key and still work.
+- **AI Coach.** State-board topics failed because `studentTopicQuery` filters run on the `regular_curriculum_topics` RPC output, so the selected columns must include every filtered column. LaTeX maths spans become readable text (`_shared/latex-text.ts`: 2πr, 7 m, x², a/b) before `$<digit>` is changed to ₹.
+- **Fees.** Only the principal or accounts staff (`can_collect_fees`) can write `fee_structures`; anyone in the school's ops scope can read them. Amounts must be above 0. Class level is stored as the bare grade ("8"), and old "Class 8" rows were normalised, so Generate invoices finds the students. `fee_record_payment` returns the existing receipt (`duplicate: true`) for the same reference on the same invoice, or for the same amount from the same person with no reference within 2 minutes.
+- **Teaching medium** must be English or a scheduled Indian language (`school_valid_medium`).
+- **Parent Upcoming** lists exam papers for the next 60 days (`exam_subjects.exam_date`, exams not in draft). School events and live classes now come from the child's school only; before, events from every school were shown.
+- **Foundation Test Series** items open `/practice?…&series_item=<id>`. The mock starts without a topic picker. `student_test_history.series_item_id` records the item, and `test_series_results` links Foundation scores by it. Older attempts still match by subject within the item's week.
+- **Quiz Builder** sends `language` and `mode` to `generate-questions` and says when nothing came back. **Board Compliance** lists only students with active academic-portfolio consent. On UAT no student has that consent yet, so the list is empty. **Robo Teacher** judges an answer against the question it asked.
+- Not changed: a signed-out access token keeps working until it expires, about 1 h (standard Supabase behaviour). Parents have no multi-child comparison view (product decision).
+- Checks: `~/pilvidya-checks/e2e-fixes-20261208` (`guards.cjs`, `fees.cjs`, `coach.cjs`, `parent-exams.cjs`, `series.cjs`, `quiz.cjs`, `compliance.cjs`). DB-Scripts `fb61204`, `57aa950`, `71c0400`.
 
 ## Teacher test papers and student quiz fixes on UAT, 7 December 2026
 
