@@ -674,6 +674,26 @@ All in `src/app/assessment/take/page.tsx` + `src/app/_components/exam.css`
   `68edb3e` extended with `type !== "Behaviour"`; it fails on Development and UAT
   until the regex is updated. Behaviour is intended.
 
+## Next guard and irreversible-skip confirm — DEV + UAT 2026-12-08, PROD pending
+
+**Why:** PROD 2026-12-08, BugleRock Capital Role Based (assignment `4008ffc4…`, support query `f5169c7e…`). The
+candidate answered MCQ 1–8, then landed on Subjective with MCQ 9–20 never answered (no `student_answers` row) —
+no timer, violation or auto-submit involved. Role Based is one-way (`freeNavigation: false`, no Previous, palette
+can't go back) and allowed blanks, and Next had no repeat guard, so a double tap or a held Enter/Space on the
+focused Next button walked through a dozen questions in about a second.
+
+| Rule | Where |
+|---|---|
+| **Every type:** one Next per 600 ms (leading edge — the first press moves at once, the burst after it is dropped) | `src/lib/nextTapGuard.ts` (`createTapGuard`), applied in `take/page.tsx` `onNext` |
+| **One-way modules that allow blanks (today: Role Based only):** Next on an unanswered question opens **"Skip this question?"** — *Answer it* / *Skip question*; Escape or scrim cancels. Focus lands on the dialog, not a button, so a held key can't confirm it | `isIrreversibleSkip` in `src/app/_mock/exam.ts`; `src/app/_components/exam/SkipConfirmDialog.tsx` |
+
+Not affected: Aptitude/Custom (free navigation, the candidate can come back), Communication/Behaviour (Next is
+already disabled until answered), AI Interview (no Next). Video questions still can't be skipped before recording
+starts (existing `recordingIncomplete` gate). Skipping stays allowed on Role Based — it is confirmed, not blocked.
+
+Commits: DEV `b653d51` (Development) · UAT `cfbe242` (cherry-pick onto `UAT`; context conflict only — UAT lacks the
+mobile reload notice). Tests: `src/lib/nextTapGuard.test.ts`, `src/app/_mock/exam.test.ts` (last two tests).
+
 ## Still v1's job
 
 Nothing in this doc moves the **backend**. Both apps talk to the same
