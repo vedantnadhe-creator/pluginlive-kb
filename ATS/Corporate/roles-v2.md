@@ -57,7 +57,7 @@ Known gap: `12th` and `Certifications` are offered by the picker but exist in ne
 
 ## Applicant export
 
-**Export Sheet** on the candidate list's selection bar downloads the server workbook for the ticked rows: `POST /corporates/:corporateId/roles/v2/:roleId/applicants/export.xlsx` with `{ applicantIds }` (BFF `POST /api/roles/:id/applicants/export`, `exportApplicants` permission, up to 5,000 ids, 422 otherwise). `GET` on the same path exports by list filter. Both add one column per application form question from `job_role_response`. A FILE_UPLOAD question (Upload CV) is a "<Name> - CV" hyperlink (other files "<Name> - <question>") to its first file, signed for 7 days (`fileAnswerUrl`; the S3 v4 maximum, so re-export for fresh links); with no upload on the form the CV column falls back to the profile CV (since 2026-12-03, corporate-node DEV `b3770673`, UAT `3388842f`; before that FILE_UPLOAD questions were left out). Uploaded sheet columns that are no form question (`extra: true`, see `bulk-candidate-upload.md`) are left out of the export (since 2026-12-03, DEV `355ec783`, UAT `432ce5c6`). The stage and final-candidates drawers still export their own short CSV of the tier on screen.
+**Export Sheet** on the candidate list's selection bar downloads the server workbook for the ticked rows: `POST /corporates/:corporateId/roles/v2/:roleId/applicants/export.xlsx` with `{ applicantIds }` (BFF `POST /api/roles/:id/applicants/export`, `exportApplicants` permission, up to 50,000 ids — was 5,000 until 2026-12-07; body limit 4 MB — 422 otherwise). `GET` on the same path exports by list filter. Both add one column per application form question from `job_role_response`. A FILE_UPLOAD question (Upload CV) is a "<Name> - CV" hyperlink (other files "<Name> - <question>") to its first file, signed for 7 days (`fileAnswerUrl`; the S3 v4 maximum, so re-export for fresh links); with no upload on the form the CV column falls back to the profile CV (since 2026-12-03, corporate-node DEV `b3770673`, UAT `3388842f`; before that FILE_UPLOAD questions were left out). Uploaded sheet columns that are no form question (`extra: true`, see `bulk-candidate-upload.md`) are left out of the export (since 2026-12-03, DEV `355ec783`, UAT `432ce5c6`). The stage and final-candidates drawers still export their own short CSV of the tier on screen.
 
 Column order (since 2026-12-03, corporate-node DEV `4bcb9c84`, UAT `7fd2a31e`; PROD pending):
 **Applied Date & Time** (IST wall clock, `dd-mmm-yyyy hh:mm`) → **Name** → **Email** → **Phone** → **Stage** → **Status** →
@@ -940,13 +940,56 @@ Design port (corporate-react-v2 `4c4d472` + `18dbf3f`, Abhimanyu) plus the backe
 The general apply link of an on-campus role asks "College" (dropdown of invited colleges + college search + "Others") **only when the role has invited colleges** (`invitedCampusesToAsk`, corporate-node `RoleApplyService.js`, DEV `c6dffed1` / UAT `ef901ac0`). With none invited, `GET /public/roles/v2/:id/apply` returns `collegeSearch: false`, `campuses: []`, the frontend hides the field, and submit skips the college check — such applicants have no college recorded. Off-campus roles and per-college (`?c=`) links are unchanged. Before this, an on-campus role with no invites showed a required College dropdown holding only "Others". Test: `test/roleApplyCollegeAsk.spec.js`.
 
 
-## Candidate list loading for big roles (since 2026-12-02, DEV + UAT)
+## Candidate list loads from the server, 50 rows at a time (since 2026-12-07 DEV, 2026-12-08 UAT; PROD pending)
 
-The role page still holds the whole candidate list in the browser (filters, counts, sorting and select-all run client-side), loaded from `GET /corporates/:corporateId/roles/v2/:roleId/applicants?limit=1000&page=N` (BFF `/api/roles/:id/applicants`), 3 pages at a time. A 12,372-candidate PROD role sat on skeleton rows until all 13 pages landed, because every page call built every applicant's row (base CTE) plus the count and facets, and loaded the whole role's round results.
+Replaces the 2026-12-02 progressive load (the browser no longer holds the whole list). PRD:
+`pl-uat-public-docs/prds/PRD-roles-v2-server-side-applicant-list.html`. Same screen; only new UI is the bulk bar's
+**"Select all N matching"**.
 
-- **Backend** (`RoleApplicantsV2.listApplicants`): with no filters, the page's ids come straight off `job_role_student_map` (`ORDER BY COALESCE(applied_date, created_at) DESC NULLS LAST, id` — the same order as before) and only those rows go through the CTE (`baseCte("$2")`); the total is a plain count. A filtered call still pages over the full CTE. `facets` are computed on the first page only (`null` on page 2+; the frontend never reads them). Round results load for the page's candidates only (`scores.loadRoundResults(roleId, jrsmIds)`). Old and new output are byte-identical (checked on DEV roles).
-- **Frontend** (`useApplicants(roleId, { progressive: true })` on the role page): page 1 renders at once and later pages stream in, with "Loading candidates… X of N. Counts, filters and select-all cover everyone once loaded." While it loads, the select-all checkbox and "Select all N" are disabled, so a bulk action never covers a partial list; ticking rows one by one, Export Sheet and the other bulk actions work as before. A refresh (live events, actions) swaps the full list in at once; a superseded load is aborted. The Evaluation page still waits for the full list. Test: `npm run test:applicants-paging`.
-- corporate-node DEV `574df99b` / UAT `38c4ef59`; corporate-react-v2 DEV `013f69b` / UAT `e6f4872`. PROD pending — ship both together.
+**How it works.** The corporate-react-v2 BFF (Next server) keeps a short-lived copy of each open role's whole list and
+runs the *same* TypeScript rules the browser used to run, so results cannot drift from before:
+
+- `src/lib/roles/applicantSnapshot.ts` — per-role copy (`corporateId:roleId`), built from corporate-node
+  `GET …/roles/v2/:roleId/applicants?all=1` (one call, no facets; corporate-node caps it at `ALL_CAP` 50,000 and the
+  BFF pages on past that or on an older corporate-node), plus `GET …/roles/v2/:id` and `/evaluation`. Every request
+  first re-authorises with the caller's token (`applicants?page=2&limit=1`); a changed applicant count rebuilds.
+  Freshness: plain read ≤ 20 s (TTL); 20 s–5 min serves the copy at once and rebuilds in the background;
+  `fresh=1` (recruiter's own action) rebuilds unless a build is running / < 3 s old; `fresh=live` (live SSE event)
+  reuses ≤ 15 s — a busy role costs at most one rebuild per 15 s. Concurrent callers share one build. LRU 20 roles per
+  Next process, ~1 KB per applicant (ponytail: move to corporate-node SQL / shared cache past tens of thousands).
+- Pure rule modules shared by browser and BFF: `roles/[id]/_applicantView.ts` (view context, segment, search+filters,
+  sort, keyset cursor `[sortValue, appliedAt, id]`, summary), `_components/applicants/roleFilters.ts` (filter rules +
+  `filterFacetsOf`: option counts against the other filters, one pass per filter instead of per option),
+  `_components/roleKpis.ts` (KPI digest).
+- `GET /api/roles/:id/applicants/view?s=<JSON {search, filters, sort}>&cursor&limit(≤1000, default 50)&summary=1&fresh`
+  → `{ total, matching, applicants, nextCursor, summary? }`; summary = `segments` (pipeline bar), `facets` (filter
+  panel), `kpi` (KPI cards), `institutes` (institutes drawer counts). Bad JSON/filters → 400.
+- `POST /api/roles/:id/applicants/selection {s}` → every matching candidate (answers/profile/rationale stripped) for
+  "Select all N matching"; bulk actions then go through the existing endpoints in 500-id batches; export accepts it
+  all. `{only: "emails"}` → emails for Add candidates' duplicate warning (loaded only when that drawer opens).
+- Browser: `useApplicantView(roleId, view)` (page owns search/filters/sort); new view = new first page (250 ms
+  debounce), sentinel loads the next 50; a refresh asked for during a load waits for it (one refresh after), never
+  aborts it — on a 12k role live events every few seconds otherwise restarted the ~20 s load forever. Filter/search/sort
+  change clears the selection. Evaluation page still uses `useApplicants` (whole list) — not migrated yet.
+
+**Measured on a 12,372-candidate DEV load-test role** (old → new): first download 14.9 MB / 13 calls → 0.17 MB / 1;
+browser frozen 9.1 s → ≤ 0.5 s; search 2.2 s (frozen) → 1.1 s; cold open 13.5 s → ~8.5 s (corporate-node building
+12k rows ≈ 6 s), warm ~2 s; select-all ~1–2 s. Pipeline bar, KPIs and all 12,372 ids in order identical.
+
+**Tests:** `tests/applicant-view-parity.test.ts` (30 filter/search/sort cases, paging, mid-scroll arrivals, counts vs
+the old in-browser code) and `tests/applicant-snapshot.test.ts` (one call, fallback paging, freshness, stale serve)
+both run in `prebuild`. Live kit: `~/wt/rv2-list/checks` (DEV box).
+
+**Load-test role (DEV only):** "[LOAD TEST] 12k applicants" `e84cfbb2-05ed-40e4-8f0f-67767eacf26b` under DEV corporate
+"Prabha Corporate Crew Chennai", invented candidates `loadtest+NNNNN@example.invalid`; remove with
+`~/wt/rv2-list/loadtest/cleanup.sql`. Lesson: seeding applicants into a role with a LIVE workflow makes the cv-jd-match
+worker score them (paid Gemini calls via fastapi `/resume-match/evaluate`) — create the workflow as draft and give
+every row a non-null `ai_match_score` (`'{}'` = not screened) before making it live.
+
+**Commits.** corporate-node DEV `55c4e33e` (export cap 5,000 → 50,000 + O(n²) fix) + `550b0bdc` (`all=1`) /
+UAT `5db33fc2` + `44f31213`. corporate-react-v2 DEV `0414f558`, `27075bb5`, `394bee40`, `beacd695` / UAT `32a00df0`,
+`d15ef80a`, `f05270ef`, `a272ba1b`; UAT also needed Raj's `c147b090` (refresh after upload enrichment) → UAT
+`7b2ac55a`. PROD pending — ship corporate-node first, then corporate-react-v2.
 
 ## Rejecting from Applied (since 2026-12-03, DEV + UAT; PROD pending)
 
