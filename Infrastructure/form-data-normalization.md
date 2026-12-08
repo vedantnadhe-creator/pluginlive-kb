@@ -726,7 +726,7 @@ per-row LLM variance — the same sheet produced a good row and a dropped row.
 PROD impact: **127 rows, 2026-10-09 → 2026-12-08**, every one with an email in
 the sheet (114 under `primary_email_address`).
 
-**Fix (`50fdec3` DEV, cherry-picked `9748dc2` UAT, 2026-12-08):** right after
+**Fix (`50fdec3` DEV, cherry-picked `9748dc2` UAT, `abdc6c54` PROD v2 `v2-release` — all LIVE 2026-12-08):** right after
 `self._ai.normalize(...)` in `process_candidate` — before duplicate checks, CV
 matching and `insert_candidate_job_details` — if `normalized["email"]` is not a
 valid address, `_fallback_email(normalized, raw_data)` fills it from
