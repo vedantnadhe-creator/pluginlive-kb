@@ -6422,7 +6422,7 @@ recording cannot start (permission denied / camera in use / no device / unsuppor
 attempt → recording → 230 KB WebM uploaded → response row with `video_url`. PROD backup
 `/data/backups/prod-video-recording-20261207T105821Z`. Test `src/test/assessmentVideoRecording.test.ts`.
 
-## ai-quiz grounding shortfall 422 — UAT `2d9efa240` (8 December 2026, PROD not done)
+## ai-quiz grounding shortfall 422 — UAT `2d9efa240`, PROD `v1.1.106` `43006dd7` (8 December 2026)
 
 Report: corporate learner (TNS India Foundation) generating a module quiz on PROD "Wealth Management Sales: Outreach
 toolkit…" got 422; the same request succeeded a minute later. Cause: ai-quiz's source-evidence checker
