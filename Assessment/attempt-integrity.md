@@ -35,7 +35,7 @@ creates a **new assignment on a different question set**, preserving the origina
 | `CLEAN` | No problem detected | `COMPLETED`, normal progression |
 | `PERFORMANCE` | Low NPS with no technical cause | `COMPLETED`, score stands, normal progression |
 | `SYSTEM_RETAKE` | Scoring failure, primary STT lost real speech, or speech check unavailable | Original `ERRORED`, new-set retry, student email, no chance used |
-| `STUDENT_RETAKE` | Missing recording, silence/too-short/no-speech recording, drop-off; fewer than three counted retries used | Original `ERRORED`, new-set retry, student email, one chance used |
+| `STUDENT_RETAKE` | Missing recording, silence/too-short/no-speech recording, scheduled drop-off; fewer than three counted retries used | Original `ERRORED`, new-set retry, student email, one chance used |
 | `PAST_LIMIT_ACCEPT` | Another student-side error after three counted retries | No reset; `COMPLETED`, result accepted and progression runs, team email |
 
 The limit is **three counted retries per student for life, combined across both assessment
@@ -56,7 +56,7 @@ remain student-side; there is no cohort-based incident override. Students never 
 | Scoring failure | Terminal scoring failure (`calculation_error=true`) |
 | Missing media | An attempted/initialized required recording never arrived |
 | Empty transcript | Video Response: “Transcription too short” / “No meaningful speech detected”; Paragraph Reading: zero with no recognized words |
-| Drop-off | The existing dropout flow marks the live attempt `DROPOUT` |
+| Drop-off | Scheduled only: the existing dropout flow marks the live attempt `DROPOUT`. **A diagnosis drop-off never reaches the classifier** (see below) |
 | Score drop | Scheduled only: current per-attempt log NPS is **strictly below 75%** of the prior same-type baseline |
 
 Low score is **a check trigger, never sufficient evidence for a reset**. With no technical
@@ -102,6 +102,36 @@ may belong to Hinglish even for Communication (recent scoring storage convention
   enqueues missing progression work. Notifications use an outbox lease, five deliveries per
   sweep, and retain errors for retry. Mail delivery is at least once: a process crash after
   relay acceptance but before receipt persistence can duplicate an email.
+
+### Diagnosis drop-off: unlimited reset (2026-12-08)
+
+An abandoned diagnosis goes back to `PENDING` every time, with **no retry limit**, exactly as
+before attempt integrity (`script/updateDropoutStatusCron.js`, student-node `92c3d6f0` /
+UAT `0b9599bd`). It never becomes `ERRORED`, never gets a new set or email, and never uses one
+of the three chances. From 10-30 to 12-08 live mode had routed diagnosis drop-offs through the
+classifier (3-chance limit); Kushal asked to restore the old rule. Other diagnosis errors
+(silent/muted mic, missing upload, scoring failure) still go through attempt integrity.
+
+## Client-side issue telemetry (PostHog, 2026-12-08)
+
+`assessment-react-v2` (`6d96aa3` / UAT `0f8565e`) sends two events to PostHog, with the usual
+assessment spine (`assessment_assign_id`, `assessment_type`, …). PostHog only; nothing is
+stored in our DB and the classifier does not read it.
+
+- `assessment_issue`, broken down by `issue`: `media_access_failed` (with `error_name`),
+  `recorder_unsupported`, `mic_muted`, `media_track_ended`, `recorder_error`,
+  `recording_interrupted`, `recording_empty`, `recording_silent` (peak ≤ −60 dBFS, same floor
+  as the fastapi `digital_silence`), `recording_not_queued`, `recording_upload_failed`,
+  `answer_save_failed` (first 3 per question), `assessment_load_failed`,
+  `assessment_submit_failed`, `module_submit_failed`, `prompt_audio_failed`,
+  `question_image_failed`, `network_offline` / `network_online` (`offline_ms`),
+  `script_error` (max 20 per tab).
+- `recording_captured`: per take, `stop_reason` (`candidate`, `max_time`, `caller`,
+  `track_ended`, `interrupted`, `unmount`), `duration_sec`, `bytes`, `peak_dbfs`, `take`.
+
+Code: `src/lib/assessmentEvents.ts` (catalogue), `micLevel.ts` (AudioContext meter; null when
+not measurable, never reported as silent), `issueTelemetry.ts` (page-wide), `RecordingAnswer.tsx`.
+PostHog is called directly (`us.i.posthog.com`), so ad blockers drop these events.
 
 ## Student and TPO screens
 
