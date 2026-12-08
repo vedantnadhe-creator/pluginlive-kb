@@ -302,7 +302,7 @@ The fix lives in the worker, and `auto_deploy.sh form-data-normalization` only r
 
 A stage's assessment name ends in ` · <first 8 of the stage id>` (`assessmentNameFor`); dispatch finds the assessment by that name, so it stays stored. The Assessment performance tab hides it (`withoutStageId`). Anything else that reads the stored name still shows it.
 
-Add candidates (role page drawer, Quick Evaluation) accepts sheets, CVs and manual entry. A sheet is read by admin-node `parseCandidateSheet` for the count only; accepted headers are `SHEET_COLUMN_ALIASES` in `app/helpers/candidateSheetRows.js` and match exactly (`Email Ids` is on the list, `Secondary Email` is not). The screen shows "N candidates from your sheet", not rows; to change a sheet, remove the file and upload again. CV and manual rows stay listed. The Assessment page drawer still lists sheet rows.
+Add candidates (role page drawer, Quick Evaluation) accepts sheets, CVs and manual entry. A sheet is read by admin-node `parseCandidateSheet` for the count only; accepted headers are `SHEET_COLUMN_ALIASES` in `app/helpers/candidateSheetRows.js` and match exactly (`Email Ids` is on the list, `Secondary Email` is not). All rows (sheet, CV, manual) are listed and editable (since 2026-12-08, see Sprint 44 batch 2). The Assessment page drawer still lists sheet rows.
 
 Since 2026-12-08 (Sprint 44 QA, corporate-react-v2 DEV `d4575654`/`c91b6f43`, UAT `2e77b74d`/`0b382705`):
 - The skipped notice ("N without an email address skipped.") lists each skipped row: `Row N: <name or email> · <reason>` (missing/invalid or duplicate email), from `useAddCandidates().skippedRows`.
@@ -1072,3 +1072,22 @@ Role page → More actions → **Manage Invites → Add institutes** (`roles/[id
 
 Commits: corporate-node Development `96fe6837` / UAT `db504541`; corporate-react-v2 Development `a299f989` / UAT
 `c0182671` (cherry-picked). Ship both together.
+
+## Sprint 44 QA fixes, batch 2 (2026-12-08, DEV + UAT; PROD pending)
+
+corporate-react-v2 DEV `8e409e72..b7145087` / UAT `..713b29cd`; corporate-node DEV `989dbbea..fb854490` / UAT `..66b229d3`.
+
+- **Edit role / Manage role**: validation covers only the sections the screen shows. A role floated before Educational qualifications existed has none; that check sat in the hidden Additional inclusions section and made Continue do nothing (no message, no request) — UAT role c9438c40 couldn't be republished. `editErrors` in `_hooks/useRoleEdit.ts`, test `tests/role-edit-hidden-errors.test.ts`.
+- **Invitations**: the AI Suggested and Other colleges tabs keep their own search and count (`InstitutesPanel.tsx`).
+- **Select all under a search** (shared `DegreeTree`: role Degree picker, candidate Location/State filters) ticks only the matching options; with no search, the whole group.
+- **Degrees**: a degree with every active department picked is saved as the whole degree (`compactEligibility` always collapses, one DB query for the department list). Fixes "Select all shows 115, preview 52". Roles saved earlier as department lists show the partial count until saved again.
+- **Create new role after Discard draft**: a `?resume=` for a deleted (or other company's) draft opens a blank wizard; Discard replaces the history entry.
+- **Matched institutes' contact**: uses the invite sender's rule (`recipientsOf`): company POC → added contacts → `institutes_campuses.contact_email`. No more false "Contact missing".
+- **Custom stage sections**: `configIssues` checks each section like the server (name, marks ≥ 1, whole minutes ≥ 1), so the stage loses its tick and "Still to set up" names e.g. "Section 2: time in minutes" instead of the bare 422.
+- **Quick Evaluation role page**: 3 KPI cards (no Institute conversion / Applicant flow); empty list says to use More actions → Add candidates.
+- **Add candidates**: sheet rows are editable like CV rows. An untouched sheet imports as its original file (all columns); an edited sheet imports as its rows through the built workbook (name, email, phone only — a note says so).
+- **Scheduled stage invites**: the candidate drawer shows "Scheduled — link goes out <date, time IST>" (`scheduledFor` from `stage_dispatches.external_ref`); Resend on a scheduled candidate says when the link goes out instead of "not on an assessment round" (it does not send early).
+- **Moved-back candidates**: per-round result columns ignore `stage_dispatches.status = 'moved_back'`, so a round the candidate no longer is in reads "Not sent". The invite itself is not cancelled (open question).
+- **Reports**: recording players (Role Based, Communication, AI Interview full interview) open above the candidate drawer (`--z-dialog`); the AI Interview Hiring Recommendation shows the same verdict as Overview (recruiter override, else AI verdict).
+
+Open (needs decision): candidate invite email preview before inviting; an "assessment scheduled" email at dispatch time for future-start stages.
