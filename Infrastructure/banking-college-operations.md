@@ -371,3 +371,31 @@ ended, whose subjects had no approved curriculum → every card "0 topics · 0 a
   8452857836 / Reema → identical to the previous crawl; college 9900000026: Today's study → Read opens the topic →
   after reading, "1-week streak · 1 topic this week" and the step becomes "Take quiz"; 0 page errors; full vitest
   = the same 42 pre-existing failures, none new.
+
+## Answer-key privacy, quick syllabus approval, online payment gateway, HOD leave, course groups — UAT `701e5cb26` (8 December 2026, PROD not done)
+
+Migrations `20261208100000`–`20261208130000` (deploy snapshot `20261208T035338Z`); DB tests `supabase/tests/{assessment-answer-key,
+quick-syllabus-approval,payment-gateways,hod-leave-approval}.sql`; UI tests `src/test/paymentGatewaysAndSyllabus.test.tsx`, `courseAreas.test.ts`.
+DB-Scripts: `Banking LMS College Mode/…__quick_syllabus_approval.sql`, `Banking LMS Payments/…__payment_gateways.sql` (UAT applied, PROD pending).
+
+- **Answer key**: candidates load questions through `candidate_assessment_questions(assessment)` — `correct_answer`, `correct`,
+  `explanation`, `expected_answer` are blank until `private.can_review_assessment_answers` (max_attempts set and all used); unlimited
+  tests never reveal them. Direct `assessment_questions` reads: admins, trainers (published), the creator, or a candidate who may review.
+  TakeAssessment and the in-journey taker use the RPC; grading stays in `grade-assessment-attempt` (service role). Side effect: the
+  student Question Bank no longer lists assessment questions with answers.
+- **Quick syllabus approval**: `course_offerings.syllabus_reference/url/approved_by/approved_at`; `approve_course_syllabus(offerings[],
+  reference, url, approve)` and `syllabus_approval_queue(term, institute)`. Who: the course department's HOD; departments without a HOD →
+  principal or academic admin. Counts for the checklist's "HOD has approved every course's curriculum" step (the "approved lesson" step is
+  unchanged). Screens: Approvals inbox ("Course syllabus to approve") and Academic set-up → Curriculum agent (top).
+- **Online payment gateway** (Admin → Billing & Plans → Online payment gateway): `payment_gateway_configs` (Razorpay / Cashfree / Stripe;
+  test or live; one active; secrets only server-side — RLS without policies, masked admin RPCs), `payment_orders`. Edge functions
+  `payment-gateway` (signed in: `create_order` at the catalogue price, upgrades only; `verify`) and `payment-webhook` (public,
+  `?provider=…`, provider signature required). `apply_paid_payment_order` (service role only) records an approved `payment_requests` row
+  (`payment_method online:<provider>`) and sets the plan on profiles/students once. Student "Upgrade Plan" shows "Pay ₹X now" when a gateway
+  is active; Cashfree/Stripe return to `/payment/return`. Self-hosted gotcha: the webhook needs `"payment-webhook"` in `PUBLIC_FUNCTIONS` of
+  **`~/banking-sb/function-fixups/main/index.ts`** (the deploy overlays that onto `functions/main`; editing functions/main alone is reverted).
+  Done on UAT (backup `index.ts.bak-*-payment-webhook`). Functions read `SITE_URL` for the return URL. No gateway is configured yet; a
+  real sandbox payment needs provider test keys.
+- **HOD leave**: `private.is_student_hod`, `decide_leave_request` also allows the student's HOD, `hod_pending_leave()`; shown in Approvals
+  ("Leave and on-duty requests", merged with mentee leave).
+- **Course page**: the 16 views are grouped into Classes, Content, Work, Marks, Students (`src/lib/courseAreas.ts`).
