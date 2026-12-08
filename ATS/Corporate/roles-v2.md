@@ -1129,3 +1129,8 @@ saved form and the candidate's `/apply` page get the full text (stored as JSON i
 
 Commits: corporate-react-v2 Development `f2a63680` / UAT `cf738526`; corporate-node Development `5f39c0b6` / UAT
 `c1a8acb1`. Ship both together.
+
+Builder card preview after the limit was lifted (corporate-react-v2 Development `4ecfc4db` / UAT `257aa360`): the grey
+"Candidate fills in their <label>" box repeated the whole label and spilled over the cards below. `candidateHint`
+drops labels over 40 characters ("Candidate fills this in"); `.fb-field__input` is one line with an ellipsis and
+`.fb-field__textarea` clips and wraps (`overflow-wrap: anywhere`). Both classes are used only by `FieldCard.tsx`.
