@@ -119,3 +119,14 @@ All temporary QA actors, Dean users, staff/role/appointment/consent records, tes
 Role, plan and organisation type come from one admin-only RPC `public.admin_user_directory_meta()` (migration
 `20261209140000`, function-only; 42501 for non-admins; ~0.17 s for 2,327 learners on PROD). Until it loads, the Role,
 Plan and Institute-or-Corporate selects are disabled. Test: `src/test/adminRosterPagination.test.tsx`.
+
+## Admin → User Management → All Users filters — UAT `bb729be0d`, PROD `v1.1.114` `04639670c` (9 December 2026)
+`src/components/admin/AdminUserManagement.tsx` (`/admin?tab=user-management&sub=all-users`, columns Name / UID / Batch /
+Email / Role / Plan / Institute / Location / Status) filters, all client-side on the loaded list:
+- **Candidate name or email** search (UID and mobile also match; institute moved to its own box).
+- **Batch ID**, **Role** (managed roles + Super Admin / Taxonomy Editor / Moderator), **Plan** (the Plan column's
+  `resolveEffectiveSubscriptionTier`), **Location** (distinct roster values).
+- **Institute or Corporate**: type picker (Institute / Corporate, from `institutes.organization_type` by `institute_id`,
+  else by name; non-corporate = institute) + a separate search box on the institute/corporate name.
+- **Status**: Active / Inactive / Invited (no `user_id`, never signed in).
+- "Showing N of total" + **Clear filters (n)**. No database change. Test: `src/test/userSearchByEmail.test.ts`.
