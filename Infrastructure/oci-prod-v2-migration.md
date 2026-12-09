@@ -310,7 +310,14 @@ v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes)
 - DevOps Control Center (DEV) reads PROD metrics/logs from old Grafana (`PROD_PROMETHEUS_URL`, `PROD_LOKI_URL`) — these are old-cluster metrics; PROD panels go blank on shutdown until it is pointed at OCI Monitoring/Logging (v2 has no Prometheus/Loki).
 - Backups: manual OCI backup `old-prod-final-before-retire-20261207` (365 days); old LiteLLM `pg_dumpall` in `pl-prod-db-archive/old-prod-retire-20261207/`.
 
-**Phase 1 (pause, reversible):** after the medverse Route 53 change — scale old OKE node pool to 0, stop `pl-prod-pg16`, `Pl-Prod-Builder`, `Pl-Prod-Static-Website-v2`; watch ~7 days. **Phase 2 (delete):** cluster + LB, DB system (final backup kept), builder, static-v2, volumes; remove A records → 152.67.29.77 from `prod.pluginlive.com`; drop `prod_pluginlive_v2_old` + `./rollback.sh remove` in v2; update CLAUDE.md.
+**Phase 1 (pause) DONE 2026-12-10 01:25–01:29 IST:** old `cluster-autoscaler` (min 2, max 6) scaled to 0 first so it could not add nodes back; node pool `Private-Node-v2` 5 → 0; `Pl-Prod-Builder` and `Pl-Prod-Static-Website-v2` STOPPED. Live app/API hosts, LMS v1/v2 and `www` checked after each step, all normal. Old IP 152.67.29.77 no longer answers (the stale-client forwarding to v2 ended with it; 6 requests in the previous 24 h). Old Grafana/Prometheus/Loki are down, so the DevOps Control Center PROD panels are blank.
+- **Still running and billing:** `pl-prod-pg16` (OCI PostgreSQL has no stop operation), the old load balancer, disks.
+- **Undo:** start both VMs; set the node pool size to 5; from the builder `kubectl -n kube-system scale deploy/cluster-autoscaler --replicas=1`. Saved state: DEV `~/pl-v2-setup/old-prod-retire-20261210/` (`state.json` ids, `cluster.json` manifests; mode 600). App writers stay at 0 replicas from the go-live freeze (`unfreeze.sh`).
+- medverse was shut down on 2026-12-08 on both clusters, so its Route 53 change is no longer a prerequisite.
+
+**NEVER delete volume `pl-prod-banking-data`** (LMS v1 PROD data, same compartment as the old `csi-*` volumes).
+
+**Phase 2 (delete) — not before 2026-12-17, needs separate approval.** First remove every DNS record still pointing to 152.67.29.77 (Route 53 `medverse`, `parser`; OCI DNS `llma-api.prod`, `grafana.prod`), then delete: cluster + LB, DB system (final backup kept), builder, static-v2, volumes; remove A records → 152.67.29.77 from `prod.pluginlive.com`; drop `prod_pluginlive_v2_old` + `./rollback.sh remove` in v2; update CLAUDE.md.
 ## Oli "Prod Deployment" agent on v2 (2026-12-09)
 The OliBot Prod Deployment agent (`~/whatsapp-engineer/agents/prod-deployment/`, commit `e47467f`) now targets PROD v2 only;
 the old-PROD steps (builder `140.245.25.134`, `autodeploy*.sh`, configmaps, old DB) are removed and forbidden. Every PROD
