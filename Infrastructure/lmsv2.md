@@ -9,7 +9,7 @@ DNS or TLS of its own.
 |---|---|---|---|
 | DEV | admins https://admin.dev.pluginlive.com/lms/, candidates https://student.dev.pluginlive.com/lms/candidate/ | `Development` | DEV box |
 | UAT | admins https://admin.uat.pluginlive.com/lms/, candidates https://student.uat.pluginlive.com/lms/candidate/ (since 2026-11-18; `banking.uat/v2/*` redirects) | `UAT` | UAT box |
-| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `v2-hotfix-20261204` = UAT `03468ae32` (whole UAT branch, deployed 2026-12-04; before: `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
+| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release-v2.44-hotfix-1` = `f9398574d` (2026-12-09; before: `03468ae32`, 2026-12-04; before that: `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
 
 The lmsv2 student UI was explicitly approved for PROD on 2026-11-19 and deployed as `39aec4b78`, based on
 `a650680df`. Its existing video-watch progress rule is included. Uncommitted designer work and the separate
@@ -293,6 +293,12 @@ and keeps old hashed assets (index.html last). 5 migrations applied by hand firs
 Function fixups `live-session-rsvp` + `mcp` still overlay the repo on PROD and UAT alike; `live-session-rsvp`'s fixup predates the
 upstream rewrite — review it. Rollback: `ln -sfn /opt/lmsv2/app-39aec4b78 /opt/lmsv2/app`, `rsync -a --delete <backup>/www/ /opt/lmsv2/www/`,
 `sync-functions.sh` from that app, `echo 39aec4b78 > /opt/lmsv2/DEPLOYED` (migrations are additive, keep them).
+
+## PROD release 2026-12-09 (Sprint 44 hotfix)
+
+`release-v2.44-hotfix-1` = `f9398574d` (`03468ae32` + the two Advanced-floor commits, same code as UAT `6ab00483e`). No migrations. Deployed with
+`~/pd-lmsv2-20261209/deploy.sh` (copy of `prod-deploy-lms.sh`: backs up www + functions, keeps old assets, builds before syncing functions).
+Backup `/data/backups/lmsv2/prod-20261209T162605Z`. Rollback: as for 2026-12-04, with `app-03468ae32` and this backup's `www/`.
 
 ## AI / LLM routing (2026-12-07)
 

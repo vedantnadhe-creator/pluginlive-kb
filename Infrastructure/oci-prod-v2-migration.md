@@ -47,8 +47,9 @@ Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive
 **Second v2 hotfix (2026-12-09, Sprint 44, Mari Selvam)** — branch `release-v2.44-hotfix-1` (first of the `release-v2.<sprint>[-hotfix-N]` series),
 merged into `v2-release`, released with `v2_release.py deploy`. LIVE: admin-node 784ac9fa, student-node 38e51fe3, institute-node b667567f,
 corporate-node 1e925086, form-data-normalization 5e9fbf94, fast-api 8cc0833d, corporate-react-v2 76c032e5, assessment-react-v2 b90bbe94,
-call-interview ba3817b7 (branch `release-v2.44-hotfix-1-oncall`; hand-built, not in `services.txt`). NOT released: institute-react-v2 (bundle check
-hit `institute.v2` in a **comment** of its Vault `.env.prod` — the check scans comments too), student-react and LMS v2 (held after that failure).
+institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), call-interview ba3817b7 (branch
+`release-v2.44-hotfix-1-oncall`; hand-built, not in `services.txt`). Gotcha: the bundle host check also scans **comments** in the Vault
+`.env.prod` copied into the image — institute-react-v2 was blocked once by `institute.v2` in a comment.
 - fast-api `/ai-interview/{generate-question,score-turn,score-final}` are now internal-only on PROD; call-interview sends `ENGINE_SERVICE_TOKEN`
   (Vault `pl-v2-svc-call-interview`, same value as `SYSTEMJWT`).
 - Attempt integrity code and DDL are on PROD but **off**: no `INTEGRITY_*` keys in `pl-v2-svc-student-node`. Roles v2 now holds applicants without a CV.
