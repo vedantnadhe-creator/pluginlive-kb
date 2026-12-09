@@ -54,7 +54,9 @@ institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), 
   (Vault `pl-v2-svc-call-interview`, same value as `SYSTEMJWT`).
 - Attempt integrity is **live** on PROD since 2026-12-09T17:01Z (`INTEGRITY_*` + `EMAIL_ENDPOINT` in `pl-v2-svc-student-node` and its worker). Roles v2 now holds applicants without a CV.
 - DB: 6 scripts (attempt integrity x2, normalization notify, cron_config.settings + `aptitude_topup` ON cap 200/day, trainings x2).
-- Deferred: Talent search DDL + worker + gateway tasks, master-data dedup + unique indexes, assessment-react (empty `pl-v2-build-env-assessment-react`).
+- assessment-react 28764e2f LIVE 2026-12-09 17:16Z (attempt-integrity retry label). Its Vault build env was not empty, it held `*.v2` hosts on `export` lines (`env-show`
+  and `env-set` only match `^KEY=`); hosts switched to live, all 12 values in the live bundle verified equal.
+- Deferred: Talent search DDL + worker + gateway tasks (files ready `~/pd-talent-20261209`), master-data dedup + unique indexes (plan ready `~/pd-dedup-20261209/final`).
 
 **First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
 `deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,

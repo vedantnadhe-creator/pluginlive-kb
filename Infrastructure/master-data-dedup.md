@@ -24,6 +24,15 @@ Two names are the same master when their **key** matches: lower case, everything
 - **DB safety net:** unique partial indexes `*_active_name_key_uq` on the key for active rows (DB-Scripts "Master Data Dedup"). A racing insert fails; `findOrCreateSkill` re-reads.
 - Commits: institute-node DEV `48e7041` / UAT `561fa3d`; student-node DEV `7bf6d4cc`, `4d295d7b` / UAT `e62f215a`; corporate-node DEV `92b7ac0b` / UAT `6ca2be73`.
 
+## PROD plan (read-only, 2026-12-09, not applied)
+
+`~/pd-dedup-20261209`: `fast.py` finds the tables holding ids in one pass, then runs the stock planner (about 25 min in all). 819 duplicates: skills 570, streams 129,
+designations 54, functions 44, specialisations 12, industries 8, cities 2; cascade 92 degree-stream links and 465 campus courses.
+- **The key is too loose for some skills:** R / R², C / C--, PLC / PL/C, occam / occam-π share a key but are different. Kept apart in `final/plan.json`; they need renaming
+  (`final/00_skill_renames.sql`) before the unique index. UAT and DEV merged them on 11-27.
+- **PROD-only trigger `update_job_roles_trigger`** (not on UAT) rebuilds `eligibility_criteria` / `domain_ids` on every update of a CORPORATE role and logs it. The merge touches 670 such
+  roles; a read-only rebuild matches 653 exactly and changes only specialisations on 17. Disable it inside the merge transaction.
+
 ## PROD order
 
 1. Read-only plan (heavy, about 544 tables / 14 GB; run at night).
