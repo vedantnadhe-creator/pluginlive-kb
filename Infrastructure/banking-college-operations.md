@@ -416,3 +416,32 @@ transaction; snapshot `/data/backups/prod-college-p0-20261208T035730Z` (DB dump 
   Approvals loads (C2PM412 shows "0 unit(s), 0 topic lesson(s) waiting": course flagged pending with nothing waiting).
   No sanctioned corporate-candidate test account exists in PROD LMS; corporate safety rests on identical gated code +
   the UAT corporate before/after crawls.
+
+## College student gaps 1–10 — UAT `e15203f50`, PROD `v1.1.109` `57899fe1f` (9 December 2026)
+From the 12-09 college-student audit. Everything is gated on "college student" (`my_courses` rows, not admin/taxonomy
+editor — `useIsCollegeStudent`); Corporate, Trainer and Corporate Candidate journeys are unchanged.
+- **One home**: `/`, `/dashboard`, `/candidate/home` and `/journey/student` (without `?tab=`) redirect a college student to
+  `/today` (`CollegeStudentToToday`). Today also shows *My learning hours*; the "Job skills practice" button is gone.
+- **Menu**: corporate "More" group cut to Reminders + Subscription (`COLLEGE_MORE_KEYS`); Practice group adds Quiz +
+  Interview Practice. Subscription tab lists only the college plan's menus (`COLLEGE_JOURNEY_KEYS`).
+- **Practice**: Quiz with no assigned modules shows the semester subjects (topic quizzes + practice paper); Interview
+  Practice lists current-term subjects as "Semester subject" modules (units + topics, max 12).
+- **Exam prep**: `my_exam_prep()` uses `private.active_terms` (same rule as the rest) and returns `bank_questions`.
+  **Self-serve practice paper**: `start_practice_paper(offering, n=10)` → `mock_exams.kind='practice'` built from
+  `exam_question_bank` (3–20 questions, 30 min); only the course's students (42501), max 5/day, empty bank → P0001.
+- **Job Readiness**: modules signal also counts academic lesson quizzes (`curriculum_topic_progress` of the student's
+  own course curricula); assessments signal also counts graded `mock_exam_attempts` (practice papers / mocks). The
+  next step only suggests things the student can do (lessons, practice paper, AI interview).
+- **AI Coach** (`ai-coach`, `ai-personal-coach`, `chat` via `_shared/coach-safety.ts`): `my_coach_academic_context()`
+  sends current-semester subjects → units → topics → approved lesson titles + 3 key points (through
+  `academic_subject_content`, so the same approval gates apply; prompt capped at 16k chars). Prompt no longer says
+  "authorized catalog"; empty module list reads "no assigned platform modules".
+- **Speed**: `topics` / `admin_module_topics` SELECT policies now test `module_id = any(private.topic_module_ids(...))`
+  (one init-plan) instead of `module_content_visible_to` per row; `private.learner_module_ids(uid)` is
+  `user_can_access_module` written set-based. Parity test `supabase/tests/topic-rls-parity.sql` (every role + 40–60
+  learners × every module, 0 diffs DEV/UAT/PROD). Reminders reads `curriculum_assignments` only for
+  `my_assigned_curricula()`. UAT: Subscription 4.8 → 1.7 s, Assessments 5.3 → 1.5 s, Reminders 9.0 → 1.5 s.
+- **Lessons for SRM Easwari / RGCMS / Thakur (PROD)**: nothing pending approval — current-semester lessons were never
+  generated (SRM 11,850 syllabus topics / 436 courses, RGCMS 408 / 18 + 75 offerings without a build course, Thakur 146,
+  no textbook). Generating them is a paid AI run, awaiting a decision.
+- Tests: `supabase/tests/college-student-journey.sql`, `topic-rls-parity.sql`; perf kit `~/banking-checks/student-journey/perf.cjs`.
