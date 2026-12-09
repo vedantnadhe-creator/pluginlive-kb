@@ -45,6 +45,7 @@ When working on a feature, check the relevant file here **before asking the user
 - `Infrastructure/pilvidya-five-state-e2e-20261205.md` — aividya **school-scale E2E** (5 state schools, 500 students): kit ~/pilvidya-checks/e2e5, results, 7 fixes incl. 502 on long in.(…) filters (proxy buffers + batching)
 - `Infrastructure/pilvidya-teacher-first-week.md` — aividya **teacher first week** (UAT 12-05): My Day "Wrap up" (taught + homework + quiz + parent note), six-job menu + All tools (Ctrl+K), draft timetable, class teachers kept on year copy
 - `Infrastructure/pilvidya-teacher-journey-4-9.md` — aividya teacher journey 4–9 (UAT 12-06): parent WhatsApp copy, leave & cover, plan reviews + observation, HPC prefill, 6 Indian-language shell, teacher workload; outbox.dispatch ON (stub)
+- `Infrastructure/pilvidya-teacher-journey-gaps-20261209.md` — aividya teacher gaps 1–8 (UAT 12-09): school AI settings leaders-only, period attendance fills the register + parent alerts, My Day follow-ups, Insights My classes, teaching-context defaults, trimmed menu, phone bottom bar, roll numbers
 - `Infrastructure/pilvidya-schools-staff-and-operations.md` — aividya (EduSpeak) admin Institutes / Teachers / Institute Users (staff roles) and **School Operations working-school access rules** (staff vs admin school picker, sensitive-module gates, ops function caller checks)
 - `Infrastructure/uat-docker-build.md` — UAT image builds failing on apt (`exit code: 100`), the deb.debian.org HTTP stall, why the package layer rebuilds every deploy, rollback tagging
 
