@@ -718,6 +718,7 @@ The admin picks one of five seniorities — `fresher`, `junior`, `mid`, `senior`
 **How it works** — `fastapi-ai-engine` `QuestionGeneration/Role_Specific/question_generator.py`:
 - `SENIORITY_PROFILES` holds one role-agnostic profile per level (experience band, MCQ style, written style, video style, video skill cap, written/video difficulty). Only the active level is put into the prompt.
 - `resolve_seniority()` maps free-text/legacy values (`Entry Level` → fresher, `Intermediate` → mid, `Senior Manager`/`principal`/`head` → lead; unknown → mid).
+- Corporate Roles v2 role-based stage offers the same five levels since 2026-12-09 (DEV + UAT); older stages saved as `intermediate` are read as `mid`. See `ATS/Corporate/roles-v2.md`.
 - `mcq_difficulty_counts()` gives an **exact** easy/medium/hard count that the prompt demands:
 
 | Level | MCQ easy / medium / hard (of 10) | Video | Written/video difficulty |
