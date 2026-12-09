@@ -18,6 +18,41 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Corporate candidate journey: default certificates, weekly reminders, due dates (UAT `8684ccd61`, 9 December 2026)
+
+From the corporate candidate journey review (PROD: 784 corporate candidates, 63 ever signed in, 16 active in 30 days, 0 certificates).
+Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corporate_learning_reminders` (DB-Scripts `Banking LMS Corporate Candidate/`).
+
+- **Explainer video is watch-only for learners.** The home card (`VideoPreview`) only plays a ready video or says "coming soon".
+  `generate-video` now uses the `staff` caller policy: learners get 403, so no learner can start a paid generation.
+- **Corporate default certificate.** A learner whose `students.institute_id` is an `organization_type = 'corporate'` institute
+  earns a certificate on every module unless a person saved settings for that module (`module_certificate_config.updated_by`
+  set). Saved settings always win, including Off and the institute list. On first issue for an unconfigured module the server
+  inserts a **system row** (`is_enabled = false`, no `updated_by`) that only holds the certificate number; it reads as Off for
+  everyone else. Completion is the usual server evidence (`module_item_progress`, graded quizzes, simulations, assessments),
+  never the browser-written `student_module_progress.completed`. Code: `corporateDefaultConfig` / `learnerInstitute` in
+  `_shared/module-completion.ts`. The admin settings screen still shows such modules as Off, and saving there switches the
+  corporate default off for that module. My Certificates tells corporate candidates "No certificates yet" with a link to their modules.
+- **Weekly progress email** (`corporate-learning-reminders`). Mondays 09:30 IST, PROD only (UAT holds real client e-mail
+  addresses, so it has **no** cron). Per corporate candidate with a login, not opted out, status not inactive/rejected and
+  institute active: % done, next module (soonest due, else furthest along) and its first topic, due/overdue wording, link.
+  Email goes through the platform provider, event key `learning_reminder`. WhatsApp only when an approved template is saved
+  under `llm_provider_configs` `application_feature = 'learning-reminders'`, `provider_key = 'msg91_whatsapp'` (none yet).
+  `claim_learning_reminder_v1` claims each send before it happens: one per candidate, week and channel; failed ones retry on
+  the next run, pending ones never. A run stops after 240 s with `more: true`; `infra/cron/corporate-reminders-weekly.sh`
+  loops. Admins can preview with `{"dry_run": true}` (optional `institute_id`, `user_id`); real sends need the service key.
+  Candidates switch it off on **Reminders** (`learning_reminder_optout`).
+- **Due dates.** `user_module_access.due_on` and `pending_module_access.due_on` (carried on first sign-in). Trainers set one in
+  the Module Builder assign dialog; it updates only grants that trainer made. Smart Reminders lists modules due within 14 days.
+- **Clean-ups.** Home "next up" topic comes from the list the module page shows (catalogue topics first). A `?topic=` the
+  page does not list keeps the first topic open. First-sign-in welcome before the privacy notice for learners (staff and
+  returning users skip it). Data: assessment `4e8eee84` title and module `64cc2b95` "Life Insurnace" typo fixed.
+- **Grants.** UAT `sql/05_sensitive_columns.sql` revokes the blanket `03_grants` access on `learning_reminder_log` (server
+  only) and limits `learning_reminder_optout` to select/insert/delete. Note: `03_grants` gives `authenticated` TRUNCATE on
+  most public tables on UAT and PROD (not reachable through PostgREST; open item).
+- **Checks:** `supabase/tests/corporate-reminders.sql` (rolled back), vitest `learningReminder`, `weeklyProgressEmail`,
+  `privacyWelcome`, `moduleCompletion`; UAT before/after crawls `~/banking-checks/student-journey-review/after6`.
+
 ## Trainers rename their own modules (UAT `52dc998b3`; PROD `v1.1.103` `e889dd26a`, 7 December 2026)
 
 - **Where:** Trainer Portal → Curriculum Setup → **Modules** (`/journey/trainer?tab=modules`). Each module the trainer
@@ -694,7 +729,7 @@ reports errors in unchanged files; no errors were reported in the changed files.
 
 ## Module certificates (UAT 2026-11-04, PROD 2026-11-05)
 
-A learner who completes 100% of a module's mapped items gets a PDF certificate from a frozen snapshot, checkable at `/verify`. Nothing issues until a module is enabled in Admin → Module Certificates. Release guide: `docs/module-certificate-release.md` in the repo.
+A learner who completes 100% of a module's mapped items gets a PDF certificate from a frozen snapshot, checkable at `/verify`. Nothing issues until a module is enabled in Admin → Module Certificates, except for corporate candidates, who get one by default (see *Corporate candidate journey*, 9 December 2026). Release guide: `docs/module-certificate-release.md` in the repo.
 
 - **Functions:** `module-certificate` (learner), `module-certificate-admin` (staff, row security decides scope), `certificate-verify` (public, anon key).
 - **Rules:** every mapped component at 100%; evidence is server-written only, from the day Stage A shipped. Rank is institute + module, frozen, hidden under 5 learners. An expired subscription downloads through the signed emailed link, because login is blocked.
