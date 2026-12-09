@@ -18,7 +18,7 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
-## Corporate candidate journey: default certificates, weekly reminders, due dates (UAT `8684ccd61`, 9 December 2026)
+## Corporate candidate journey: default certificates, weekly reminders, due dates (UAT `8684ccd61`; PROD `v1.1.111` `6d0fff9c0`, 9 December 2026)
 
 From the corporate candidate journey review (PROD: 784 corporate candidates, 63 ever signed in, 16 active in 30 days, 0 certificates).
 Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corporate_learning_reminders` (DB-Scripts `Banking LMS Corporate Candidate/`).
@@ -50,6 +50,10 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
 - **Grants.** UAT `sql/05_sensitive_columns.sql` revokes the blanket `03_grants` access on `learning_reminder_log` (server
   only) and limits `learning_reminder_optout` to select/insert/delete. Note: `03_grants` gives `authenticated` TRUNCATE on
   most public tables on UAT and PROD (not reachable through PostgREST; open item).
+- **PROD:** published with `/tmp/cr-stage` (stage + publish; snapshot `/data/backups/prod-corp-candidate-20261209T095200Z` incl. DB dump).
+  Cron on the PROD VM: `0 4 * * 1 … /opt/banking-sb/corporate-reminders-weekly.sh`, log `~/logs/corporate-reminders.log`.
+  First run Monday 14 Dec 2026; dry run on release day: 79 candidates with modules, 59 reminders, 20 all done. Email provider
+  `pluginlive_relay`. `/opt/banking-sb/sql/05_sensitive_columns.sql` has the same reminder-table revokes as UAT.
 - **Checks:** `supabase/tests/corporate-reminders.sql` (rolled back), vitest `learningReminder`, `weeklyProgressEmail`,
   `privacyWelcome`, `moduleCompletion`; UAT before/after crawls `~/banking-checks/student-journey-review/after6`.
 
