@@ -1,5 +1,8 @@
 # Attempt integrity: live retries on UAT
 
+> **PROD status 2026-12-09:** code and DDL deployed with `INTEGRITY_CHECK_MODE` unset (off). Mari Selvam reported Kushal's approval
+> and QA sign-off in the Prod Deployment session. Turning it to `live` on PROD is a separate step.
+>
 > **HOLD — PROD requires separate approval.** Kushal approved UAT promotion on
 > 2026-10-30 and then explicitly requested working live behavior for QA: “Not shadow
 > mode, it will be tested by QAs so it should be working.” This releases the classifier,

@@ -44,6 +44,17 @@ Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive
 
 **Deploying to PROD now** = the v2 release workflow (below, *Release workflow*), not `autodeploy.sh` on 140.245.25.134.
 
+**Second v2 hotfix (2026-12-09, Sprint 44, Mari Selvam)** — branch `release-v2.44-hotfix-1` (first of the `release-v2.<sprint>[-hotfix-N]` series),
+merged into `v2-release`, released with `v2_release.py deploy`. LIVE: admin-node 784ac9fa, student-node 38e51fe3, institute-node b667567f,
+corporate-node 1e925086, form-data-normalization 5e9fbf94, fast-api 8cc0833d, corporate-react-v2 76c032e5, assessment-react-v2 b90bbe94,
+call-interview ba3817b7 (branch `release-v2.44-hotfix-1-oncall`; hand-built, not in `services.txt`). NOT released: institute-react-v2 (bundle check
+hit `institute.v2` in a **comment** of its Vault `.env.prod` — the check scans comments too), student-react and LMS v2 (held after that failure).
+- fast-api `/ai-interview/{generate-question,score-turn,score-final}` are now internal-only on PROD; call-interview sends `ENGINE_SERVICE_TOKEN`
+  (Vault `pl-v2-svc-call-interview`, same value as `SYSTEMJWT`).
+- Attempt integrity code and DDL are on PROD but **off**: no `INTEGRITY_*` keys in `pl-v2-svc-student-node`. Roles v2 now holds applicants without a CV.
+- DB: 6 scripts (attempt integrity x2, normalization notify, cron_config.settings + `aptitude_topup` ON cap 200/day, trainings x2).
+- Deferred: Talent search DDL + worker + gateway tasks, master-data dedup + unique indexes, assessment-react (empty `pl-v2-build-env-assessment-react`).
+
 **First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
 `deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,
 token from DEV `~/.git-credentials`; the DEV `gh` accounts get 403/404 on this repo's Actions). Live now: auth-node `7d236352`,
