@@ -446,12 +446,15 @@ editor — `useIsCollegeStudent`); Corporate, Trainer and Corporate Candidate jo
   no textbook). Generating them is a paid AI run, awaiting a decision.
 - Tests: `supabase/tests/college-student-journey.sql`, `topic-rls-parity.sql`; perf kit `~/banking-checks/student-journey/perf.cjs`.
 
-## College faculty journey — UAT `710237735`…`b8916d6e9` (9 December 2026), PROD pending
+## College faculty journey — UAT `710237735`…`b8916d6e9`, PROD `v1.1.110` `353e7bce5` (9 December 2026)
 
 From the faculty journey audit (Reema, RGCMS). Applies to **college-only staff** (`isCollegeOnlyStaff`: account role
 `teacher` at a college org, not admin — college faculty accounts also carry `trainer`). Corporate trainers are unchanged.
 Migrations `20261209150000_college_faculty_journey.sql` + `20261209160000_college_faculty_student_guard_fix.sql`
-(DB-Scripts `ce3bac3`, PROD pending). Tests: `supabase/tests/college-faculty-journey.sql`, `src/test/collegeFacultyJourney.test.tsx`;
+(DB-Scripts `ce3bac3` + `94a518b`, applied DEV/UAT/PROD). PROD backup `/data/backups/prod-college-faculty-20261209T094617Z`.
+PROD notes: PROD has no quick-syllabus columns, so `course_file`/`faculty_course_readiness` read `syllabus_url` via `to_jsonb(o)`;
+PROD's course page keeps its flat tab row (Overview & course file first, Tests (CIA) added) instead of UAT's grouped areas;
+PROD's ProtectedRoute has no return path, so a signed-out student opening `/attend/<code>` lands on /login and must reopen the link. Tests: `supabase/tests/college-faculty-journey.sql`, `src/test/collegeFacultyJourney.test.tsx`;
 live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-cleanup.sql`).
 
 - **Faculty Portal console:** header "Faculty Portal" with no plan/track badges or Domain/Tech banner; "Student" wording;
