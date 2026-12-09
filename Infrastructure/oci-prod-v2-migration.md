@@ -294,3 +294,17 @@ v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes)
 - Backups: manual OCI backup `old-prod-final-before-retire-20261207` (365 days); old LiteLLM `pg_dumpall` in `pl-prod-db-archive/old-prod-retire-20261207/`.
 
 **Phase 1 (pause, reversible):** after the medverse Route 53 change — scale old OKE node pool to 0, stop `pl-prod-pg16`, `Pl-Prod-Builder`, `Pl-Prod-Static-Website-v2`; watch ~7 days. **Phase 2 (delete):** cluster + LB, DB system (final backup kept), builder, static-v2, volumes; remove A records → 152.67.29.77 from `prod.pluginlive.com`; drop `prod_pluginlive_v2_old` + `./rollback.sh remove` in v2; update CLAUDE.md.
+## Oli "Prod Deployment" agent on v2 (2026-12-09)
+The OliBot Prod Deployment agent (`~/whatsapp-engineer/agents/prod-deployment/`, commit `e47467f`) now targets PROD v2 only;
+the old-PROD steps (builder `140.245.25.134`, `autodeploy*.sh`, configmaps, old DB) are removed and forbidden. Every PROD
+action goes through `v2_release.py` (DEV):
+`live` (image on PROD → source ref/commit) · `guard <ref> <svcs>` (git cherry: every commit live on PROD must be in the ref;
+blocks the 12-04 stale-`v2-release` mistake — on 12-09 it correctly blocked student-react from `v2-release`, 6 live commits
+missing) · `deploy <ref> <svcs> [--dry-run]` (guard → runner start → `v2-release.sh` per service, backends first, stop at first
+failure → image tags committed to `release-v2` → runner stop; Slack #infrahub with `INFRAHUB_SLACK_TOKEN`; logs
+`~/v2-release-logs/`) · `rollback` · `env-show` / `env-set … --yes` (Vault with backup, waits for the new version, force-sync,
+restart, verify in pod, workers recreated) · `sql <file> --yes` (one transaction, plproduction, v2 DB).
+Verified 12-09: `live` (22 services), `guard`, `env-show`, dry runs of `env-set`/`sql`, and `deploy v2-release institute-node --dry-run`
+(build + push, no deploy, runner started and stopped). Branch model: new `release-vX.Y[-hotfix-N]` (hotfix from the live
+commit, release from UAT) is merged into each repo's `v2-release`, which is what gets deployed. DB-Scripts "PROD — pending"
+headers are checked against the v2 DB before being listed (many are stale).
