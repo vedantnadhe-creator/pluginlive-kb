@@ -54,6 +54,13 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
   Cron on the PROD VM: `0 4 * * 1 … /opt/banking-sb/corporate-reminders-weekly.sh`, log `~/logs/corporate-reminders.log`.
   First run Monday 14 Dec 2026; dry run on release day: 79 candidates with modules, 59 reminders, 20 all done. Email provider
   `pluginlive_relay`. `/opt/banking-sb/sql/05_sensitive_columns.sql` has the same reminder-table revokes as UAT.
+- **Backfill on learning time (PROD 9 Dec 2026, approved by Kushal).** Of 35 corporate candidates with browser-"completed"
+  modules, certificates were issued where server-recorded time (`learning_time_event`, not the browser-written
+  `student_usage_daily`) reached the module's `learning_minutes`: 8 Bank of America candidates on "US Banking & Mortgage
+  Operations" (60 min), `PL-BANKIN101-2026-000001`–`000008`. Their `module_completion.progress_snapshot` has
+  `basis: learning_time`. Held: Srushti Garala (65 min but 0/5 topics read). All other "completions" had little or no
+  recorded time (TNS India, Pluginlive, Unity Bank: zero). Before issuing, the certificate chip was fixed to say
+  "Assessment Passed" only when passed (UAT `e65face6c`, PROD `v1.1.112` `35447e01a`); these certificates show e.g. "Assessment 0/1".
 - **Checks:** `supabase/tests/corporate-reminders.sql` (rolled back), vitest `learningReminder`, `weeklyProgressEmail`,
   `privacyWelcome`, `moduleCompletion`; UAT before/after crawls `~/banking-checks/student-journey-review/after6`.
 
