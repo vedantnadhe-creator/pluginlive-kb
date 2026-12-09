@@ -56,7 +56,10 @@ institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), 
 - DB: 6 scripts (attempt integrity x2, normalization notify, cron_config.settings + `aptitude_topup` ON cap 200/day, trainings x2).
 - assessment-react 28764e2f LIVE 2026-12-09 17:16Z (attempt-integrity retry label). Its Vault build env was not empty, it held `*.v2` hosts on `export` lines (`env-show`
   and `env-set` only match `^KEY=`); hosts switched to live, all 12 values in the live bundle verified equal.
-- Deferred: Talent search DDL + worker + gateway tasks (files ready `~/pd-talent-20261209`), master-data dedup + unique indexes (plan ready `~/pd-dedup-20261209/final`).
+- Later the same night: master-data dedup (`master-data-dedup.md`) and Talent search (`talent-search.md`) applied on PROD.
+- Gateway: helm values for `litellm` were older than live (`pl_decisions.py`, 12-04); synced. Diff the rendered ConfigMap against live before any `helm upgrade litellm`.
+- **OPEN, deadline 2026-12-22:** Chroma Cloud is read-only since 2026-12-07 and shuts down on 12-22. fast-api `POST /aptitude/generate-questions` returns 500, so no new aptitude
+  questions (admin-node `aptitude_gen` cron and `aptitude_topup`). Code: `utils/chroma_connection.py`, `utils/chroma_manager.py`, `routers/aptitude.py`.
 
 **First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
 `deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,

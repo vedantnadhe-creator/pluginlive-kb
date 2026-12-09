@@ -1,9 +1,14 @@
 # Talent search and student versions
 
 Ranked candidate search over a separate `talent` schema, plus a full version history of each
-student profile. Live on DEV and UAT, PROD pending. Backend only: no product screen uses it yet.
+student profile. Live on DEV, UAT and (2026-12-09) PROD. Backend only: no product screen uses it yet.
 The only UI is the test page `/talent-search` on `dev.pluginlive.com` (masked PROD copy) and
 `uat.pluginlive.com` (real UAT data), behind basic auth.
+
+**PROD (2026-12-09):** worker `pl-v2-form-data-normalization-talent-worker-1` on pl-v2-app (in `services.txt`, so releases roll it), tasks `pl/talent-*` on the v2 gateway, 113,598
+students and baseline versions filled (615 MB). `/api/talent` is limited to the internal network by Ingress `form-data-normalization-talent-internal`, because PROD has no
+`API_SECRET_KEY` in Vault and uses the default in `config/settings.py`. Set a real key (here and in its callers, e.g. corporate-node) before opening it. "Who changed it" is empty on PROD:
+the student-node part was reverted in v1.43.
 
 ## What it never changes
 

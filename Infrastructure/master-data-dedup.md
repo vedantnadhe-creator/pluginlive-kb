@@ -6,7 +6,7 @@ Masters: skills (`student.skills`), departments (`institute.streams`), degrees, 
 
 Two names are the same master when their **key** matches: lower case, everything but letters and digits removed ("B.E." = "BE", "Computer  Science" = "computer science"). Skills also keep `+` and `#`, so C, C++ and C# stay apart. Cities add the state. Different words stay different ("Civil" ≠ "Civil Engineering", "&" ≠ "and").
 
-## Clean-up (DEV + UAT 2026-11-27, PROD pending)
+## Clean-up (DEV + UAT 2026-11-27, PROD 2026-12-09)
 
 `~/scripts/master_dedup` (UAT copies in `~/master_dedup` on the UAT box):
 
@@ -15,7 +15,7 @@ Two names are the same master when their **key** matches: lower case, everything
 - `repoint_snapshots.py [--apply]` re-points `role_application_*` snapshot values from merged ids to survivors (the 11-27 run skipped them; fixed 2026-12-01: UAT 530 rows, DEV 185). The snapshots are what role lists and filters read when `APPLIED_SNAPSHOT_READS=true`. `master_dedup.py` now includes these tables.
 - Gotchas: run the scans in a dedicated container, because the UAT worker was restarted mid-scan; on UAT this took about 13 min per master. `candidate_ingestion_schema.export_jobs` times out and is treated as history.
 
-## Prevention (DEV + UAT 2026-12-01, PROD pending)
+## Prevention (DEV + UAT 2026-12-01, PROD 2026-12-09)
 
 - **Code:** every create path reuses the active row with the same key instead of inserting. Lookups prefer the active row, so a merged-away row is never chosen while its survivor exists.
   - institute-node `helpers/masterKey.js` (`findByNameKey`): `Degree/Stream/SpecialisationMaster/domain.create`, `Specialisation.create`, `getSingleDegreeByName`, `getSingleStreamByName`, `getSingleSpecialisationByName`. `getSingleStreamByName` never matched before (the value was quoted into a literal), so create-full minted a new stream per upload.
@@ -24,14 +24,17 @@ Two names are the same master when their **key** matches: lower case, everything
 - **DB safety net:** unique partial indexes `*_active_name_key_uq` on the key for active rows (DB-Scripts "Master Data Dedup"). A racing insert fails; `findOrCreateSkill` re-reads.
 - Commits: institute-node DEV `48e7041` / UAT `561fa3d`; student-node DEV `7bf6d4cc`, `4d295d7b` / UAT `e62f215a`; corporate-node DEV `92b7ac0b` / UAT `6ca2be73`.
 
-## PROD plan (read-only, 2026-12-09, not applied)
+## PROD: applied 2026-12-09 18:51-18:55 UTC
 
-`~/pd-dedup-20261209`: `fast.py` finds the tables holding ids in one pass, then runs the stock planner (about 25 min in all). 819 duplicates: skills 570, streams 129,
-designations 54, functions 44, specialisations 12, industries 8, cities 2; cascade 92 degree-stream links and 465 campus courses.
-- **The key is too loose for some skills:** R / R², C / C--, PLC / PL/C, occam / occam-π share a key but are different. Kept apart in `final/plan.json`; they need renaming
-  (`final/00_skill_renames.sql`) before the unique index. UAT and DEV merged them on 11-27.
-- **PROD-only trigger `update_job_roles_trigger`** (not on UAT) rebuilds `eligibility_criteria` / `domain_ids` on every update of a CORPORATE role and logs it. The merge touches 670 such
-  roles; a read-only rebuild matches 653 exactly and changes only specialisations on 17. Disable it inside the merge transaction.
+819 masters merged (skills 570, streams 129, designations 54, functions 44, specialisations 12, industries 8, cities 2) plus 92 degree-stream links and 465 courses; 8 unique
+indexes valid. Checked: 30,547 changed values equal old value with ids mapped, no reference to a merged id left, role eligibility unchanged. Run ids 20261209T185131Z, 20261209T185312Z; changed rows in
+`master_dedup_bk`; full OCI backup `pre-dedup-talent-20261209` (30 days). Plan and corrected list: `~/pd-dedup-20261209`.
+- **Loose key:** R / R², C / C--, PLC / PL/C, occam / occam-π share a key but are different skills. On PROD they were kept apart by renaming (R-squared, C-minus-minus,
+  PL/C (Cornell PL/I), occam-pi). UAT and DEV merged them on 11-27.
+- **`update_job_roles_trigger`** exists on PROD only and rebuilds a role's eligibility on every update: it is disabled inside each merge transaction (`apply_fast.py`).
+- **Tool rewritten** (`~/scripts/master_dedup/master_dedup.py`, old copy `.bak-20261209`): one pass per column and every merged id checked. In rehearsal the old one held locks
+  for 16 min, then rolled back because a row changed after the plan. `plan_fast.py` scans once; `verify_rows.py` and `check.py` verify. Rehearse on a restored copy first.
+- `search_engine.mv_skills` is not on the twice-daily refresh: run `search_engine.refresh_one('mv_skills')` after a merge.
 
 ## PROD order
 
