@@ -102,3 +102,20 @@ Both deployments used `auto_deploy.sh` and built on the target environment. This
 Validation: **76 targeted tests passed on both release trees**. Live UAT reproduced the original disabled-button/no-message failure, then passed eight checks after deployment; PROD passed seven corresponding checks. These cover the exact Swaminarayan selection on UAT, complete-address Dean creation through the real form, persisted faculty/trainer authority and `Dean` appointment, no student record for staff, profile editing, visible invalid-name/mobile/email feedback, browser/API errors and cleanup. Native form/mobile screenshots and JSON evidence are in `/home/ubuntu/banking-checks/create-user-validation-20261123/`. UAT TypeScript retains the prior 24 errors with no new diagnostics.
 
 All temporary QA actors, Dean users, staff/role/appointment/consent records, test institutes and test locations were deleted. Welcome emails used reserved `.invalid` test addresses. The person shown in the user's screenshot was not created during testing; the admin can refresh the page and submit their form normally.
+
+## Admin journey → Users → All Users filters — UAT `8edea4e79`, PROD `v1.1.113` `ce9fcedf0` (9 December 2026)
+`src/components/pil-admin/UserManagement.tsx` (route `/journey/admin?tab=users`) filters the learner roster by:
+- **Search** — candidate name, email, UID (and batch ID).
+- **Batch ID** — distinct `students.metadata->>batch_id`.
+- **Role** — the learner's app roles (`user_roles`).
+- **Plan** — the *effective* plan tier (Free / Beginner / Advanced / Enterprise): `private.effective_plan(user_id)` for
+  signed-up learners; for never-signed-in rows the higher of `students.subscription_tier` and the organisation's plan tier;
+  Free when neither is set.
+- **Institute or Corporate** — `institutes.organization_type` (Institutes / Corporates / No organisation); the
+  organisation-name list then narrows to that type.
+- **Location**, **Status** (active / inactive / rejected, from `students.status`), plus the older Department, Degree,
+  Age group and AI path filters. **Clear filters (n)** resets all; Export / select-all / Generate AI Path use the filtered list.
+
+Role, plan and organisation type come from one admin-only RPC `public.admin_user_directory_meta()` (migration
+`20261209140000`, function-only; 42501 for non-admins; ~0.17 s for 2,327 learners on PROD). Until it loads, the Role,
+Plan and Institute-or-Corporate selects are disabled. Test: `src/test/adminRosterPagination.test.tsx`.
