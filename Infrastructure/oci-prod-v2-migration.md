@@ -52,7 +52,7 @@ institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), 
 `.env.prod` copied into the image — institute-react-v2 was blocked once by `institute.v2` in a comment.
 - fast-api `/ai-interview/{generate-question,score-turn,score-final}` are now internal-only on PROD; call-interview sends `ENGINE_SERVICE_TOKEN`
   (Vault `pl-v2-svc-call-interview`, same value as `SYSTEMJWT`).
-- Attempt integrity code and DDL are on PROD but **off**: no `INTEGRITY_*` keys in `pl-v2-svc-student-node`. Roles v2 now holds applicants without a CV.
+- Attempt integrity is **live** on PROD since 2026-12-09T17:01Z (`INTEGRITY_*` + `EMAIL_ENDPOINT` in `pl-v2-svc-student-node` and its worker). Roles v2 now holds applicants without a CV.
 - DB: 6 scripts (attempt integrity x2, normalization notify, cron_config.settings + `aptitude_topup` ON cap 200/day, trainings x2).
 - Deferred: Talent search DDL + worker + gateway tasks, master-data dedup + unique indexes, assessment-react (empty `pl-v2-build-env-assessment-react`).
 

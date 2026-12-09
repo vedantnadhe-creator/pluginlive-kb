@@ -1,7 +1,12 @@
-# Attempt integrity: live retries on UAT
+# Attempt integrity: live retries on UAT and PROD
 
-> **PROD status 2026-12-09:** code and DDL deployed with `INTEGRITY_CHECK_MODE` unset (off). Mari Selvam reported Kushal's approval
-> and QA sign-off in the Prod Deployment session. Turning it to `live` on PROD is a separate step.
+> **LIVE ON PROD from 2026-12-09T17:01:00Z** (Sprint 44 hotfix). Turned on at Mari Selvam's request, who reported Kushal's approval and QA
+> sign-off. PROD Vault `pl-v2-svc-student-node` + `-worker`: `INTEGRITY_CHECK_MODE=live`, `INTEGRITY_LIVE_SINCE=2026-12-09T17:01:00Z` (keep on
+> future deploys), `INTEGRITY_STUDENT_URL=https://assessment.pluginlive.com/assessment`, `EMAIL_ENDPOINT=https://mail-relay.v2.pluginlive.com/send-email`
+> (mail key = existing `AUTH_KEY`). Read-only replay of the previous 14 days on PROD: 261 in-scope attempts, 5 retries (3 drop-offs, 1 no speech,
+> 1 our STT miss), speech check working. Assessment-React's retry label (`f4af526`) is NOT on PROD: candidates see a normal "Take Assessment" card.
+>
+> The hold below is history (it applied until 2026-12-09).
 >
 > **HOLD — PROD requires separate approval.** Kushal approved UAT promotion on
 > 2026-10-30 and then explicitly requested working live behavior for QA: “Not shadow
