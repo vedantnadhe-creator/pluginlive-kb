@@ -445,3 +445,34 @@ editor — `useIsCollegeStudent`); Corporate, Trainer and Corporate Candidate jo
   generated (SRM 11,850 syllabus topics / 436 courses, RGCMS 408 / 18 + 75 offerings without a build course, Thakur 146,
   no textbook). Generating them is a paid AI run, awaiting a decision.
 - Tests: `supabase/tests/college-student-journey.sql`, `topic-rls-parity.sql`; perf kit `~/banking-checks/student-journey/perf.cjs`.
+
+## College faculty journey — UAT `710237735`…`b8916d6e9` (9 December 2026), PROD pending
+
+From the faculty journey audit (Reema, RGCMS). Applies to **college-only staff** (`isCollegeOnlyStaff`: account role
+`teacher` at a college org, not admin — college faculty accounts also carry `trainer`). Corporate trainers are unchanged.
+Migrations `20261209150000_college_faculty_journey.sql` + `20261209160000_college_faculty_student_guard_fix.sql`
+(DB-Scripts `ce3bac3`, PROD pending). Tests: `supabase/tests/college-faculty-journey.sql`, `src/test/collegeFacultyJourney.test.tsx`;
+live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-cleanup.sql`).
+
+- **Faculty Portal console:** header "Faculty Portal" with no plan/track badges or Domain/Tech banner; "Student" wording;
+  new **Marking** menu. Hidden for college faculty: Completion Funnel, Curriculum Insights, Coding Insights, module Question
+  Bank, Assessment Mapping (it rendered the same report as Assessment Reports). Foreign Language Practice only if they teach
+  a language course; Academic curriculum only for HOD / principal / academic admin.
+- **Own students only:** `my_college_student_ids()` = sections they teach + departments they head + mentees (leaders: whole
+  college). Scopes Candidate Progress/Engagement, Practice Analytics, usage report and Manage Students (Reema: 25, was 251;
+  usage report ~1 s, was 12–23 s). Trigger `students_college_faculty_guard` refuses direct client edits of other students (403).
+- **Course page:** opens on **Overview** (students, classes held, average attendance, waiting to mark, results status;
+  semester readiness: syllabus, timetable, COs, lesson plan; **Download course file** = printable HTML for NAAC/NBA from
+  `course_file()`). **Marks → Tests (CIA):** test from the past-paper bank, optionally one CO and/or Bloom's level (bank CSV
+  gained optional `co` and `bloom` columns); "Count in gradebook" adds a `test` grade component (graded attempt %).
+  Students sit tests under Exam prep.
+- **Marking:** `faculty_marking_queue()` — assignment submissions and test/mock papers waiting, oldest first; Mark opens the
+  course on that item and saving moves to the next paper. Today's "Waiting for you" links there.
+- **Today:** Semester readiness list (`faculty_course_readiness()`); "Take attendance" opens that course's attendance (today's
+  class opens itself).
+- **Class check-in:** in an attendance sheet, "Student check-in code" (6 chars, 10 min, `open_class_checkin`); students open
+  `/attend` (or `/attend/<code>`) and are marked present (`class_check_in`, own section only, never overwrites the teacher's
+  mark; unmarked default to absent while a check-in is open). Code + link only — no QR image (no QR library installed).
+- **Phone:** trainer console content column has `min-w-0`; Today, My Courses and course attendance fit 390 px.
+- Gaps left: no "nudge HOD" button for readiness gaps; platform-assessment manual grading stays in the Grading menu (not in
+  the Marking list).
