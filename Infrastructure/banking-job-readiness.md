@@ -6505,3 +6505,13 @@ checker rejects generic sales videos. Open: give domain/outcome words weight in 
   request with the 'steal' option" / "lock:sb-lms-auth-token was not released within 5000ms" aborting dashboard, org
   type, sidebar and learning-hours loads. GoTrue default refresh-token reuse interval (10 s) covers two-tab refreshes.
 - PROD backup `/data/backups/prod-v1-1-108-20261208T154023Z`.
+
+## Trainer assessment assignment, Mapping screen, cross-trainer proctoring, Robo Play return (UAT `ce7244fc2`, DEV `c5758fc36`, 10 December 2026; PROD pending)
+
+UI only, no migration.
+
+- **Assign candidates at any time**: Trainer → Create/Edit Assessment loads who is already assigned (ticked) and saves only the difference to `assessment_candidate_overrides` (`src/lib/assessmentAssignments.ts`). Before, assignments were written only when the assessment was first created. If the current list can't be read, the picker is replaced by a warning and saving leaves assignments alone.
+- **Assessment Mapping** (`tab=assessment-mapping`, `TrainerAssessmentMapping.tsx`) is its own screen: the trainer's own assessments, each with **Manage candidates**. **Grading** (`tab=grading`) keeps the reports view; both tabs used to render the same screen. Prefer Mapping to add candidates to a published assessment, because saving in Edit re-creates its questions.
+- **Proctoring Analytics**: a trainer can read their candidate's attempt but not another trainer's assessment (RLS), so those attempts used to be dropped. They now show as "Assessment set by another trainer" when the attempt has a proctoring verdict (Good / Average / Poor).
+- **Robo Play**: a run started from My Robo Play returns to the scenario's course step (`step=robo_play`); the voice end screen also offers My Robo Play.
+- Read-only live check: `~/banking-checks/lms-todo-20261210/ui-readonly.cjs`.
