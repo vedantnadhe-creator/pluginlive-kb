@@ -1,13 +1,14 @@
 # Banking LMS (LMS v1) — API Learning and Practice
 
 Tech Practice → **API Learning and Practice**: candidates build small FastAPI services against simulated partners and are
-graded by running their code. Live on UAT `d7b2a9477` (10 December 2026), all 9 library labs approved. **PROD: not deployed.**
+graded by running their code. Live on UAT `01fbc1e6c` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
 
 ## Who can use it
 - **Corporate candidates on Advanced or Enterprise** (`private.can_use_api_labs`: organisation type corporate + menu `api_lab`).
   Not college students or people without an organisation: no menu (not even locked) and the server refuses.
 - The menu is off in `menu_access_controls` and on through a `menu_access_overrides` row for `corporate`. To limit it to one
   company, remove that row and add one with the company's `institute_id`.
+- Staff = admins, and trainers whose `trainers.status` is approved (or who have no trainer row). They can try every lab; their results are not in the report.
 - Trainers and admins review and see reports: Trainer → Reports & Insights → API Labs; Admin → API Labs.
 
 ## What a candidate sees
@@ -17,17 +18,27 @@ graded by running their code. Live on UAT `d7b2a9477` (10 December 2026), all 9 
 3. **Steps:** the visible tests in order; each can be run alone (`test` action with `testKey`). Help on request: nudge → hint → worked example.
 4. **Solution:** opens after a pass (60). It writes `api_lab_solution_views`, and from then on `api_lab_save` stores nothing, so the score is final.
 5. **Phone:** read only.
+6. **Path:** All labs, API developer (labs to build) or API tester (first steps and testing labs). Kept in the browser (`api-lab-role`).
 
 ## Labs
-Nine in the library (72 tests, about 40% hidden): three starters (your first endpoint, check what comes in, ask another system), three Payments, three KYC.
-Source: `scripts/api-lab/labs.py`, `starters.py`, `lessons.py` (teaching text) → `build_seed.py` → seed migration.
+Seventeen in the library (140 tests, about 40% hidden). To build: three starters, three Payments, three KYC, and tokens, ownership and roles, two payments
+at the same moment, paging, contract first. To test: payments API, failures, access rules.
+Source: `scripts/api-lab/labs.py`, `starters.py`, `core_labs.py`, `testing_labs.py`, `lessons.py` (teaching text) → `build_seed.py` → seed migration.
 - A lab is `in_review` until a trainer or admin presses **Check the tests** (reference solution must score 100, flawed one
   must not) and **Approve and publish**. They can also send it back with a note or take it offline. Changed content must be checked again.
 - **Partner systems as data:** `api_labs.simulator_spec` = `{host: {routes: [{method, path, status, body, cases}]}}`, built by `stub()` in `harness.py`.
   `payment-network` and `kyc-vendor` stay in code because they remember things between calls.
 
+- **Same moment:** a step with `parallel: n` sends the request n times at once; check `count_status`. Calls to partner systems give other requests a turn, so races are real.
+
+## Testing labs (`api_labs.kind = 'testing'`)
+The learner writes Python test functions (`def test_x(api, partner):`). They run against the correct API (`api_lab_keys.api_code`) twice and against one copy per
+planted fault, in random order; the sandbox is not told which is which. Scenario specs: `{correct: true}`, `{min_tests: n}`, `{mutant: [[text, replacement]]}`.
+A fault counts as found when a test fails on it and all tests pass on the correct API. Each text must fit the API exactly once (`plantFault` throws otherwise).
+`api_lab_detail` sends no spec for these labs, and the harness removes the source before the learner's tests start. **Explore the API** calls the correct API.
+
 ## Labs made by the AI agent
-Trainer or admin → API Labs → **Create a lab with AI**. `api_lab_draft_start` opens a job; the browser calls the `api-lab-agent` function once per round (at most 4).
+Trainer or admin → API Labs → **Create a lab with AI**, for developers or for testers. `api_lab_draft_start` opens a job; the browser calls the `api-lab-agent` function once per round (at most 4).
 Each round: the model writes the whole lab (`pl/banking-api-lab-draft`), `checkDraft` checks the shape, then the correct, flawed and starter programs run against
 the tests. Problems go back to the model. A lab that passes is saved `in_review`; a person must approve it. Usually 2–3 rounds, 1–3 minutes. 10 jobs per person per day.
 - A trainer's lab has `audience = 'creator'`: only that trainer's candidates see it, and only that trainer and admins can review it. An admin's lab is for everyone.
@@ -67,7 +78,7 @@ After changing `functions-secrets.env`, recreate the functions container; `deplo
 UAT check: 20 runs at the same moment all passed, slowest 10.7 s.
 
 ## Checks
-`scripts/api-lab/verify.mjs`, `hostile.mjs`; `supabase/tests/api-learning-lab.sql`; `src/test/apiLearningLab.test.ts`; browser `~/banking-checks/api-lab/guided.cjs` (`AGENT=1` also creates, changes and approves an AI lab); `uat-users.cjs up|down` for temporary UAT accounts.
+`scripts/api-lab/verify.mjs`, `hostile.mjs`; `supabase/tests/api-learning-lab.sql`; `src/test/apiLearningLab.test.ts`; browser `~/banking-checks/api-lab/guided.cjs` and `step3.cjs` (`AGENT=1` also creates, changes and approves an AI lab); `uat-users.cjs up|down` for temporary UAT accounts.
 
 ## Not done yet (phase 2)
 JD readiness, API build questions in assessments (`coding`
