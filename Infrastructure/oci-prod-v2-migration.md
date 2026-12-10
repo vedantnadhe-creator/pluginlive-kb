@@ -58,12 +58,10 @@ institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), 
   and `env-set` only match `^KEY=`); hosts switched to live, all 12 values in the live bundle verified equal.
 - Later the same night: master-data dedup (`master-data-dedup.md`) and Talent search (`talent-search.md`) applied on PROD.
 - Gateway: helm values for `litellm` were older than live (`pl_decisions.py`, 12-04); synced. Diff the rendered ConfigMap against live before any `helm upgrade litellm`.
-- **OPEN, deadline 2026-12-22:** Chroma Cloud is read-only since 2026-12-07 and shuts down on 12-22. fast-api `POST /aptitude/generate-questions` returns 500, so no new aptitude
-  questions (admin-node `aptitude_gen` cron and `aptitude_topup`). Code: `utils/chroma_connection.py`, `utils/chroma_manager.py`, `routers/aptitude.py`.
-  Findings (2026-12-09, nothing changed yet): Chroma is only a duplicate check, questions live in `assessment.questions`. The check has been dead since about Jan 2026 (`text-embedding-004`
-  returns 404, errors are swallowed; 1,544 entries, newest PROD match 2025-12). The 500 comes from `Depends(get_chroma_collection)` in `/generate-questions`, used only for a log line.
-  Proposed: remove Chroma, check against `assessment.questions` with pg_trgm (installed on PROD, 0.1 s per question). 35 of 379 questions added Nov-Dec are ≥ 0.85 similar to an older one
-  with numbers masked. Private copy of the collection: `~/pd-chroma/` on DEV.
+- **PROD OPEN, deadline 2026-12-22:** Chroma Cloud is read-only since 2026-12-07 and shuts down on 12-22, so fast-api `POST /aptitude/generate-questions` returns 500 on PROD
+  (admin-node `aptitude_gen` cron and `aptitude_topup`; the cron was paused on 2026-12-10). Fixed on DEV (`3f832d3`) and UAT (`7ff6f83`) by removing Chroma from fast-api, see
+  `Assessment/aptitude.md` → *Duplicate check in question generation*. PROD needs that commit through the v2 release, then `aptitude_gen` switched back on in Manage Cron.
+  Private copy of the old collection: `~/pd-chroma/` on DEV.
 
 **First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
 `deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,

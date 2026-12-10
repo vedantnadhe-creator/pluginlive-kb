@@ -117,6 +117,17 @@ The duration/difficulty vectors are also shared by creation and adaptive regener
 
 The aptitude generation cron (`admin-node/script/generateAptitudeAssessment.js`) previously topped every subtopic×difficulty to a hardcoded **6**. It now reads a per-cell **`buffer_target`** from `aptitude_topic_band_config` (band cells, default 6), and applies a small **insurance floor (2)** to non-band cells so a future revert still has stock. **Editable from Question Manager without a redeploy** — see `manage-cron.md` (Manage Buffers). API: `GET/PUT /questionManager/generationTargets` (QM-JWT gated, target cap 500). Migration: DB-Scripts `Aptitude Config Revamp/20260717T180734Z__aptitude_band_buffer_target.sql`.
 
+### Duplicate check in question generation (DEV + UAT 2026-12-10; PROD pending)
+
+fast-api `POST /aptitude/generate-questions` (`routers/aptitude.py` → `QuestionGeneration/Aptitude/question_generator.py`) no longer uses Chroma or any outside store. A new question is compared
+only with the other questions of the **same run**: numbers, common names and cities are masked, and a word overlap above 0.7 rejects it. Nothing compares it with the existing bank in
+`assessment.questions` yet. Planned: `pg_trgm` similarity with numbers masked (35 of 379 questions added Nov-Dec 2026 were ≥ 0.85 similar to an older one).
+
+- Why: Chroma Cloud went read-only on 2026-12-07 (closes 2026-12-22) and opening the collection before generating made every request a 500. It only held a copy for the duplicate check, which had
+  been silently dead since about Jan 2026 because its embedding model (`text-embedding-004`) was retired.
+- Removed: `utils/chroma_connection.py`, `utils/chroma_manager.py`, `POST /aptitude/migrate-to-chroma`, the migration script. The `chromadb` package is still in `requirements.txt`; nothing imports it.
+- Also fixed: in runs above 25 questions a top-up round compared its new questions with themselves and rejected all of them.
+
 ### On-demand top-up for a short selection (DEV 2026-12-01 + UAT 2026-12-01; PROD pending)
 
 **Why:** a Roles v2 Start evaluation on PROD (2026-11-30, CRM Analyst) failed with *"The aptitude bank cannot build a 30-question paper from these topics"* — the band blueprint pinned 3 slots to Seating Arrangement · medium and the bank had 2 live. The generation cron only refills every 10 min and counts **unused** questions, so a single short cell could block a role.
