@@ -1,7 +1,7 @@
-# Banking LMS (LMS v1) — Candidate journey banner (Combined / Domain / Tech)
+# Banking LMS (LMS v1) — Journey banner (Combined / Domain / Tech): candidate, trainer, admin
 
 The banner with the Combined / Domain / Tech switch appears only on the menus it affects. Live on UAT `9a253ebbb` (9 December 2026).
-**PROD: not deployed.** Trainer and admin journeys still show their own banner on every menu.
+Trainer and admin consoles follow the same idea since UAT `b0ece10a7` (10 December 2026), see below. **PROD: not deployed.**
 
 | Menu in the candidate journey | What shows above it |
 |---|---|
@@ -18,3 +18,18 @@ The banner with the Combined / Domain / Tech switch appears only on the menus it
 - "Module progress" counts assigned modules and curriculum topics. It is hidden when nothing is assigned.
 - The sidebar's **Dashboard** is a separate page (`/dashboard`) without this banner. Journey pages with no menu of their own highlight Journey Workspace.
 - The shared `Progress` bar's unfilled part is yellow (`bg-secondary`), so 0% looks full. Pass `bg-muted` in `className`.
+
+## Trainer and admin consoles (UAT `b0ece10a7`, 10 December 2026)
+
+| Menu | What shows above it |
+|---|---|
+| Trainer Dashboard, Admin Overview | Full banner: title, explanation, switch. The trainer's three totals (candidates, progress, score) are here only |
+| Question Bank | Switch only |
+| Every other menu | Nothing. Assessment screens keep their own Combined / Domain / Tech tabs |
+| College staff and college screens | Nothing |
+
+- Rule: `consoleBannerFor` in `src/lib/journeyTrack.ts`; wording per audience in `JourneyTrackBanner.tsx` (`audience="trainer" | "admin"`).
+- The switch filters the Question Bank, the admin Overview totals and the starting tab of the assessment screens, and Domain hides the technical
+  menus. It never changes candidates or content. The header badge shows the current choice on every menu.
+- Menus without the banner carry a screen-reader heading with the menu name. The trainer header no longer overlaps on phones.
+- Check: `~/banking-checks/api-lab/banner-console.cjs` (14 checks, 60 menus; passes on UAT).
