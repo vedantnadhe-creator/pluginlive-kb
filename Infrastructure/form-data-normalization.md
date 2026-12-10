@@ -2297,3 +2297,11 @@ FDN DEV `f9a33fb`, UAT `1c7c20a`: `resolve_combined_department_specialisation` r
 - Any other lone value stays department-only. Agreed with product: a value is never copied into both fields.
 - A separate Specialisation question (or a specialisation from the model) always wins.
 UAT check: QA's candidates baresume2 (MBA, "Business Analytics") and formdata290 ("Human Resource / Management") now show Management / Business Analytics and Management / Human Resource, live and in the role snapshot.
+
+### A surname typed in both First and Last name is kept once (2026-12-10)
+
+FDN DEV `58026f0`, UAT `12da56f`, PROD `e33fe48` (`services/name_dedupe.py`, called in `workers/normalization_worker.py` right after `_seed_first_name_from_full_name`; test `tests/test_name_dedupe.py`). `drop_repeated_last_name` corrects the record before the candidate is created:
+- First "Lovepreet Singh", Last "Singh" becomes Lovepreet / Singh.
+- The full name in both fields ("Akash Singh" / "Akash Singh"), or in Last only ("Akash" / "Akash Singh"), becomes Akash / Singh.
+- Uncertain cases stay as typed: the same single word in both ("Ravi" / "Ravi") and partial overlaps.
+It applies to new applications only. The code runs in the worker, so all sibling containers must be on the new image.
