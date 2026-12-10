@@ -2,7 +2,7 @@
 
 **v2 is PROD.** Cut over on the night of 2026-12-01/02 (IST). All live `*.pluginlive.com` app/API hosts point at
 the v2 load balancer **130.210.5.156**. Old PROD (OKE behind 152.67.29.77, DB 10.0.6.104, builder 140.245.25.134) is
-**frozen with a maintenance page** and is the rollback baseline — do not deploy to it or unfreeze it.
+**frozen with a maintenance page** and was the rollback baseline — **deleted on 2026-12-10**, see *Old PROD retirement*.
 Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive/` (RUNBOOK.md); DEV logs `~/golive/logs/`.
 
 ## Go-live 2026-12-02 (what was done)
@@ -321,7 +321,23 @@ v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes)
 
 **NEVER delete volume `pl-prod-banking-data`** (LMS v1 PROD data, same compartment as the old `csi-*` volumes).
 
-**Phase 2 (delete) — not before 2026-12-17, needs separate approval.** First remove every DNS record still pointing to 152.67.29.77 (Route 53 `medverse`, `parser`; OCI DNS `llma-api.prod`, `grafana.prod`), then delete: cluster + LB, DB system (final backup kept), builder, static-v2, volumes; remove A records → 152.67.29.77 from `prod.pluginlive.com`; drop `prod_pluginlive_v2_old` + `./rollback.sh remove` in v2; update CLAUDE.md.
+**Phase 2 (delete) DONE 2026-12-10 11:00–11:35 IST** (Kushal approved, ahead of the planned 12-17). Deleted: OKE `Pl-Prod-OKS-Cluster` + node pool, load balancer, `Pl-Prod-Builder`, `Pl-Prod-Static-Website-v2`, 5 `csi-*` disks, PostgreSQL `pl-prod-pg16`, and 14 `*.prod` A records that pointed to 152.67.29.77. There is **no rollback to old PROD**. Live app/API hosts, LMS v1/v2 and `www` checked after each stage, all normal.
+
+**Where the old data is kept**
+| What | Where |
+|---|---|
+| Old DB, final state (frozen 12-02) | Bucket `pl-prod-db-archive/old-prod-retire-20261210/prod_pluginlive-pgdump-Fd.tar` (3.2 GB, sha256 `5fa2e30e…6f20a5`). Test-restored before deletion into `pgvector/pgvector:pg16`: 0 errors, all 563 tables match by row count. Restore: untar, create role `plproduction`, `pg_restore -j4 --no-owner --no-acl dump`. |
+| Same DB, OCI backup | `old-prod-final-before-retire-20261207` (365 days), still ACTIVE after the DB system was deleted |
+| Builder and static-v2 disks | Boot volume backups `old-prod-retired-{Pl-Prod-Builder,Pl-Prod-Static-Website-v2}-20261210` (72 + 9 GB, no expiry). The builder image holds the old PG13 backups, env files and release artefacts. |
+| Unlinked `csi-0f7a558f` disk | Volume backup `old-prod-retired-orphan-*-20261210` |
+| Cluster secrets/RBAC, commits never pushed from the builder | Same bucket folder: `old-cluster-secrets-and-rbac.json`, `unpushed-git-bundles.tar` (admin-react, assessment-react, search-service, student-node, admin-node) |
+| Manifests, IDs, DNS zone before the change | DEV `~/pl-v2-setup/old-prod-retire-20261210/` |
+
+**Still open**
+- **Route 53 (user): remove `medverse` and `parser`.** They still point to 152.67.29.77, which was released with the load balancer (OCI listed it as RESERVED, but it was managed by the load balancer), so someone else could be given that IP.
+- v2 DB clean-up at a quiet hour: `./rollback.sh remove` (306 capture triggers, 886 MB in schema `rb`), then drop `prod_pluginlive_v2_old` (13 GB). It takes short locks on live tables.
+- `Pl-Prod-Banking` iptables still allows SSH (port 22) from 140.245.25.134, which is no longer ours: remove that rule (live + `/etc/iptables/rules.v4`).
+- DevOps Control Center PROD panels have no data source (old Grafana/Prometheus/Loki history was deleted).
 ## Oli "Prod Deployment" agent on v2 (2026-12-09)
 The OliBot Prod Deployment agent (`~/whatsapp-engineer/agents/prod-deployment/`, commit `e47467f`) now targets PROD v2 only;
 the old-PROD steps (builder `140.245.25.134`, `autodeploy*.sh`, configmaps, old DB) are removed and forbidden. Every PROD
