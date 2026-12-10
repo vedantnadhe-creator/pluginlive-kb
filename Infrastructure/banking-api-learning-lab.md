@@ -1,12 +1,13 @@
 # Banking LMS (LMS v1) — API Learning and Practice
 
 Tech Practice → **API Learning and Practice**: candidates build small FastAPI services against simulated partners and are
-graded by running their code. Live on UAT `0705632fb` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
+graded by running their code. Live on UAT `0705632fb` (10 December 2026), all 17 library labs approved. **Live on PROD v1.1.119** (`ea0031a52`, 10 December 2026) with all 17 labs approved, but the
+menu is **switched off for every plan** there until the go-ahead: Admin → Plan Menu Access → Applies to: Corporate → API Learning and Practice → tick Advanced and Enterprise (41 candidates). Staff can already open the labs.
 
 ## Who can use it
 - **The plan decides, for every kind of organisation** (`private.can_use_api_labs` = menu `api_lab` + account active). There is no
   corporate-only rule in the code any more (migration `20261210130000_api_lab_plans_decide`).
-- Change it in Admin → Plan Menu Access (`menu_access_overrides`). Today one row exists: corporate → Advanced and Enterprise. Colleges have no row,
+- Change it in Admin → Plan Menu Access (`menu_access_overrides`). One row exists: corporate → Advanced and Enterprise (on PROD the same row with both off for now). Colleges have no row,
   so their students have no labs. To give labs to one organisation, add a row for that institute (`institute_id` set, `organization_type` empty).
   A college student then finds the labs under Practice.
 - Without the plan there is no menu, the page says the labs are not part of the plan, and they cannot be assigned.
@@ -84,10 +85,15 @@ Needs `fastapi==0.115.6`, `pydantic==2.10.4`, `httpx==0.28.1`: build `infra/code
 |---|---|
 | DEV | `lms-code-runner` `172.17.0.1:9091` (test only; the DEV functions are not wired to it) |
 | UAT | `lms-code-runner:api-lab-1` `172.17.0.1:9091`, 1 GB / 1 CPU, own key in `~/banking-sb/functions-secrets.env`. The whole LMS uses it since 9 December; platform assessments stay on `code-runner` `:9090`. Back-out: restore `functions-secrets.env.pre-api-lab` and recreate `functions`. |
-| PROD | `banking-sb-code-runner` (v1.3.0) **has no FastAPI yet**: rebuild it before the PROD release |
+| PROD | `banking-sb-code-runner` runs `lms-code-runner:api-lab-1` since v1.1.119, built on the PROD box from `infra/code-runner-api-lab/Dockerfile` on `pl-code-runner:v1.3.0` (not in a registry: rebuild it there if the box is replaced). Set in `/opt/banking-sb/docker-compose.override.yml`. |
 
 After changing `functions-secrets.env`, recreate the functions container; `deploy.sh` only restarts it.
 UAT check: 20 runs at the same moment all passed, slowest 10.7 s.
+
+## PROD release notes (v1.1.119)
+- Gateway tasks `pl/banking-api-lab-draft` and `pl/banking-api-lab-explain` are on the v2 gateway and on the key `banking-app-prod-v2`; the functions use the `global` provider row, so there is no `api-lab-agent` row on PROD.
+- New npm packages (CodeMirror): the release builds with its own `npm ci` and then replaces `/opt/banking/app/node_modules`.
+- Snapshot `/data/backups/prod-v1119-20261210T162830Z` (web, functions, runner setting, database). To hide the labs quickly, switch the plans off; nothing else is needed.
 
 ## Checks
 `scripts/api-lab/verify.mjs`, `hostile.mjs`; `supabase/tests/api-learning-lab.sql`; `src/test/apiLearningLab.test.ts`; browser `~/banking-checks/api-lab/guided.cjs` , `step3.cjs` and `step4.cjs` (`AGENT=1` also creates, changes and approves an AI lab); `uat-users.cjs up|down` for temporary UAT accounts.
