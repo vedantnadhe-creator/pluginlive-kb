@@ -6506,7 +6506,9 @@ checker rejects generic sales videos. Open: give domain/outcome words weight in 
   type, sidebar and learning-hours loads. GoTrue default refresh-token reuse interval (10 s) covers two-tab refreshes.
 - PROD backup `/data/backups/prod-v1-1-108-20261208T154023Z`.
 
-## Trainer assessment assignment, Mapping screen, cross-trainer proctoring, Robo Play return (UAT `ce7244fc2`, DEV `c5758fc36`, 10 December 2026; PROD pending)
+## Trainer assessment assignment, Mapping screen, cross-trainer proctoring, Robo Play return (UAT `ce7244fc2`, DEV `c5758fc36`, PROD v1.1.118 `1a8e9882f`, 10 December 2026)
+
+PROD's voice brief and live pages are the older ones (no student LMS hooks), so v1.1.118 adds the `?return=` path to them directly (`safeNextPath` in `src/lib/journeyLinks.ts`; UAT has it in `studentHome.ts`). Rollback: `/data/backups/prod-v1118-20261210T123159Z`.
 
 UI only, no migration.
 
