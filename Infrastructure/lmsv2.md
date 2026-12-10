@@ -251,6 +251,23 @@ tables `learning_reuse_bank` (questions) + `learning_reuse_exposures` (who got w
 - Live check (two throw-away learners, cleans up): `node ~/lmsv2-checks/learning-reuse-20261204/live.cjs dev|uat`.
 - Before this, on DEV only 50 of 1,111 banked questions (4.5%) had ever reached a second learner (revision lock + chapter hash).
 
+## Session loss, YouTube player and account menu (DEV + UAT 2026-12-10, PROD pending)
+
+DEV `67f91031c`, UAT `f8c1f5439` (cherry-pick). Frontend only, no migration.
+
+- **Session cleared by the portal:** the learner LMS shares its origin with student-react, which runs `localStorage.clear()`
+  on its own logout and session timeout. That removes the LMS sign-in without any auth event, so reads ran signed out and
+  came back empty ("No courses yet"). `AuthContext.verifyCurrentSession` (every 60 s, and when the tab becomes visible) now
+  signs the tab out when the session is missing (`AuthSessionMissingError`, status 400) as well as on a 401, which leads to
+  `auth.<env>.pluginlive.com`. Network errors do not sign anyone out. Applies to admins and trainers too.
+- **YouTube in the student LMS:** every embed goes through `src/student-lms/YouTubeFrame.tsx`, an iframe sandboxed without
+  `allow-popups` / `allow-top-navigation`. YouTube still draws its suggested videos (no player setting removes them), but
+  those links and "Watch on YouTube" do nothing. The YouTube API attaches to this frame for watch progress.
+- **Account menu:** shows "Signed in as <email>" (mobile number for accounts without an email) above Log out. There is no
+  Profile entry (removed 2026-12-03 on request).
+- **Check:** `node ~/lmsv2-setup/checks/session-video-email.cjs <email> dev|uat [course path] [inject]` on the DEV box. It
+  signs in as that learner, which ends the account's other sessions.
+
 ## PROD on the PluginLive hosts (2026-11-18, release-v1.43)
 
 Same layout as DEV/UAT, but the PluginLive hosts are served by the PROD K8s ingress and LMS v2 runs on the
