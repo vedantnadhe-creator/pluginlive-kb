@@ -1,988 +1,1176 @@
 {
-  "version": 1,
   "tasks": {
-    "pl/interview-probe": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 6,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-must-ask": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 6,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-final-score": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "low"
-      },
-      "modality": "text"
-    },
-    "pl/interview-turn-score": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 30,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-setup": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-romanize": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 12,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-phone": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 12,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-repeat-check": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 6,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-listener": {
-      "primary": "gemini-2.5-pro",
-      "fallbacks": [
-        "gemini-3.8-flash",
-        "gemini-2.5-flash"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-2.5-pro": null,
-        "gemini-3.8-flash": "low",
-        "gemini-2.5-flash": "disable"
-      },
-      "modality": "audio"
-    },
-    "pl/reading-audio": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gemini-2.5-flash"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gemini-2.5-flash": "disable"
-      },
-      "modality": "audio"
-    },
-    "pl/reading-gaze": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 30,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
     "pl/aptitude-generation": {
-      "primary": "gemini-3.8-flash",
       "fallbacks": [
         "gpt-5.4-mini"
       ],
-      "timeout": 120,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
         "gemini-3.8-flash": "low",
         "gpt-5.4-mini": "low"
       },
-      "modality": "text"
-    },
-    "pl/communication-generation": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
       "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/hinglish-generation": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/role-generation": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/communication-score": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/role-score": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/resume-match": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/cv-parse": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/jd-parse": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/normalization": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/entity-match": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/column-map": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/entity-disambiguation": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/pincode-resolution": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/query-rewrite": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-screening": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-guidance": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-probe": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-stage-decision": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-diagnosis": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-jd-generation": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-jd-parse": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-assessment-settings": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-workflow": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/assistant-guide": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/assistant-chat": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "low"
-      },
-      "modality": "text"
-    },
-    "pl/corporate-web-search": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gemini-2.5-flash"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gemini-2.5-flash": "disable"
-      },
-      "modality": "grounding"
-    },
-    "pl/assessment-image": {
-      "primary": "gemini-2.5-flash-image",
-      "fallbacks": [],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {},
-      "modality": "image"
-    },
-    "pl/role-transcription": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gemini-2.5-flash"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gemini-2.5-flash": "disable"
-      },
-      "modality": "audio"
+      "timeout": 120
     },
     "pl/aptitude-validation": {
-      "primary": "gpt-5.4-mini",
       "fallbacks": [
         "gpt-6-luna",
         "gemini-3.8-flash"
       ],
-      "timeout": 120,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gpt-5.4-mini",
       "reasoning": {
+        "gemini-3.8-flash": "low",
         "gpt-5.4-mini": "low",
-        "gpt-6-luna": "low",
-        "gemini-3.8-flash": "low"
+        "gpt-6-luna": "low"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 120
     },
-    "pl/interview-skeleton": {
-      "primary": "gemini-3.8-flash",
+    "pl/assessment-image": {
+      "fallbacks": [],
+      "modality": "image",
+      "primary": "gemini-2.5-flash-image",
+      "reasoning": {},
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/assistant-chat": {
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 120,
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "low"
+      },
       "retries": 0,
+      "timeout": 60
+    },
+    "pl/assistant-guide": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
         "gemini-3.8-flash": "low",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
-    },
-    "pl/interview-slot": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
       "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/interview-v2-score": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
+      "timeout": 60
     },
     "pl/banking-curriculum": {
-      "primary": "gemini-2.5-flash",
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 120,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
       "reasoning": {
         "gemini-2.5-flash": "disable",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/banking-doc-tutor": {
+      "fallbacks": [
+        "gemini-3-flash-preview",
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 35
+    },
+    "pl/banking-lesson-diagrams": {
+      "fallbacks": [
+        "gemini-3-flash-preview",
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/banking-simulation": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gpt-6-luna",
+      "reasoning": {
+        "gpt-5.4-mini": "none",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 20
+    },
+    "pl/banking-starter-lesson": {
+      "fallbacks": [
+        "gemini-3-flash-preview",
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 70
     },
     "pl/banking-topic-content": {
-      "primary": "gemini-3-flash-preview",
       "fallbacks": [
         "gemini-3.8-flash"
       ],
-      "timeout": 60,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
       "reasoning": {
         "gemini-3-flash-preview": "low",
         "gemini-3.8-flash": "medium"
       },
-      "modality": "text"
-    },
-    "pl/sim-persona-turn": {
-      "primary": "gpt-5.4-mini",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 12,
       "retries": 0,
-      "reasoning": {
-        "gpt-5.4-mini": "none",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/corp-workflow-design": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
-      "timeout": 90
-    },
-    "pl/corp-stage-prefill": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
-      "timeout": 60
-    },
-    "pl/corp-assessment-paper": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
-      "timeout": 120
-    },
-    "pl/corp-interview-guidance": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
-      "timeout": 60
-    },
-    "pl/corp-apply-autofill": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
-      "timeout": 60
-    },
-    "pl/corp-resume-contact": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text",
       "timeout": 60
     },
     "pl/banking-video-check": {
-      "primary": "gemini-2.5-flash",
       "fallbacks": [
         "gemini-3.8-flash"
       ],
-      "timeout": 120,
-      "retries": 0,
+      "modality": "audio",
+      "primary": "gemini-2.5-flash",
       "reasoning": {
         "gemini-2.5-flash": "disable",
         "gemini-3.8-flash": "low"
       },
-      "modality": "audio"
-    },
-    "pl/talent-classify": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
       "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/talent-search": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 20,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/sim-persona": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 12,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/sim-judge": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 60,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "low",
-        "gpt-6-luna": "none"
-      },
-      "modality": "text"
-    },
-    "pl/sim-generate": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 120,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "medium",
-        "gpt-6-luna": "low"
-      },
-      "modality": "text"
-    },
-    "pl/robo-teacher": {
-      "primary": "gemini-2.5-flash",
-      "fallbacks": [
-        "gemini-3-flash-preview",
-        "gpt-5.4-mini"
-      ],
-      "timeout": 20,
-      "retries": 0,
-      "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/robo-quiz": {
-      "primary": "gemini-3.8-flash",
-      "fallbacks": [
-        "gpt-6-luna"
-      ],
-      "timeout": 90,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3.8-flash": "medium",
-        "gpt-6-luna": "low"
-      },
-      "modality": "text"
-    },
-    "pl/doubt-answer": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 30,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/robo-stt": {
-      "primary": "gemini-2.5-flash",
-      "fallbacks": [
-        "gemini-3.8-flash"
-      ],
-      "timeout": 20,
-      "retries": 0,
-      "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
-      },
-      "modality": "audio"
-    },
-    "pl/proctor-phone": {
-      "primary": "gemini-decision-1",
-      "fallbacks": [
-        "openai-decision-gpt-6-luna"
-      ],
-      "timeout": 15,
-      "retries": 0,
-      "reasoning": {},
-      "modality": "decision"
-    },
-    "pl/report-remarks": {
-      "primary": "gemini-3-flash-preview",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 35,
-      "retries": 0,
-      "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
-    },
-    "pl/homework-mark": {
-      "primary": "gemini-2.5-flash",
-      "fallbacks": [
-        "gpt-5.4-mini"
-      ],
-      "timeout": 25,
-      "retries": 0,
-      "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-5.4-mini": "none"
-      },
-      "modality": "text"
+      "timeout": 120
     },
     "pl/college-assignment-writing": {
-      "primary": "gemini-3.8-flash",
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 45,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
         "gemini-3.8-flash": "low",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 45
     },
     "pl/college-curriculum": {
-      "primary": "gemini-2.5-flash",
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 120,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
       "reasoning": {
         "gemini-2.5-flash": "disable",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 120
     },
-    "pl/school-curriculum-extract": {
+    "pl/college-curriculum-scan": {
+      "fallbacks": [
+        "gemini-3.8-flash"
+      ],
+      "modality": "text",
       "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/column-map": {
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 45,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 120
     },
-    "pl/school-curriculum-verify": {
-      "primary": "gpt-5.4-mini",
+    "pl/communication-generation": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/communication-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corp-apply-autofill": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corp-assessment-paper": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/corp-interview-guidance": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corp-resume-contact": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corp-sheet-form-map": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/corp-stage-prefill": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corp-workflow-design": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 90
+    },
+    "pl/corporate-assessment-settings": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-diagnosis": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-guidance": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-jd-generation": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-jd-parse": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-probe": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-screening": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-stage-decision": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-web-search": {
       "fallbacks": [
         "gemini-2.5-flash"
       ],
-      "timeout": 40,
-      "retries": 0,
+      "modality": "grounding",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gpt-5.4-mini": "none",
-        "gemini-2.5-flash": "disable"
+        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/corporate-workflow": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/cv-parse": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/doubt-answer": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/entity-disambiguation": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/entity-match": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/hinglish-generation": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/homework-mark": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 25
+    },
+    "pl/interview-final-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "low"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/interview-listener": {
+      "fallbacks": [
+        "gemini-3.8-flash",
+        "gemini-2.5-flash"
+      ],
+      "modality": "audio",
+      "primary": "gemini-2.5-pro",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-2.5-pro": null,
+        "gemini-3.8-flash": "low"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/interview-must-ask": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 6
+    },
+    "pl/interview-phone": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 12
+    },
+    "pl/interview-probe": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 6
+    },
+    "pl/interview-repeat-check": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 6
+    },
+    "pl/interview-romanize": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 12
+    },
+    "pl/interview-setup": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/interview-skeleton": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/interview-slot": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/interview-turn-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/interview-v2-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/jd-parse": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/jr-interview-questions": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 45
+    },
+    "pl/jr-interview-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 45
+    },
+    "pl/jr-job-rerank": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/jr-narrative": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/jr-role-rationale": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/lesson-board": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 25
+    },
+    "pl/lesson-visual-plan": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 25
+    },
+    "pl/lms-general": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 35
+    },
+    "pl/normalization": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/pincode-resolution": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/proctor-faces": {
+      "fallbacks": [
+        "openai-decision-gpt-6-luna"
+      ],
+      "modality": "decision",
+      "primary": "gemini-decision-1",
+      "reasoning": {},
+      "retries": 0,
+      "timeout": 15
+    },
+    "pl/proctor-phone": {
+      "fallbacks": [
+        "openai-decision-gpt-6-luna"
+      ],
+      "modality": "decision",
+      "primary": "gemini-decision-1",
+      "reasoning": {},
+      "retries": 0,
+      "timeout": 15
+    },
+    "pl/proctor-reading": {
+      "fallbacks": [],
+      "modality": "decision",
+      "primary": "gemini-decision-1",
+      "reasoning": {},
+      "retries": 1,
+      "timeout": 30
+    },
+    "pl/query-rewrite": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/reading-audio": {
+      "fallbacks": [
+        "gemini-2.5-flash"
+      ],
+      "modality": "audio",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/reading-gaze": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 30
+    },
+    "pl/report-remarks": {
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 35
+    },
+    "pl/resume-match": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
     },
     "pl/robo-faculty": {
-      "primary": "gemini-2.5-flash",
       "fallbacks": [
         "gemini-3-flash-preview",
         "gpt-5.4-mini"
       ],
-      "timeout": 20,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
       "reasoning": {
         "gemini-2.5-flash": "disable",
         "gemini-3-flash-preview": "disable",
         "gpt-5.4-mini": "none"
       },
-      "modality": "text"
+      "retries": 0,
+      "timeout": 20
+    },
+    "pl/robo-faculty-image": {
+      "fallbacks": [],
+      "modality": "image",
+      "primary": "gemini-2.5-flash-image",
+      "reasoning": {},
+      "retries": 0,
+      "timeout": 90
     },
     "pl/robo-faculty-plan": {
-      "primary": "gemini-2.5-flash",
       "fallbacks": [
         "gpt-6-luna"
       ],
-      "timeout": 70,
-      "retries": 0,
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
       "reasoning": {
         "gemini-2.5-flash": "disable",
         "gpt-6-luna": "none"
       },
-      "modality": "text"
-    },
-    "pl/robo-faculty-image": {
-      "primary": "gemini-2.5-flash-image",
-      "fallbacks": [],
-      "timeout": 90,
       "retries": 0,
-      "reasoning": {},
-      "modality": "image"
+      "timeout": 70
+    },
+    "pl/robo-quiz": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "medium",
+        "gpt-6-luna": "low"
+      },
+      "retries": 0,
+      "timeout": 90
+    },
+    "pl/robo-stt": {
+      "fallbacks": [
+        "gemini-3.8-flash"
+      ],
+      "modality": "audio",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low"
+      },
+      "retries": 0,
+      "timeout": 20
+    },
+    "pl/robo-teacher": {
+      "fallbacks": [
+        "gemini-3-flash-preview",
+        "gpt-5.4-mini"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 20
     },
     "pl/robo-topic-image": {
+      "fallbacks": [],
+      "modality": "image",
       "primary": "gemini-2.5-flash-image",
-      "fallbacks": [],
-      "timeout": 90,
-      "retries": 0,
       "reasoning": {},
-      "modality": "image"
+      "retries": 0,
+      "timeout": 90
     },
-    "pl/proctor-faces": {
-      "primary": "gemini-decision-1",
+    "pl/role-generation": {
       "fallbacks": [
-        "openai-decision-gpt-6-luna"
+        "gpt-6-luna"
       ],
-      "timeout": 15,
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
       "retries": 0,
-      "reasoning": {},
-      "modality": "decision"
+      "timeout": 120
     },
-    "pl/proctor-reading": {
-      "primary": "gemini-decision-1",
-      "fallbacks": [],
-      "timeout": 30,
-      "retries": 1,
-      "reasoning": {},
-      "modality": "decision"
+    "pl/role-score": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
     },
-    "pl/banking-simulation": {
-      "primary": "gpt-6-luna",
+    "pl/role-transcription": {
+      "fallbacks": [
+        "gemini-2.5-flash"
+      ],
+      "modality": "audio",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gemini-3.8-flash": "low"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/school-curriculum-extract": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-2.5-flash",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 45
+    },
+    "pl/school-curriculum-verify": {
+      "fallbacks": [
+        "gemini-2.5-flash"
+      ],
+      "modality": "text",
+      "primary": "gpt-5.4-mini",
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 40
+    },
+    "pl/sim-generate": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "medium",
+        "gpt-6-luna": "low"
+      },
+      "retries": 0,
+      "timeout": 120
+    },
+    "pl/sim-judge": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/sim-persona": {
       "fallbacks": [
         "gpt-5.4-mini"
       ],
-      "timeout": 20,
+      "modality": "text",
+      "primary": "gemini-3-flash-preview",
+      "reasoning": {
+        "gemini-3-flash-preview": "disable",
+        "gpt-5.4-mini": "none"
+      },
+      "retries": 0,
+      "timeout": 12
+    },
+    "pl/sim-persona-turn": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gpt-5.4-mini",
+      "reasoning": {
+        "gpt-5.4-mini": "none",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 12
+    },
+    "pl/talent-classify": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 60
+    },
+    "pl/talent-search": {
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "modality": "text",
+      "primary": "gemini-3.8-flash",
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "none"
+      },
+      "retries": 0,
+      "timeout": 20
+    },
+    "pl/banking-api-lab-draft": {
+      "primary": "gemini-3.8-flash",
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "timeout": 110,
       "retries": 0,
       "reasoning": {
-        "gpt-6-luna": "none",
-        "gpt-5.4-mini": "none"
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "low"
       },
       "modality": "text"
     }
-  }
+  },
+  "version": 1
 }

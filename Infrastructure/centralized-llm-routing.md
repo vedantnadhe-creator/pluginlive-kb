@@ -301,3 +301,7 @@ gemini-2.5-flash (reasoning disable) → gemini-3-flash-preview → gpt-5.4-mini
 `policy-backups/tasks-20261125T143616Z.json`). Normal call and `mock_timeout` forced fallback verified on both. Trainer starter-lesson
 diagrams use the existing `pl/banking-starter-lesson` call (no new task).
 
+### Banking API lab drafts — `pl/banking-api-lab-draft` (DEV + UAT, 2026-12-10)
+`gemini-3.8-flash` (low) → `gpt-6-luna` (low), 110 s per attempt, 0 retries, text. Caller: banking `api-lab-agent` (AI-written API labs, see
+`banking-api-learning-lab.md`), one call per round, about 6k tokens in and 5k out. Granted to `banking-app` on UAT (policy 90 → 91, backup
+`tasks-20261210T024319Z.json`) and to `banking-app-dev-api-lab` on DEV. Normal call and forced fallback (`mock_timeout`) checked on UAT. PROD: not registered.
