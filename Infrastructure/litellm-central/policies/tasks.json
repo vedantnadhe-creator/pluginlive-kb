@@ -885,6 +885,19 @@
         "gpt-6-luna": "low"
       },
       "modality": "text"
+    },
+    "pl/banking-api-lab-explain": {
+      "primary": "gemini-3.8-flash",
+      "fallbacks": [
+        "gpt-5.4-mini"
+      ],
+      "timeout": 30,
+      "retries": 0,
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-5.4-mini": "low"
+      },
+      "modality": "text"
     }
   }
 }

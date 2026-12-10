@@ -1,7 +1,7 @@
 # Banking LMS (LMS v1) — API Learning and Practice
 
 Tech Practice → **API Learning and Practice**: candidates build small FastAPI services against simulated partners and are
-graded by running their code. Live on UAT `01fbc1e6c` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
+graded by running their code. Live on UAT `84b8ab7eb` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
 
 ## Who can use it
 - **Corporate candidates on Advanced or Enterprise** (`private.can_use_api_labs`: organisation type corporate + menu `api_lab`).
@@ -36,6 +36,15 @@ The learner writes Python test functions (`def test_x(api, partner):`). They run
 planted fault, in random order; the sandbox is not told which is which. Scenario specs: `{correct: true}`, `{min_tests: n}`, `{mutant: [[text, replacement]]}`.
 A fault counts as found when a test fails on it and all tests pass on the correct API. Each text must fit the API exactly once (`plantFault` throws otherwise).
 `api_lab_detail` sends no spec for these labs, and the harness removes the source before the learner's tests start. **Explore the API** calls the correct API.
+
+## Assigning labs, comments, and AI explanations
+- **Assign** (API Labs → Assign): labs × corporate candidates the person manages, with an optional due date. `api_lab_assign` is all or nothing; assigning again changes the date.
+  Candidates get one in-app notification (`student_notifications`, type `api_lab`, opens the lab), and an assigned lab comes first on their path. Done = best score of 60 or more. A lab is late after its due day has ended (IST).
+  No email or WhatsApp: the weekly reminder covers modules only.
+- **Comments:** Candidates → a name → Read the code. `api_lab_comment` stores a comment (optionally on a line) next to the submission, which itself never changes. The candidate sees it under Submissions.
+- **Who may follow whom:** `private.api_lab_follows`: admins everyone, trainers the candidates they manage. Assignable: corporate candidates with access to the labs. Staff and college accounts are not.
+- **Explain this failure:** action `explain` of `api-lab` runs one visible test again and asks `pl/banking-api-lab-explain`. The model gets the task, the learner's code and the failure; never the model solution,
+  hidden tests or a planted fault. `cleanExplanation` refuses answers that contain code (one retry). 20 per person per day (`api_lab_ai_help`); a failed call does not count. Trainers see how often it was used.
 
 ## Labs made by the AI agent
 Trainer or admin → API Labs → **Create a lab with AI**, for developers or for testers. `api_lab_draft_start` opens a job; the browser calls the `api-lab-agent` function once per round (at most 4).
@@ -78,7 +87,7 @@ After changing `functions-secrets.env`, recreate the functions container; `deplo
 UAT check: 20 runs at the same moment all passed, slowest 10.7 s.
 
 ## Checks
-`scripts/api-lab/verify.mjs`, `hostile.mjs`; `supabase/tests/api-learning-lab.sql`; `src/test/apiLearningLab.test.ts`; browser `~/banking-checks/api-lab/guided.cjs` and `step3.cjs` (`AGENT=1` also creates, changes and approves an AI lab); `uat-users.cjs up|down` for temporary UAT accounts.
+`scripts/api-lab/verify.mjs`, `hostile.mjs`; `supabase/tests/api-learning-lab.sql`; `src/test/apiLearningLab.test.ts`; browser `~/banking-checks/api-lab/guided.cjs` , `step3.cjs` and `step4.cjs` (`AGENT=1` also creates, changes and approves an AI lab); `uat-users.cjs up|down` for temporary UAT accounts.
 
 ## Not done yet (phase 2)
 JD readiness, API build questions in assessments (`coding`

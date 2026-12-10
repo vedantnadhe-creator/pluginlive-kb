@@ -305,3 +305,7 @@ diagrams use the existing `pl/banking-starter-lesson` call (no new task).
 `gemini-3.8-flash` (low) → `gpt-6-luna` (low), 110 s per attempt, 0 retries, text. Caller: banking `api-lab-agent` (AI-written API labs, see
 `banking-api-learning-lab.md`), one call per round, about 6k tokens in and 5k out. Granted to `banking-app` on UAT (policy 90 → 91, backup
 `tasks-20261210T024319Z.json`) and to `banking-app-dev-api-lab` on DEV. Normal call and forced fallback (`mock_timeout`) checked on UAT. PROD: not registered.
+
+### Banking API lab explanations — `pl/banking-api-lab-explain` (DEV + UAT, 2026-12-10)
+`gemini-3.8-flash` (low) → `gpt-5.4-mini` (low), 30 s per attempt, 0 retries, text. Caller: banking `api-lab` (action `explain`), at most 20 per person per day, usually 4–5 s.
+Granted to `banking-app` on UAT (policy 91 → 92, backup `tasks-20261210T040412Z.json`) and to `banking-app-dev-api-lab` on DEV. Normal call and forced fallback checked on UAT. PROD: not registered.
