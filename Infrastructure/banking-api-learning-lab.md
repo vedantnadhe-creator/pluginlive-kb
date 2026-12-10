@@ -1,13 +1,13 @@
 # Banking LMS (LMS v1) — API Learning and Practice
 
 Tech Practice → **API Learning and Practice**: candidates build small FastAPI services against simulated partners and are
-graded by running their code. Live on UAT `0705632fb` (10 December 2026), all 17 library labs approved. **Live on PROD v1.1.119** (`ea0031a52`, 10 December 2026) with all 17 labs approved, but the
-menu is **switched off for every plan** there until the go-ahead: Admin → Plan Menu Access → Applies to: Corporate → API Learning and Practice → tick Advanced and Enterprise (41 candidates). Staff can already open the labs.
+graded by running their code. Live on UAT `0705632fb` (10 December 2026), all 17 library labs approved. **Live on PROD v1.1.119** (`ea0031a52`, 10 December 2026) with all 17 labs approved.
+On PROD the labs are on for **QualityKiosk and AQM only** (Advanced and Enterprise) since 10 December; the corporate row is off. To open them for everyone: Admin → Plan Menu Access → Applies to: Corporate → tick Advanced and Enterprise. Staff can already open the labs.
 
 ## Who can use it
 - **The plan decides, for every kind of organisation** (`private.can_use_api_labs` = menu `api_lab` + account active). There is no
   corporate-only rule in the code any more (migration `20261210130000_api_lab_plans_decide`).
-- Change it in Admin → Plan Menu Access (`menu_access_overrides`). One row exists: corporate → Advanced and Enterprise (on PROD the same row with both off for now). Colleges have no row,
+- Change it in Admin → Plan Menu Access (`menu_access_overrides`). One row exists: corporate → Advanced and Enterprise (on PROD that row is off; two rows with `institute_id` switch on QualityKiosk and AQM). Colleges have no row,
   so their students have no labs. To give labs to one organisation, add a row for that institute (`institute_id` set, `organization_type` empty).
   A college student then finds the labs under Practice.
 - Without the plan there is no menu, the page says the labs are not part of the plan, and they cannot be assigned.

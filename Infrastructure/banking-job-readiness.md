@@ -6518,7 +6518,7 @@ UI only, no migration.
 - **Robo Play**: a run started from My Robo Play returns to the scenario's course step (`step=robo_play`); the voice end screen also offers My Robo Play.
 - Read-only live check: `~/banking-checks/lms-todo-20261210/ui-readonly.cjs`.
 
-### Candidate Assessments: Combined papers on every tab (2026-12-10, UAT `c5d586f5c`, PROD pending)
+### Candidate Assessments: Combined papers on every tab (2026-12-10, UAT `c5d586f5c`, PROD v1.1.120 `40c9585d8`)
 - A **Combined** assessment (track `both`, tracks domain + tech, or mapped to modules of both) shows on the candidate's Combined, Domain and Tech tabs. Before, only on Combined.
 - Rule: `candidateSeesAssessmentInTrack` in `src/lib/assessmentTracks.ts`, used by `StudentAssessmentTaker`. It changes only the tab, not who may take the assessment.
 - Trainer and admin lists still use `assessmentMatchesTrack` (Combined papers only under Combined), because saving from the Tech or Domain workspace re-labels the assessment.
