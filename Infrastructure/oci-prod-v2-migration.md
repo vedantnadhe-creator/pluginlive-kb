@@ -357,7 +357,7 @@ headers are checked against the v2 DB before being listed (many are stale).
 
 `www.pluginlive.com` + `pluginlive.com` run in `pl-web` as Helm release **`website`** (2 pods, one per node, nginx, port 8080). DNS moved to 130.210.5.156 on 2026-12-10; the old VM `Pl-Prod-Static-Website` (140.238.250.212) and its 500 GB disk were **terminated the same day**, and the `prod.pluginlive.com` apex A record was removed (its `*.prod` children stay).
 - Source: `New-Static-Webiste`, branch `v2-release`: `site/` is the exact static export taken from the VM (the Next.js source is not in our GitHub), plus `check.py`, which compares every URL between two servers. Values + release steps: `pl-oci-v2-infra` `release-v2`, `deploy/values/website.yaml`.
-- VM archive: private bucket `pl-prod-db-archive/website-vm-20261210/` — `website-vm-files-20261210.tar.gz` (home, nginx config, logs) and `prod-sql-dumps-202405.tar.gz` (May 2024 student/corporate/institute/admin dumps: **personal data, delete when confirmed unneeded**; `Prod.sha256` has the checksums).
+- VM archive: private bucket `pl-prod-db-archive/website-vm-20261210/website-vm-files-20261210.tar.gz` (home, nginx config, logs). The May 2024 SQL dumps that were in the VM's `~/Prod` were deleted on 2026-12-10 (Kushal's decision); the custom image `pl-prod-static-website-image-20260421` was taken while they were on the disk, so it very likely still holds a copy until it is deleted.
 - HSTS: ingress-nginx has `hsts-include-subdomains: "false"`, because the apex domain is served here and must not force HTTPS on every subdomain.
 
 ## Live certificates (renewal fixed 2026-12-10)
