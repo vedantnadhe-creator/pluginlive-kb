@@ -372,7 +372,12 @@ ended, whose subjects had no approved curriculum → every card "0 topics · 0 a
   after reading, "1-week streak · 1 topic this week" and the step becomes "Take quiz"; 0 page errors; full vitest
   = the same 42 pre-existing failures, none new.
 
-## Answer-key privacy, quick syllabus approval, online payment gateway, HOD leave, course groups — UAT `701e5cb26` (8 December 2026, PROD not done)
+## Answer-key privacy, quick syllabus approval, online payment gateway, HOD leave, course groups — UAT `701e5cb26` (8 December 2026)
+
+**PROD `v1.1.116` `7c02c1043` (10 December 2026):** answer-key privacy, quick syllabus approval, HOD leave and course groups, plus the repeated `erase_user_data`
+(`20261209190000`). Snapshot `/data/backups/prod-v1116-20261210T063857Z`. **The online payment gateway is not on PROD** (needs provider test keys and one test payment).
+Rolling the web app back needs the old read rule on `assessment_questions` back as well, because the old app reads that table directly (SQL is in `publish.sh` of the release).
+Checks: `~/banking-checks/prod-release/check.cjs` (UAT, `ONLY=1|4|5|6`), `prod-look.cjs` (PROD, view only).
 
 Migrations `20261208100000`–`20261208130000` (deploy snapshot `20261208T035338Z`); DB tests `supabase/tests/{assessment-answer-key,
 quick-syllabus-approval,payment-gateways,hod-leave-approval}.sql`; UI tests `src/test/paymentGatewaysAndSyllabus.test.tsx`, `courseAreas.test.ts`.
@@ -453,7 +458,7 @@ From the faculty journey audit (Reema, RGCMS). Applies to **college-only staff**
 Migrations `20261209150000_college_faculty_journey.sql` + `20261209160000_college_faculty_student_guard_fix.sql`
 (DB-Scripts `ce3bac3` + `94a518b`, applied DEV/UAT/PROD). PROD backup `/data/backups/prod-college-faculty-20261209T094617Z`.
 PROD notes: PROD has no quick-syllabus columns, so `course_file`/`faculty_course_readiness` read `syllabus_url` via `to_jsonb(o)`;
-PROD's course page keeps its flat tab row (Overview & course file first, Tests (CIA) added) instead of UAT's grouped areas;
+Until v1.1.116 PROD's course page kept its flat tab row (Overview & course file first, Tests (CIA) added) instead of UAT's grouped areas;
 PROD's ProtectedRoute has no return path, so a signed-out student opening `/attend/<code>` lands on /login and must reopen the link. Tests: `supabase/tests/college-faculty-journey.sql`, `src/test/collegeFacultyJourney.test.tsx`;
 live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-cleanup.sql`).
 
