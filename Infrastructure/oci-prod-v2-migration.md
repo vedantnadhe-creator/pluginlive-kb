@@ -363,3 +363,10 @@ headers are checked against the v2 DB before being listed (many are stale).
 ## Live certificates (renewal fixed 2026-12-10)
 
 The 19 `live-*-tls` secrets were copied from old PROD at go-live and had no cert-manager Certificate, so nothing renewed them. `deploy/cluster/live-certificates.yaml` now has a Certificate for each; all were reissued on 2026-12-10 (valid to 2027-03-10) and renew about 30 days before expiry over HTTP-01, so each host's DNS must keep pointing at the v2 load balancer. **A new live host needs an entry there.** Check: `kubectl get certificate -A`.
+
+## Old image and backup clean-up (2026-12-10)
+
+Deleted about 09:20 UTC: 1,470 v1 images (~750 GB) in all OCIR repos outside `pl-v2/`, except `pl-medverse` (kept: the switched-off `medverse` deployment uses it); custom images `pl-prod-static-website-image-20260421` and `Pl-Prod-Builder-backup-20260402`.
+- **Undo, app images only, until 2026-12-12 ~09:00 UTC (48 h):** DEV `~/lib/oracle-cli/bin/python3 ~/pl-v2-setup/ocir-cleanup-20261210/ocir.py restore <repo|ALL>` (tested). The full list (repo, tag, digest) is `images.json` beside it. OCIR still counts the size until the 48 h pass.
+- After that: delete the empty repos (never `pl-v2/*`, `pl-medverse`, `uat-messaging`).
+- Two 2025-12-26 volume backups were restored and opened: `Backup` = old Loki logs 2025-09-15 → 12-26 (7.8 GB), `Backup Storage` = old Grafana database and plugins (40 MB). Not deleted yet: awaiting Kushal's decision.
