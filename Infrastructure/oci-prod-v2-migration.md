@@ -58,10 +58,9 @@ institute-react-v2 294835c4, student-react 4483506b, LMS v2 f9398574d (own VM), 
   and `env-set` only match `^KEY=`); hosts switched to live, all 12 values in the live bundle verified equal.
 - Later the same night: master-data dedup (`master-data-dedup.md`) and Talent search (`talent-search.md`) applied on PROD.
 - Gateway: helm values for `litellm` were older than live (`pl_decisions.py`, 12-04); synced. Diff the rendered ConfigMap against live before any `helm upgrade litellm`.
-- **PROD OPEN, deadline 2026-12-22:** Chroma Cloud is read-only since 2026-12-07 and shuts down on 12-22, so fast-api `POST /aptitude/generate-questions` returns 500 on PROD
-  (admin-node `aptitude_gen` cron and `aptitude_topup`; the cron was paused on 2026-12-10). Fixed on DEV (`3f832d3`) and UAT (`7ff6f83`) by removing Chroma from fast-api, see
-  `Assessment/aptitude.md` → *Duplicate check in question generation*. PROD needs that commit through the v2 release, then `aptitude_gen` switched back on in Manage Cron.
-  Private copy of the old collection: `~/pd-chroma/` on DEV.
+- **Chroma Cloud shutdown (read-only 2026-12-07, closes 12-22): DONE.** fast-api `POST /aptitude/generate-questions` had returned 500 because it opened Chroma first. Chroma removed from fast-api and
+  released 2026-12-10T10:24Z: `release-v2.44-hotfix-2` = `v2-release` `bf46a011` (previous `8cc0833d`; roll back with `helm -n pl-ai rollback fast-api 10`). Cron `aptitude_gen`, paused earlier that
+  day, is on again. See `Assessment/aptitude.md` → *Duplicate check in question generation*. Private copy of the old collection: `~/pd-chroma/` on DEV.
 
 **First v2 hotfix (2026-12-04, Raj K)** — branch `v2-hotfix-20261204` in each app repo (cherry-picks onto what was live), released with
 `deploy/release/v2-release.sh` run **by hand on pl-v2-runner** (`tools/runner.py start`, checkout copied to `~/pd-release-20261204`,

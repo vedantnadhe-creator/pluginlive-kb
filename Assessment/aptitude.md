@@ -117,7 +117,7 @@ The duration/difficulty vectors are also shared by creation and adaptive regener
 
 The aptitude generation cron (`admin-node/script/generateAptitudeAssessment.js`) previously topped every subtopic×difficulty to a hardcoded **6**. It now reads a per-cell **`buffer_target`** from `aptitude_topic_band_config` (band cells, default 6), and applies a small **insurance floor (2)** to non-band cells so a future revert still has stock. **Editable from Question Manager without a redeploy** — see `manage-cron.md` (Manage Buffers). API: `GET/PUT /questionManager/generationTargets` (QM-JWT gated, target cap 500). Migration: DB-Scripts `Aptitude Config Revamp/20260717T180734Z__aptitude_band_buffer_target.sql`.
 
-### Duplicate check in question generation (DEV + UAT 2026-12-10; PROD pending)
+### Duplicate check in question generation (DEV + UAT + PROD 2026-12-10)
 
 fast-api `POST /aptitude/generate-questions` (`routers/aptitude.py` → `QuestionGeneration/Aptitude/question_generator.py`) no longer uses Chroma or any outside store. A new question is compared
 only with the other questions of the **same run**: numbers, common names and cities are masked, and a word overlap above 0.7 rejects it. Nothing compares it with the existing bank in
