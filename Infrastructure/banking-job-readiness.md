@@ -6515,3 +6515,14 @@ UI only, no migration.
 - **Proctoring Analytics**: a trainer can read their candidate's attempt but not another trainer's assessment (RLS), so those attempts used to be dropped. They now show as "Assessment set by another trainer" when the attempt has a proctoring verdict (Good / Average / Poor).
 - **Robo Play**: a run started from My Robo Play returns to the scenario's course step (`step=robo_play`); the voice end screen also offers My Robo Play.
 - Read-only live check: `~/banking-checks/lms-todo-20261210/ui-readonly.cjs`.
+
+### Location Master rules (2026-12-10, UAT `92d5137c9`, PROD v1.1.117 `249b5c3b0`)
+
+`institute_locations` is normalised in the database (trigger `normalise_institute_location`), so every screen follows the same rules:
+- **State** must be one of the 36 official names (`private.india_state`; the screens use the list in `src/lib/indianStates.ts`). Short forms and old names are converted.
+- **PIN code** must belong to the state, otherwise the save is refused with a plain message. The check covers the state only, not the city.
+- **Wording** is tidied: "(E)" becomes East, stray commas are removed, and old city names are updated (Bangalore to Bengaluru).
+- **Same place** = same area, city, state and PIN, ignoring case, spaces and punctuation (unique index on `private.place_key`). `save_institute_location_v1` returns the saved row instead of adding a repeat.
+- A correction in the master updates the copied text on the organizations that use it (trigger `push_institute_location`). Location text already saved on students, trainers and profiles is not changed.
+
+Tests: `supabase/tests/location-master.sql`. UAT browser check: `~/banking-checks/location-master/live.cjs`. The Location Master menu is a per-admin permission; the same list is the Locations tab of Institute / Corporate Master.
