@@ -281,8 +281,8 @@ corporate-react-v2 DEV `a833bf28`, UAT `5af149cd`. Tests: `test/roleUploadEnrich
 `redis-6377`, data on `/data`). On 2026-12-03 `/data` hit 100 % and Redis refused writes (`MISCONF … unable to persist`),
 stopping every queue on both envs (AI match, roles engine, this job); `docker builder prune` freed it. Check `df -h /data`.
 
-## Full names on forms with First name + Last name (UAT 2026-12-10, PROD pending)
+## Full names on forms with First name + Last name (UAT + PROD 2026-12-10)
 
 `bulkRowToItems` (corporate-node `app/helpers/rolesV2Intake.js`) splits a full name at the **first** space, as the CV parser and normalization do.
 It used to split at the last space, so a name whose last word normalization rejected was refilled from the CV and the middle words came out twice
-("QA Jev CV 072800" → "QA Jev CV Jev CV 072800"). Fix `fed0c751` (Development), `09cd10a6` (UAT). Rows saved before the fix keep the doubled name.
+("QA Jev CV 072800" → "QA Jev CV Jev CV 072800"). Fix `fed0c751` (Development), `09cd10a6` (UAT), `8c104e40` (PROD, `v2-release`). Rows saved before the fix keep the doubled name.

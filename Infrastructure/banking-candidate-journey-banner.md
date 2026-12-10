@@ -1,7 +1,9 @@
 # Banking LMS (LMS v1) — Journey banner (Combined / Domain / Tech): candidate, trainer, admin
 
 The banner with the Combined / Domain / Tech switch appears only on the menus it affects. Live on UAT `9a253ebbb` (9 December 2026).
-Trainer and admin consoles follow the same idea since UAT `b0ece10a7` (10 December 2026), see below. **PROD: not deployed.**
+Trainer and admin consoles follow the same idea since UAT `b0ece10a7` (10 December 2026), see below.
+**PROD: live for all three since 10 December 2026, `v1.1.115` `a208a8ff4`** (web only; snapshot `/data/backups/prod-journey-banner-20261210T060743Z`). API Labs is not on PROD, so the
+PROD trainer text says "Technical menus".
 
 | Menu in the candidate journey | What shows above it |
 |---|---|
@@ -32,4 +34,4 @@ Trainer and admin consoles follow the same idea since UAT `b0ece10a7` (10 Decemb
 - The switch filters the Question Bank, the admin Overview totals and the starting tab of the assessment screens, and Domain hides the technical
   menus. It never changes candidates or content. The header badge shows the current choice on every menu.
 - Menus without the banner carry a screen-reader heading with the menu name. The trainer header no longer overlaps on phones.
-- Check: `~/banking-checks/api-lab/banner-console.cjs` (14 checks, 60 menus; passes on UAT).
+- Check: `~/banking-checks/api-lab/banner-console.cjs` (14 checks, 60 menus; passes on UAT). PROD: same script with `READONLY=1 NO_API_LABS=1` and `banner-prod-ro.cjs`; both block every write in the browser.

@@ -220,8 +220,9 @@ The sign-in page (auth.<env>.pluginlive.com) now starts with **"Email or mobile 
 code → Sign In**. The answer is the same as a password sign-in: straight to the person's app, or **"Choose an
 account"** when the email/mobile has several accounts — including the **LMS** (lmsv2) account, labelled "LMS".
 "Sign in with a password instead" keeps the old email + password form.
-The typed email is kept when switching between the two forms (DEV + UAT 2026-12-10, `22e872c` on UAT; PROD pending); before that it was wiped.
+The typed email is kept when switching between the two forms (2026-12-10: DEV, UAT `22e872c`, PROD `407a7a0` from `v2-hotfix-20261210`); before that it was wiped.
 A mobile number is not carried over, because password sign-in takes an email only.
+**PROD releases: branch from `v2-hotfix-20261210` (live), not `v2-release`, which still lacks the redesigned sign-in page.**
 
 **PluginLive admins never get the LMS admin entry (2026-11-19, DEV `55f8e73`, UAT `bfd8914`):** in `finishSignIn`,
 an LMS account with `surface = "admin"` is dropped when the person also has a PluginLive admin account — they open
