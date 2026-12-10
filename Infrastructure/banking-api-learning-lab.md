@@ -1,13 +1,15 @@
 # Banking LMS (LMS v1) — API Learning and Practice
 
 Tech Practice → **API Learning and Practice**: candidates build small FastAPI services against simulated partners and are
-graded by running their code. Live on UAT `84b8ab7eb` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
+graded by running their code. Live on UAT `0705632fb` (10 December 2026), all 17 library labs approved. **PROD: not deployed.**
 
 ## Who can use it
-- **Corporate candidates on Advanced or Enterprise** (`private.can_use_api_labs`: organisation type corporate + menu `api_lab`).
-  Not college students or people without an organisation: no menu (not even locked) and the server refuses.
-- The menu is off in `menu_access_controls` and on through a `menu_access_overrides` row for `corporate`. To limit it to one
-  company, remove that row and add one with the company's `institute_id`.
+- **The plan decides, for every kind of organisation** (`private.can_use_api_labs` = menu `api_lab` + account active). There is no
+  corporate-only rule in the code any more (migration `20261210130000_api_lab_plans_decide`).
+- Change it in Admin → Plan Menu Access (`menu_access_overrides`). Today one row exists: corporate → Advanced and Enterprise. Colleges have no row,
+  so their students have no labs. To give labs to one organisation, add a row for that institute (`institute_id` set, `organization_type` empty).
+  A college student then finds the labs under Practice.
+- Without the plan there is no menu, the page says the labs are not part of the plan, and they cannot be assigned.
 - Staff = admins, and trainers whose `trainers.status` is approved (or who have no trainer row). They can try every lab; their results are not in the report.
 - Trainers and admins review and see reports: Trainer → Reports & Insights → API Labs; Admin → API Labs.
 
@@ -38,11 +40,12 @@ A fault counts as found when a test fails on it and all tests pass on the correc
 `api_lab_detail` sends no spec for these labs, and the harness removes the source before the learner's tests start. **Explore the API** calls the correct API.
 
 ## Assigning labs, comments, and AI explanations
-- **Assign** (API Labs → Assign): labs × corporate candidates the person manages, with an optional due date. `api_lab_assign` is all or nothing; assigning again changes the date.
+- **Assign** (API Labs → Assign): labs × candidates the person manages whose plan includes API labs, with an optional due date. `api_lab_assign` is all or nothing; assigning again changes the date.
   Candidates get one in-app notification (`student_notifications`, type `api_lab`, opens the lab), and an assigned lab comes first on their path. Done = best score of 60 or more. A lab is late after its due day has ended (IST).
   No email or WhatsApp: the weekly reminder covers modules only.
 - **Comments:** Candidates → a name → Read the code. `api_lab_comment` stores a comment (optionally on a line) next to the submission, which itself never changes. The candidate sees it under Submissions.
-- **Who may follow whom:** `private.api_lab_follows`: admins everyone, trainers the candidates they manage. Assignable: corporate candidates with access to the labs. Staff and college accounts are not.
+- **Who may follow whom:** `private.api_lab_follows`: admins everyone, trainers the candidates they manage. Assignable: candidates whose plan includes the labs; never staff.
+- **Pilot on UAT (10 to 17 December 2026):** 7 QualityKiosk and 2 AQM candidates have the 3 starter labs, due 17 December. TNS has no accounts on UAT.
 - **Explain this failure:** action `explain` of `api-lab` runs one visible test again and asks `pl/banking-api-lab-explain`. The model gets the task, the learner's code and the failure; never the model solution,
   hidden tests or a planted fault. `cleanExplanation` refuses answers that contain code (one retry). 20 per person per day (`api_lab_ai_help`); a failed call does not count. Trainers see how often it was used.
 
