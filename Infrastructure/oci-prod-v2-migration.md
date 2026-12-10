@@ -303,7 +303,7 @@ v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes)
 
 ## Old PROD retirement (started 2026-12-07)
 
-**Scope (decided 12-07):** keep `Pl-Prod-Banking` (LMS v1 PROD, `lms.pluginlive.com`) and `Pl-Prod-Static-Website` (140.238.250.212, `pluginlive.com`/`www`); retire everything else in `PluginLivePROD`: OKE `Pl-Prod-OKS-Cluster` (5 × A1 4/24) + LB 152.67.29.77, PostgreSQL `pl-prod-pg16`, `Pl-Prod-Builder` (140.245.25.134), `Pl-Prod-Static-Website-v2` (80.225.232.141 — not in DNS, an unused copy of www), the cluster's PVC volumes and 5 unattached 50 GB CSI volumes.
+**Scope (decided 12-07):** keep `Pl-Prod-Banking` (LMS v1 PROD, `lms.pluginlive.com`) and `Pl-Prod-Static-Website` (moved to v2 and terminated 12-10, see below); retire everything else in `PluginLivePROD`: OKE `Pl-Prod-OKS-Cluster` (5 × A1 4/24) + LB 152.67.29.77, PostgreSQL `pl-prod-pg16`, `Pl-Prod-Builder` (140.245.25.134), `Pl-Prod-Static-Website-v2` (80.225.232.141 — not in DNS, an unused copy of www), the cluster's PVC volumes and 5 unattached 50 GB CSI volumes.
 **Also keep (same compartment, still used):** OCI DNS zone `prod.pluginlive.com` (v2 records live there), buckets `pl-prod-assessment` (v2 media), `pl-prod-lms-backups`, `PL_PROD_CVPARSER`, `pl-prod-db-archive`, Email Delivery senders/DKIM, OCIR repos (medverse image), vaults, the VCN.
 
 **Phase 0 — dependencies moved to v2 (12-07):**
@@ -355,10 +355,11 @@ headers are checked against the v2 DB before being listed (many are stale).
 
 ## Public website on v2 (2026-12-10)
 
-`www.pluginlive.com` + `pluginlive.com` run in `pl-web` as Helm release **`website`** (2 pods, one per node, nginx, port 8080). **DNS moved to v2 (130.210.5.156) on 2026-12-10**, checked again after the switch (268 URLs, 0 different). The old VM `Pl-Prod-Static-Website` (140.238.250.212) is still running as the way back until it is terminated.
-- Source: `New-Static-Webiste`, branch `v2-release`: `site/` is the exact static export taken from the VM (the Next.js source is not in our GitHub), plus `check.py`, which compares every URL between two servers (268 URLs, 0 different, both hosts, via `--resolve`). Values + release steps: `pl-oci-v2-infra` `release-v2`, `deploy/values/website.yaml`.
-- TLS: secrets `www-pluginlive-com-tls` / `pluginlive-com-tls` start with the VM's Let's Encrypt certificates and have cert-manager Certificates, so they renew on v2 once DNS has moved.
-- **Open:** ingress-nginx sends `Strict-Transport-Security … includeSubDomains`; from `pluginlive.com` that would force HTTPS on every `*.pluginlive.com` host (DEV/UAT included) in visitors' browsers. Fix: `hsts-include-subdomains: "false"` in the ingress-nginx config. A probe of 18 known hosts on 12-10 found none that is HTTP-only.
-- After DNS: watch the VM's access log, remove OCI DNS `prod.pluginlive.com` A → 140.238.250.212, decide on the May 2024 SQL dumps in the VM's `~/Prod` (personal data), then stop/terminate the VM and its 500 GB boot volume. `Pl-Prod-Banking` shares the subnet: never delete the subnet or its security list.
+`www.pluginlive.com` + `pluginlive.com` run in `pl-web` as Helm release **`website`** (2 pods, one per node, nginx, port 8080). DNS moved to 130.210.5.156 on 2026-12-10; the old VM `Pl-Prod-Static-Website` (140.238.250.212) and its 500 GB disk were **terminated the same day**, and the `prod.pluginlive.com` apex A record was removed (its `*.prod` children stay).
+- Source: `New-Static-Webiste`, branch `v2-release`: `site/` is the exact static export taken from the VM (the Next.js source is not in our GitHub), plus `check.py`, which compares every URL between two servers. Values + release steps: `pl-oci-v2-infra` `release-v2`, `deploy/values/website.yaml`.
+- VM archive: private bucket `pl-prod-db-archive/website-vm-20261210/` — `website-vm-files-20261210.tar.gz` (home, nginx config, logs) and `prod-sql-dumps-202405.tar.gz` (May 2024 student/corporate/institute/admin dumps: **personal data, delete when confirmed unneeded**; `Prod.sha256` has the checksums).
+- HSTS: ingress-nginx has `hsts-include-subdomains: "false"`, because the apex domain is served here and must not force HTTPS on every subdomain.
 
-**Live certificates do not renew (open, found 2026-12-10):** the 19 `live-*-tls` secrets copied from old PROD at go-live have no cert-manager Certificate. First expiries: question 2027-01-02, call-interview.prod 01-07, auth/admin/corporate/institute/api-admin/search 01-11.
+## Live certificates (renewal fixed 2026-12-10)
+
+The 19 `live-*-tls` secrets were copied from old PROD at go-live and had no cert-manager Certificate, so nothing renewed them. `deploy/cluster/live-certificates.yaml` now has a Certificate for each; all were reissued on 2026-12-10 (valid to 2027-03-10) and renew about 30 days before expiry over HTTP-01, so each host's DNS must keep pointing at the v2 load balancer. **A new live host needs an entry there.** Check: `kubectl get certificate -A`.
