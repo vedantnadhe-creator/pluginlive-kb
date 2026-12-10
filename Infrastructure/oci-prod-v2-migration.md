@@ -355,10 +355,10 @@ headers are checked against the v2 DB before being listed (many are stale).
 
 ## Public website on v2 (2026-12-10)
 
-`www.pluginlive.com` + `pluginlive.com` run in `pl-web` as Helm release **`website`** (2 pods, one per node, nginx, port 8080). **DNS still points to the old VM** `Pl-Prod-Static-Website` (140.238.250.212) until the two Route 53 A records are moved to 130.210.5.156.
+`www.pluginlive.com` + `pluginlive.com` run in `pl-web` as Helm release **`website`** (2 pods, one per node, nginx, port 8080). **DNS moved to v2 (130.210.5.156) on 2026-12-10**, checked again after the switch (268 URLs, 0 different). The old VM `Pl-Prod-Static-Website` (140.238.250.212) is still running as the way back until it is terminated.
 - Source: `New-Static-Webiste`, branch `v2-release`: `site/` is the exact static export taken from the VM (the Next.js source is not in our GitHub), plus `check.py`, which compares every URL between two servers (268 URLs, 0 different, both hosts, via `--resolve`). Values + release steps: `pl-oci-v2-infra` `release-v2`, `deploy/values/website.yaml`.
 - TLS: secrets `www-pluginlive-com-tls` / `pluginlive-com-tls` start with the VM's Let's Encrypt certificates and have cert-manager Certificates, so they renew on v2 once DNS has moved.
-- **Before moving the apex record:** ingress-nginx sends `Strict-Transport-Security … includeSubDomains`; from `pluginlive.com` that would force HTTPS on every `*.pluginlive.com` host (DEV/UAT included) in visitors' browsers. Set `hsts-include-subdomains: "false"` in the ingress-nginx config first.
+- **Open:** ingress-nginx sends `Strict-Transport-Security … includeSubDomains`; from `pluginlive.com` that would force HTTPS on every `*.pluginlive.com` host (DEV/UAT included) in visitors' browsers. Fix: `hsts-include-subdomains: "false"` in the ingress-nginx config. A probe of 18 known hosts on 12-10 found none that is HTTP-only.
 - After DNS: watch the VM's access log, remove OCI DNS `prod.pluginlive.com` A → 140.238.250.212, decide on the May 2024 SQL dumps in the VM's `~/Prod` (personal data), then stop/terminate the VM and its 500 GB boot volume. `Pl-Prod-Banking` shares the subnet: never delete the subnet or its security list.
 
 **Live certificates do not renew (open, found 2026-12-10):** the 19 `live-*-tls` secrets copied from old PROD at go-live have no cert-manager Certificate. First expiries: question 2027-01-02, call-interview.prod 01-07, auth/admin/corporate/institute/api-admin/search 01-11.
