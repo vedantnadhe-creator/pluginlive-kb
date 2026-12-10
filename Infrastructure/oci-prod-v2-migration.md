@@ -334,7 +334,7 @@ v2 deploys from a `v2-release` branch in each repo: `release-v2` (v2-only fixes)
 | Manifests, IDs, DNS zone before the change | DEV `~/pl-v2-setup/old-prod-retire-20261210/` |
 
 **Still open**
-- **Route 53 (user): remove `medverse` and `parser`.** They still point to 152.67.29.77, which was released with the load balancer (OCI listed it as RESERVED, but it was managed by the load balancer), so someone else could be given that IP.
+- **Route 53 (user): repoint `medverse` A → 130.210.5.156 (it is kept on v2, scaled to 0) and remove `parser`.** They still point to 152.67.29.77, which was released with the load balancer (OCI listed it as RESERVED, but it was managed by the load balancer), so someone else could be given that IP.
 - v2 DB clean-up at a quiet hour: `./rollback.sh remove` (306 capture triggers, 886 MB in schema `rb`), then drop `prod_pluginlive_v2_old` (13 GB). It takes short locks on live tables.
 - `Pl-Prod-Banking` iptables still allows SSH (port 22) from 140.245.25.134, which is no longer ours: remove that rule (live + `/etc/iptables/rules.v4`).
 - DevOps Control Center PROD panels have no data source (old Grafana/Prometheus/Loki history was deleted).
@@ -369,4 +369,4 @@ The 19 `live-*-tls` secrets were copied from old PROD at go-live and had no cert
 Deleted about 09:20 UTC: 1,470 v1 images (~750 GB) in all OCIR repos outside `pl-v2/`, except `pl-medverse` (kept: the switched-off `medverse` deployment uses it); custom images `pl-prod-static-website-image-20260421` and `Pl-Prod-Builder-backup-20260402`.
 - **Undo, app images only, until 2026-12-12 ~09:00 UTC (48 h):** DEV `~/lib/oracle-cli/bin/python3 ~/pl-v2-setup/ocir-cleanup-20261210/ocir.py restore <repo|ALL>` (tested). The full list (repo, tag, digest) is `images.json` beside it. OCIR still counts the size until the 48 h pass.
 - After that: delete the empty repos (never `pl-v2/*`, `pl-medverse`, `uat-messaging`).
-- Two 2025-12-26 volume backups were restored and opened: `Backup` = old Loki logs 2025-09-15 → 12-26 (7.8 GB), `Backup Storage` = old Grafana database and plugins (40 MB). Not deleted yet: awaiting Kushal's decision.
+- Two 2025-12-26 volume backups were restored and opened: `Backup` = old Loki logs 2025-09-15 → 12-26 (7.8 GB), `Backup Storage` = old Grafana database and plugins (40 MB). Both deleted on 2026-12-10 (Kushal approved).
