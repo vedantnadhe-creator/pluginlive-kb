@@ -59,8 +59,10 @@ Menus and plans can now differ by that type, and the decision is made on the ser
 | Plan guards (triggers) | An institute or institute subscription cannot use a plan offered only to the other type. A plan's type cannot be narrowed while an organisation of the other type uses it. Any plan code written to `students/trainers/profiles.subscription_tier` is stored as its tier. `admin_activate_institute_subscription` copies the plan's tier to members. |
 | Effective plan | Organisation plan = its active, unexpired `institute_subscriptions` row; if it has subscriptions but none active → `subscription_expired` (no plan); if it never subscribed → `institutes.default_plan_code`. Learner's access tier = **higher** of their own tier and the organisation's tier, so nobody loses access. |
 | Sidebar | `public.my_effective_access(p_audience)` returns the plan breakdown and resolved menu rows; the sidebar uses it, with the old browser-side lookup kept as fallback. Callable by `authenticated` only. |
-| Server check | `public.has_menu_access(user, menu_key)` (service_role only): staff roles bypass, then the user's allow-list (`candidate_menu_permissions`), then the tier rule. Used by `ai-coach` (menu `ai-coach`) and `ai-practice-interview` (menu `practice-interview`) via `_shared/plan-access.ts`. |
-| Enforcement | **Shadow mode**: a denial is logged as `plan_access_denied` and the request continues. Set `PLAN_ACCESS_ENFORCE=true` on the functions container to return 403. A failing check never blocks (logged as `plan_access_check_failed`). Not set on DEV, UAT or PROD. |
+| Pages, cards, chat | The same two rules (plan, then the learner's menu list) also guard the candidate pages (`ProtectedRoute menuKey`), the self-service journey tabs, Dashboard / Candidate Home cards (`MenuLink`, shown as Locked), the home chat and the floating assistant. One hook: `useCandidateMenuAccess`. Interview Coach follows `ai_practice`; Resume Analyzer and Knowledge Q&A follow `tools`. Work a trainer assigns (modules, curriculum, projects, simulations, live sessions, API labs, taking an assessment) is not page-locked: its assignment rules decide. |
+| Server check | `public.has_menu_access(user, menu_key)` (service_role only). Never restricted: admin, super admin, taxonomy editor, and trainer / teacher / institute users **who are not also learners**. A trainer who is also a student/candidate follows their plan. Then the learner's menu list (`candidate_menu_permissions`), then the tier rule. Sections of a module (`module_tutor`, `module_quiz`, …) are plan rules only. Used by `ai-coach`, `ai-personal-coach` (menu `ai-coach`), `ai-practice-interview` (menu `practice-interview`) and API labs. The tutor inside a module calls `ai-coach` with `surface: "module_tutor"` and an assigned module, and is checked as `module_tutor`. Read-aloud through `ai-coach` is not checked. |
+| New learners' menu list | `seed_role_menu_permission_defaults` writes it. It now includes `simulations`, `robo_assistant`, `live_sessions` (it lacked them until 2026-12-11; existing lists were completed). **When adding a learner menu, add its key to this function too**, or every new learner will miss it. |
+| Enforcement | **On for UAT and PROD since 2026-12-11** (`PLAN_ACCESS_ENFORCE=true` in `functions-secrets.env`): a denial returns 403 and is logged as `plan_access_denied`. Not set on DEV (log only). To switch off: remove the line and recreate the functions container. A failing check never blocks (logged as `plan_access_check_failed`). |
 | Admin UI | Plan Menu Access has "Applies to" All / College / Corporate with an override badge and Reset. Plan catalogue: offered to, access tier, active, add plan. "Effective access by organisation" report (`effective_access_report()`). Institute plan pickers list only plans for that organisation's type; individual payments list all plans. |
 
 ## UAT release check (2026-11-25)
@@ -84,6 +86,12 @@ Menus and plans can now differ by that type, and the decision is made on the ser
   `ai-practice-interview` 401 unauthenticated; `/`, candidate/admin login, `/dashboard`, `/pil-admin`,
   `/academic-curriculum`, `/ai-coach` load headlessly with no page errors and no DEV/UAT calls.
 
-## Before turning on enforcement
+## Access fix and enforcement (2026-12-11, UAT 6231fcf7a, PROD v1.1.123 + v1.1.124)
 
-Watch functions logs for `plan_access_denied`; set `PLAN_ACCESS_ENFORCE=true` only when there are no unexpected denials.
+- Reported on PROD: AI Coach was locked in the menu but opened from Dashboard cards. Only the sidebar applied the rules; pages
+  checked sign-in only. The account was a Beginner learner who was also a trainer.
+- The module AI Tutor sent the public key instead of the learner's sign-in, so it always failed (401). Fixed, and on for Advanced.
+- PROD menu lists before the change: `private.bak_menu_permissions_20261211` (506 of them gained menus, none lost any).
+- Known: the Free plan does not include Subscription & Plans (kept on purpose, 2026-12-11).
+- Checks: `~/banking-checks/college-e2e5/` `preview-menu-rbac.cjs` (`BASE=`), `live-menu-rbac.cjs`, `live-module-tutor.cjs`;
+  SQL: `supabase/tests/menu-access-defaults.sql` (DEV database only).
