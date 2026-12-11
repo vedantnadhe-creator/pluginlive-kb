@@ -1113,3 +1113,25 @@ validation, no lessons. Students see nothing until steps 0–8 are done on PROD.
   PROD: same topic in `en-IN` as Reema → 3/3 questions, `language: en-IN`, spend landed on the new PROD key; test package
   removed (`prod-medium-check.mjs`). Kits in `~/banking-checks/rgcms-e2e/`. No DB migration (config rows only).
 - Tests: `src/test/curriculumQuality.test.ts` (Tamil stems/lessons), academic + curriculum suites 217 passed.
+
+## Lesson generator quality rules + first open-textbook trial — UAT `dba2eef6b` (11 December 2026, PROD not done)
+
+`prepare_academic_topic` (college only; `learning.ts`, `_shared/academic-learning-quality.ts`):
+
+- **Page choice.** `from_page`/`to_page` still works. New optional `page_ranges: [[from,to],…]` takes up to four ranges, 26 pages in
+  total, for topics whose parts sit in different chapters. Bad ranges are refused. No screen sends it yet.
+- **Headings.** `separateLessonHeadings` puts "## Worked example" / "## Summary" on their own line before saving. Models often
+  write them inside the paragraph and the reader then shows raw `##`.
+- **Repeats.** The prompt now receives the unit's earlier lessons. `repeatedSentences` refuses a lesson that copies two or more
+  sentences (ten words or longer) from another lesson of the same unit. Repeated refusals mean the book has nothing separate on that topic.
+- **Prompt rules.** Recalculate worked examples and reach an answer; no other country's laws, taxes or agencies; no source page,
+  section or example numbers; cover every part of the topic that the pages support. These are instructions, not checks, so a
+  person must still read every lesson.
+
+**Open textbooks.** Only CC BY / CC BY-SA books without an AI-use ban are allowed (OpenStax bans AI use; NC licences are out
+because colleges pay). RGCMS MMS Finance on UAT has Carr, *Principles of Financial Management* and Thompson, *Financial
+Management* (both CC BY 4.0). C2PM414 Corporate Finance has 30 of 39 topic lessons waiting for HOD review. The other 9 need college notes.
+Known error in Carr: Example 9.2A prints NPV $69,058 / IRR 13.7%; the correct values are $95,154 / 16.6%.
+
+To replace a pending draft: HOD returns it (`review_academic_package`), the maker calls `revise_academic_package`, then generates again.
+Always pass the book and pages: the bulk "Generate missing topics" button uses whichever book is selected first.
