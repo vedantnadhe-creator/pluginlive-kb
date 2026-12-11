@@ -388,6 +388,9 @@ DB-Scripts: `Banking LMS College Mode/…__quick_syllabus_approval.sql`, `Bankin
   tests never reveal them. Direct `assessment_questions` reads: admins, trainers (published), the creator, or a candidate who may review.
   TakeAssessment and the in-journey taker use the RPC; grading stays in `grade-assessment-attempt` (service role). Side effect: the
   student Question Bank no longer lists assessment questions with answers.
+- **A course shows its syllabus only from its own department's published version** (`academic_subject_listing` joins the version's programme to the section's programme). Subjects shared by several departments
+  (RGCMS Marketing, HR, Operations, Systems) need one version per department; linking them to the Finance version shows nothing. Publishing matches courses by **code**, so codes must agree with the syllabus document.
+  Done for RGCMS on PROD on 11 December 2026 (237 of 288 courses approved; the rest wait for pages to be read again or for the college's answer).
 - **Quick syllabus approval**: `course_offerings.syllabus_reference/url/approved_by/approved_at`; `approve_course_syllabus(offerings[],
   reference, url, approve)` and `syllabus_approval_queue(term, institute)`. Who: the course department's HOD; departments without a HOD →
   principal or academic admin. Counts for the checklist's "HOD has approved every course's curriculum" step (the "approved lesson" step is
