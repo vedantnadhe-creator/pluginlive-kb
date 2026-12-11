@@ -18,6 +18,33 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Learning path: role mapping, week-by-week plan, trainer plans (UAT `263c38c0d`, 11 December 2026; PROD pending)
+
+`/learning-path` picks modules in this order: (1) modules staff mapped to the job role, on the mapped weeks; (2) the AI's choice
+from the modules this learner can open; (3) if AI is unavailable or unusable, the learner's own modules ranked against the role.
+Nothing fitting = a clear message and nothing saved. Rules live in `supabase/functions/_shared/learning-path-plan.ts` (used by
+`ai-learning-path`, `map-role-modules`, `generate-candidate-path` and the app).
+
+- **Ranking:** configured skill tags win when any match; otherwise the role name (and description / JD) is compared with module
+  title, group and description. Job-title words (officer, analyst…) are ignored. No hard-coded role lists.
+- **Two module tables:** `modules` + `admin_modules`. A builder copy (`source_module_id` or same id) is listed once; `aliases` resolve either id.
+- **AI answer:** modules are offered as M1, M2…; an unknown ref is skipped instead of discarding the plan. The reason for a
+  fallback goes to the function log (and `X-Learning-Path-Fallback`), never to the learner.
+- **Weeks:** modules are spread evenly over the weeks; the page shows every week, sharing a module's topics until the next one
+  starts (`src/lib/weeklyPlan.ts`). Every study/quiz milestone opens its module.
+- **Old plans:** placeholder or "A deterministic … roadmap" plans with no ticks rebuild when opened. Semester score plans and
+  syllabus units are never rebuilt.
+- **Admin → Curriculum Setup → Job Role Mapping** (`job-roles` tab; no admin had this permission before). "Map modules with AI"
+  needs only the role name. Mapping does **not** grant access: the learner's plan says how many mapped modules are not assigned yet.
+  If staff set a learner's job role, the page offers that plan.
+- **Trainer / admin / institute → Learning Paths:** cohort paths save as drafts; once published, learners see them under "Plans from
+  your trainer" and start their own weekly copy. Reach: a trainer's own candidates, an institute's own students, or everyone for an
+  admin, narrowed by institute / department / degree. Trainers can also generate AI paths for their own candidates.
+- **Migration** `20261211140000_learning_path_wiring.sql` (DB-Scripts `4f037f3`). It drops `job_role_modules_module_id_fkey`, so ship it with
+  the code. On PROD add the global `litellm` gateway row first, or plans use ranking only.
+- **Checks:** `supabase/tests/learning-path-wiring.sql` (rolled back), vitest `learningPathPlan`, live kit
+  `~/banking-checks/learning-path/lp-e2e.cjs` (28 checks, removes its own data). UAT snapshot `20261211T083838Z`.
+
 ## Corporate candidate journey: default certificates, weekly reminders, due dates (UAT `8684ccd61`; PROD `v1.1.111` `6d0fff9c0`, 9 December 2026)
 
 From the corporate candidate journey review (PROD: 784 corporate candidates, 63 ever signed in, 16 active in 30 days, 0 certificates).
