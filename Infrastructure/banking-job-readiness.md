@@ -118,14 +118,21 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
 - **Test kit:** `~/banking-checks/trainer-rename/e2e.cjs` (`READONLY=1` on PROD). Test-only: it removes the privacy
   consent modal from the page instead of recording consent for a real trainer.
 
-## AI / LLM routing (UAT 2026-12-11, PROD pending)
+## AI / LLM routing (UAT + PROD 2026-12-11)
+
+**PROD runs the same setup as UAT since `v1.1.126` (`abd8d271f`)**; the PROD column and "PROD order" below describe the state before it. Rows:
+`litellm-central/lms-v1-gateway-rows-prod.sql`. One difference: PROD's video listening step keeps its 60 s clip and sends it to
+`pl/banking-video-check` (UAT watches the whole video; that checker work is on PROD hold). Checked live on PROD: topics, interview, mentor,
+transcription, assessment questions, role mapping, video suggestion. Not exercised on PROD: a curriculum build from an uploaded file.
+Rollback, in this order: restore `functions.tgz` from `/data/backups/prod-v1126-20261211T153718Z` and recreate the functions container, then restore the
+rows from `private.bak_llm_provider_configs_20261211` (file copy: `/data/backups/prod-llm-gateway-only-20261211T153515Z`).
 
 Functions read `llm_provider_configs` (Admin → LLM and System Config) through `_shared/llm.ts`: the feature's own rows →
 `global` rows by priority → placeholder. Rows reload every 30 s; no deploy is needed.
 
 **UAT accepts gateway (`litellm`) rows only for text AI.** Direct OpenAI/Gemini/other rows and environment keys are
 ignored for text, so enabling one in the admin screen has no effect. With no gateway row, features report that AI is
-not configured. PROD still runs the older code, which also uses direct rows and then environment keys.
+not configured. PROD does the same since v1.1.126.
 
 | Calls | UAT | PROD |
 |---|---|---|

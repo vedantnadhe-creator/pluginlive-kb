@@ -373,5 +373,7 @@ fast-api `673f39a3`, corporate-node `a0f74b20`, student-node `c0d4a5f0`, corpora
 `51b0ee2`. DB first: `20261211T044911Z__state_master_current_uts.sql`. Contents: Roles v2 fixes, Communication reading detection.
 Rollback: `v2_release.py rollback <svc>` (previous `bf46a011`, `8c104e40`, `38e51fe3`, `76c032e5`).
 
-**admin-react cannot be built for v2 yet:** Vault `pl-v2-build-env-admin-react` holds 3 of the 19 required keys, with no API URLs, and the bundle host check does
-not catch missing hosts. PROD runs the copied image. `ADMIN_V2_CREATE_ASSESSMENT` must be `1` (live value); it defaults to off without an error.
+**admin-react** `63ef08d9` followed at 15:34 UTC, its first v2 build. Vault `pl-v2-build-env-admin-react` had 3 of the 19 required keys and no API URLs; the 18 missing
+values were recovered from the live bundle (backup `~/pl-v2-setup/vault-backup-20261211T152835Z-agent-admin-react`). The bundle host check does not catch
+missing hosts, so compare host counts with the live bundle before the first v2 build of any other copied frontend.
+`ADMIN_V2_CREATE_ASSESSMENT` must stay `1`; it defaults to off without an error.
