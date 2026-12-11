@@ -6615,3 +6615,14 @@ Tests: `supabase/tests/location-master.sql`. UAT browser check: `~/banking-check
 - **Access:** `sim_*` tables were readable by every trainer of every organization. Staff now read attempts of candidates they may view (`trainer_can_view_student_data`, which includes their own organization) and of simulations they own. Score reviews need the simulation's owner or an admin.
 
 Tests: `supabase/tests/simulation-reports.sql`, `src/test/simulationReport.test.tsx`. UAT browser check: `~/banking-checks/simulation-report/live.cjs`.
+
+### Guided module journey, pilot on one module (2026-12-11, UAT `0993b79d1`, PROD not released)
+
+`modules.metadata.journey_view = 'guided'` switches one module to **Learn → Check → Practise**. On UAT it is set on AQM Tech - Trade Finance only; every other module keeps the classic five-step view. To switch a module back: `update modules set metadata = metadata - 'journey_view' where id = '…'` (progress is kept).
+- **Screen:** `src/components/module/guided/GuidedModuleView.tsx` (opened from `ModuleDetailView`), rules in `src/lib/guidedModule.ts`, data in `src/hooks/useGuidedModule.ts`. Outline beside the lesson on a computer, step cards on a phone. Continue opens the topic last used, else the first unfinished one.
+- **Learn:** done when the topic is read (20 seconds or more on certificate modules) or one of its videos is watched to 95%. Topics completed in the classic view count.
+- **Check:** 5 questions from `ai-quiz`, one at a time. `coach_check_answer_v1` grades and locks each answer, so the first answer is the score. Passing needs 70%; missed questions can be tried again, which counts for passing but never raises the score. `module_quiz_status_v1` gives passed topics on any device.
+- **Practise:** chat (`CandidateSimulations`) or talk (`RoboAssistantMenu`). A topic shows it only if it has its own role-play; a role-play for the whole module comes once, after the topics. It needs a plan that includes simulations.
+- **Certificate (`_shared/module-completion.ts`):** for a guided module, reading or watching completes the content part, the topic quiz must be passed, and videos and video quizzes are not asked for separately. Simulations still count where the module's certificate settings ask for them.
+
+Tests: `supabase/tests/guided-module-quick-check.sql`, `src/test/guidedModule.test.tsx`, `src/test/moduleCompletion.test.ts`. UAT browser checks: `~/banking-checks/guided-module/live.cjs`, `live2.cjs`.
