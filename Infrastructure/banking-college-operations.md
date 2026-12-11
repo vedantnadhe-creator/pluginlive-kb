@@ -494,7 +494,7 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
 - **College lesson generator rules:** see `banking-college-curriculum-agent.md`.
 - **Module group assignment reads** (`20261113090000_module_group_assignments_read_speed.sql`): the read rules work out the caller's
   own student IDs and staff status once per query. A learner's full read on PROD went from 16.2 s to 0.04 s with the same 18 rows.
-  Old and new rules returned the same rows for all 28 PROD users compared (all roles). Trainers and college staff still run a per-row check.
+  Old and new rules returned the same rows for all 28 PROD users compared (all roles). Trainers and college staff followed in v1.1.129 (below).
 - **Topic attachments:** a file whose database save fails shows an error and is removed from storage.
 - **Individually assigned language practice:** offerings coded `PL-PRACTICE-*` (0 credits) open only for the learner named in
   `trainer_curricula.metadata.private_language_practice` who also has a `curriculum_assignments` row. The PROD German demo was
@@ -503,3 +503,16 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
   exclusive lock: the publish script retries with a 3 s lock wait. A `docker exec … psql` that times out on the client keeps running in
   the database; check `pg_stat_activity` before a migration.
 - Still only on UAT: online payments, the full-video checker, the new student LMS design, simulation chat copy-paste per account.
+
+## Trainer and college staff reads of module group assignments — UAT `93128e015`, PROD `v1.1.129` `6852e2737` (11 December 2026)
+
+`20261211180000_module_group_assignments_staff_read_speed.sql` (database only). The read policies now check membership in
+`private.staff_visible_student_refs()` and `private.staff_managed_student_refs()`, which list the caller's students once per query.
+They mirror `private.trainer_can_view_student_data` and `private.trainer_manages_student`: **change the conditions in both places.**
+Writes (`WITH CHECK`) are unchanged.
+
+- PROD reads for five users: trainers 16.3 s and 31.4 s, institute and college staff about 31 s → about 0.1 s, same row sets.
+- Old and new rules compared for 127 users (every staff member plus 15 learners on UAT and on PROD): no differences.
+- Test: `src/test/moduleGroupAssignmentStaffReads.test.ts`. Undo: `undo-policies.sql` in `/data/backups/prod-v1129-20261211T184207Z`
+  (UAT: `~/banking-sb/snapshots/20261211T183615Z-trainer-reads`).
+- Run publish scripts from a file. With `ssh … 'bash -s' < script`, the first `docker exec -i` swallows the rest of the script.
