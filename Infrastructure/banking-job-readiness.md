@@ -6575,9 +6575,9 @@ UI only, no migration.
 
 Tests: `supabase/tests/location-master.sql`. UAT browser check: `~/banking-checks/location-master/live.cjs`. The Location Master menu is a per-admin permission; the same list is the Locations tab of Institute / Corporate Master.
 
-### Simulation reports (2026-12-11, UAT `35fb30602`, PROD pending)
+### Simulation reports (2026-12-11, UAT `8281857c8`, PROD v1.1.121 `4252d1ae4`)
 
-- **Trainer:** Simulations → **My candidates**. Only candidates mapped to the trainer: onboarded by them, linked in `trainer_students`, or taught, mentored or led by them in a college (`my_college_student_ids`). Who created the simulation does not matter. Sharing an organization is not enough, so a trainer with nobody mapped sees a message saying so. "By simulation" is the earlier dashboard (simulations the trainer owns).
+- **Trainer:** Simulations → **My candidates**. Only candidates mapped to the trainer: onboarded by them, linked in `trainer_students`, or taught, mentored or led by them in a college (`my_college_student_ids`). Who created the simulation does not matter. A **corporate** trainer with nobody mapped sees their whole organization, and the screen says so (`whole_organization`). A college trainer with nobody mapped sees an empty report that explains why. "By simulation" is the earlier dashboard (simulations the trainer owns).
 - **Admin:** Insights → **Simulation Reports** (`/admin?tab=simulation-report`, permission key `simulation-report`; given to admins who had Modules). Starts by organization; opening one lists its candidates.
 - **Shows:** status, started / available, completed, average, weakest skills (below 60%), last attempt, each attempt. Filters: batch, text or voice, dates, status. Excel: Organizations (admin), Candidates, Attempts, Skill gaps. Candidates without a login are only counted.
 - **Data:** `simulation_report_v1(p_mine, p_institute)`; calculations in `src/lib/simulationReport.ts`. "Available" is worked out for a trainer or one organization, not for all organizations. College academic simulations are excluded.
