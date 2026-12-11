@@ -268,6 +268,20 @@ DEV `67f91031c`, UAT `f8c1f5439` (cherry-pick). Frontend only, no migration.
 - **Check:** `node ~/lmsv2-setup/checks/session-video-email.cjs <email> dev|uat [course path] [inject]` on the DEV box. It
   signs in as that learner, which ends the account's other sessions.
 
+## Video resume and token renewal (DEV + UAT 2026-12-11, PROD pending)
+
+DEV `56e555845`, UAT `d86749f0e` (cherry-pick). Frontend only, no migration.
+
+- **Videos open where the learner stopped.** `module_item_progress.watched` (int4multirange) holds the played stretches.
+  `resumeAt` (`src/student-lms/watchRules.ts`) picks the first unwatched stretch of 10 s or more, so a skipped part comes
+  first and one-second holes are ignored. YouTube uses `start=`, course films a `#t=` fragment. Completed videos open at
+  0:00. The on-screen count starts from the saved seconds, so it rises at once. The 95% gate is unchanged.
+- **No "Session Expiring Soon" popup.** The access token lasts 1 hour and supabase-js renews it about 90 s before the end;
+  the popup fired at 5 minutes left, so everyone saw it every hour. `SessionTimeoutWarning` is deleted. The 2-day idle
+  sign-out (`src/lib/authSessionPolicy.ts`) is unchanged.
+- **Check:** `LMS_ENV=dev|uat QUIZ_DAY=<n> FILM=<95 s webm> node ~/lmsv2-setup/checks/video-resume.cjs <email>` on the DEV
+  box. Video progress is simulated in the browser; it signs in as that learner and opens one real day quiz.
+
 ## PROD on the PluginLive hosts (2026-11-18, release-v1.43)
 
 Same layout as DEV/UAT, but the PluginLive hosts are served by the PROD K8s ingress and LMS v2 runs on the
