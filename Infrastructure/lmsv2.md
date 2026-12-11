@@ -282,6 +282,30 @@ DEV `56e555845`, UAT `d86749f0e` (cherry-pick). Frontend only, no migration.
 - **Check:** `LMS_ENV=dev|uat QUIZ_DAY=<n> FILM=<95 s webm> node ~/lmsv2-setup/checks/video-resume.cjs <email>` on the DEV
   box. Video progress is simulated in the browser; it signs in as that learner and opens one real day quiz.
 
+## Simulations and quizzes: end card, scoring, admin-marked attempts, questions (DEV + UAT 2026-12-11, PROD pending)
+
+DEV `677fd55e2`, UAT `49ed87538` (code identical on both). No migration.
+
+- **End card.** When the AI client closes a chat or call, `RunEndedCard` replaces the reply box / call controls and leads to
+  the report. `state.decision` is read when an attempt is reopened, so a reload shows the card instead of a live screen
+  whose replies the server refuses (409). When the clock runs out, a notice says so before the report opens.
+- **Workbook-review scoring** (Week 4 packs). The `own_words` workbook check caps the score by the share of cells in the
+  learner's own words; copied examples, pasted model answers and random typing score 0; `required` rows below 50 cap the
+  total at 40. UAT had the packs since 2026-12-07 without this code. Proof:
+  `~/lmsv2-setup/checks/scoring-proof/live-dev.sh` / `live-uat.sh <email>` (expected 0 / 0 / 85 or so).
+- **Attempts marked complete by an admin** (`sim_attempts.state.marked_complete_by_admin`, written by the mark-complete
+  scripts) keep the step done but give no score, report, attempt count or slot, in the learner LMS and in `ats-training`.
+- **"Attempts made"** counts finished attempts when there is no limit; with a limit it is the slots used, which an
+  unfinished attempt takes too.
+- **Quiz questions** (`ai-quiz`). `_shared/quiz-source.ts` drops link lines and document pointers from the topic text and
+  rejects questions about the lesson itself (links, how it opens or closes), new or banked.
+- **Quiz explanations.** Options are shuffled per learner after the explanation is written, so `_shared/option-names.ts`
+  replaces "Option 0" / "Option B" with the option's words in `shuffledQuestions`; this covers the saved bank.
+- **Known issue:** the model behind `pl/lms-general` often returns empty or malformed quiz output, so a learner who has used
+  up the saved questions can get "Only N of 10 source-grounded questions were generated".
+- **Check:** `LMS_ENV=dev|uat node ~/lmsv2-setup/checks/run-ended.cjs <email>` (simulation calls answered in the browser; the
+  report check needs a learner who played the Day 4.1 worksheet).
+
 ## PROD on the PluginLive hosts (2026-11-18, release-v1.43)
 
 Same layout as DEV/UAT, but the PluginLive hosts are served by the PROD K8s ingress and LMS v2 runs on the

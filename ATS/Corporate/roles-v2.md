@@ -498,6 +498,18 @@ role · Close role · Cancel role. `/roles/:id/edit` still opens if reached dire
   UAT `8aa4c73` `1fd2b37` `064ae16` `045b9d1`. `d4e0dd6` also restyles the shared `DegreeTree` (every Degree & Department
   picker) to the DS Accordion: chevron on the right, 1px rule between items, animated open. PROD: not deployed.
 
+## Auto-Pilot on a Behavioural round (DEV + UAT 2026-12-11, PROD pending)
+
+A Behavioural assessment gives a level and no score, so there is no pass bar. `runRoundAdvancePass` treats a completed,
+released result that has only levels (`isLevelOnlyResult` in `services/evaluation/scores.js`; also a Multiple round made only
+of Behavioural parts) as cleared: Auto-Pilot on moves the candidate on whatever the level, off recommends them. A stored
+`passBar` is ignored. Before this, such results were skipped and candidates stayed until a recruiter moved them. Setup shows
+no "Passing score" line on a Behavioural stage. corporate-node DEV `7fce92ae` / UAT `8d62ced4`, corporate-react-v2 DEV
+`5b1dffbb` / UAT `5acd5de1`.
+
+**Before the PROD release:** count candidates already waiting on a finished Behavioural round with Auto-Pilot on; the first
+pass moves all of them and sends their next invites (UAT had 0 with Auto-Pilot on).
+
 ## Behaviour results on the candidates table (since 2026-11-17)
 
 A Behaviour assessment has no score: its result is a level. Round results (`services/evaluation/scores.js` `loadRoundResults`) carry `level` on a single Behaviour round and on each Mix & Match part, as the median of the attempt's `assessment.behavior_proficiency_scores` levels (`helpers/behaviorLevel`, the assessment roster's rule; an even count takes the lower middle). The applicants list passes it through (`results[].level`, `results[].parts[].level`), and the Performance column shows the level ("Practitioner") instead of "Preparing Report"; "Preparing Report" now means completed with neither a score nor a level. Behaviour still counts as unscored in the Performance average. corporate-node DEV 0d3284cd / UAT 09095a35; corporate-react-v2 DEV 8d2a04b / UAT cfca8fb. Fixed 2026-11-18: a Mix & Match round with a Behaviour part used to stay unscored ("Sat it — awaiting scoring", counted 1/3 instead of 2/3); its score is now the average of the scored parts (UAT "AR caller (experience)" Sanjay R: Ops Technical Round 61%). corporate-node DEV ccb2e7ae / UAT b8dfc1f3; corporate-react-v2 DEV e32d663 / UAT 1310925.
