@@ -390,7 +390,7 @@ DB-Scripts: `Banking LMS College Mode/…__quick_syllabus_approval.sql`, `Bankin
   student Question Bank no longer lists assessment questions with answers.
 - **A course shows its syllabus only from its own department's published version** (`academic_subject_listing` joins the version's programme to the section's programme). Subjects shared by several departments
   (RGCMS Marketing, HR, Operations, Systems) need one version per department; linking them to the Finance version shows nothing. Publishing matches courses by **code**, so codes must agree with the syllabus document.
-  Done for RGCMS on 11 December 2026 (PROD 263 of 283, UAT 266 of 287 courses approved; the rest wait for the college: SWAYAM choices and whether "version 2" is in force).
+  Done for RGCMS on 11 December 2026 on PROD and UAT: every course is approved. C2PE419 follows "version 2" (Data Analytics & Visualisation instead of Prompt Engineering). SWAYAM courses and S4PE537 have no units.
 - **Quick syllabus approval**: `course_offerings.syllabus_reference/url/approved_by/approved_at`; `approve_course_syllabus(offerings[],
   reference, url, approve)` and `syllabus_approval_queue(term, institute)`. Who: the course department's HOD; departments without a HOD →
   principal or academic admin. Counts for the checklist's "HOD has approved every course's curriculum" step (the "approved lesson" step is
