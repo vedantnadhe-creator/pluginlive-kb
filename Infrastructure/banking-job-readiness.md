@@ -6616,11 +6616,11 @@ Tests: `supabase/tests/location-master.sql`. UAT browser check: `~/banking-check
 
 Tests: `supabase/tests/simulation-reports.sql`, `src/test/simulationReport.test.tsx`. UAT browser check: `~/banking-checks/simulation-report/live.cjs`.
 
-### Guided module journey, pilot on one module (2026-12-11, UAT `89eb5ab8d`, PROD not released)
+### Guided module journey, pilot on one module (2026-12-11, UAT `b3c45738b`, PROD not released)
 
 `modules.metadata.journey_view = 'guided'` switches one module to an outline: topics on the left and **Content, Videos, Quiz, Simulation, Robo Play** under each. On UAT it is set on AQM Tech - Trade Finance only; every other module keeps the classic view. To switch a module back: `update modules set metadata = metadata - 'journey_view' where id = '…'` (progress is kept).
 - **Screen:** `src/components/module/guided/GuidedModuleView.tsx` (opened from `ModuleDetailView`), rules in `src/lib/guidedModule.ts`, data in `src/hooks/useGuidedModule.ts`. On a phone the outline folds into a bar at the top.
-- **Previous / Next** walk every open step, topic after topic, and leave out steps that are not assigned or not in the plan. Next on Content marks it as done once the lesson was open for 20 seconds; otherwise it moves on and says why.
+- **Previous / Next** walk every open step, topic after topic, and leave out steps that are not assigned or not in the plan. On Content they go through every part of the lesson first (`onParts` on the reader, which then hides its own part buttons). Leaving the last part marks Content as done once the lesson was open for 20 seconds; otherwise it moves on and says why.
 - **A topic is done** when its content is read or one of its videos is watched to 95%, and its quiz is passed. Topics completed in the classic view count.
 - **Quiz:** 10 or 15 questions from `ai-quiz`, one at a time, and Generate more questions for a new set. `coach_check_answer_v1` grades and locks each answer, so the first answer is the score. Passing needs 70%; missed questions can be tried again, which counts for passing but never raises that score. `module_quiz_status_v1` gives passed topics on any device.
 - **Simulation and Robo Play** open only where a role-play is assigned (the topic's own, or one for the whole module, which then shows under every topic and is done once). The learner's plan must include simulations.
