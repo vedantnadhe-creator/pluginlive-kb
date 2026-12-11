@@ -1222,6 +1222,31 @@
         "gemini-2.5-flash": "disable"
       },
       "modality": "audio"
+    },
+    "pl/lms-video-search": {
+      "primary": "gpt-6-luna",
+      "fallbacks": [
+        "gemini-3.8-flash"
+      ],
+      "timeout": 20,
+      "retries": 0,
+      "reasoning": {
+        "gpt-6-luna": "none",
+        "gemini-3.8-flash": "low"
+      },
+      "modality": "text"
+    },
+    "pl/lms-video-check": {
+      "primary": "gemini-2.5-pro",
+      "fallbacks": [
+        "gemini-3.8-flash"
+      ],
+      "timeout": 60,
+      "retries": 0,
+      "reasoning": {
+        "gemini-3.8-flash": "medium"
+      },
+      "modality": "text"
     }
   },
   "version": 1

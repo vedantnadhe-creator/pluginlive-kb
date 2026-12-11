@@ -240,9 +240,16 @@ Details and rollback: `banking-job-readiness.md` → *AI / LLM routing*. New UAT
 | `pl/lms-long-form` | gemini-2.5-flash (no thinking) → gpt-6-luna | 100 s | `ai-interview`, `generate-topics` |
 | `pl/lms-document-read` | gemini-3.8-flash low → gpt-6-luna low | 130 s | curriculum builds from text and PDFs |
 | `pl/lms-media-read` | gemini-3.8-flash low → gemini-2.5-flash (Gemini-only) | 120 s | curriculum builds with video, uploaded-video notes |
+| `pl/lms-video-search` | gpt-6-luna (no reasoning) → gemini-3.8-flash low | 20 s | video suggestion: search queries and picks |
+| `pl/lms-video-check` | gemini-2.5-pro → gemini-3.8-flash medium | 60 s | video checking, a different vendor from the suggester |
 
 PDFs and videos go through the normal chat route as `file` parts with a data URL; a 14 MB PDF passed. Normal and
 forced-fallback calls passed for every task, with real files.
+
+**Gotcha: GPT + function tools needs reasoning `none`.** OpenAI rejects function tools with any `reasoning_effort` on
+chat completions ("Function tools with reasoning_effort are not supported"). With `low`, a GPT primary silently always
+falls back, and a GPT fallback always fails. `response_format` calls are not affected. Check `x-litellm-model-group` on a
+**normal** call that has the caller's real shape, not only on a forced fallback.
 
 ## Versioned operational files
 
