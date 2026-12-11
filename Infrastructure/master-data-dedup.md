@@ -46,3 +46,19 @@ indexes valid. Checked: 30,547 changed values equal old value with ids mapped, n
 6. Verify.
 7. Create the unique indexes (they fail if any duplicate is left).
 8. Deploy the three services.
+
+## State master (since 2026-12-11, DEV + UAT; PROD pending)
+
+Two copies must stay equal, same ids: `user_management.states` (all state dropdowns, role locations) and
+`admin.mongo_db_states` (form normalization, student profile). Both hold India's 28 states + 8 UTs as active rows:
+
+- Pondicherry renamed Puducherry (same id). The city row stays "Pondicherry", alias "Puducherry".
+- Dadra and Nagar Haveli + Daman and Diu merged into the Dadra id; the old Daman and Diu row is inactive.
+- Ladakh added (`6939f0c0e0338a14ae73ac01`); Leh and Kargil moved to it.
+- Kenmore, Narora, Natwar, Paschim Medinipur and Vaishali (not states) are inactive.
+
+Script: DB-Scripts `Master Data Dedup/20261211T044911Z__state_master_current_uts.sql`. It also updates saved student,
+application, campus, university and role rows, is idempotent, and refuses to commit unless both masters match with 36
+active rows. Changed values are kept in `admin.state_master_backup`; the rollback is at the end of the file (tested on DEV).
+UAT took 9 s. Not covered: misspelt states in saved records ("Tamilnadu", "Orissa"), and the typed lists in v1
+corporate Mandates and the admin maps.
