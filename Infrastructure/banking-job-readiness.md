@@ -88,6 +88,37 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
 - **Test kit:** `~/banking-checks/trainer-rename/e2e.cjs` (`READONLY=1` on PROD). Test-only: it removes the privacy
   consent modal from the page instead of recording consent for a real trainer.
 
+## AI / LLM routing (UAT 2026-12-11, PROD pending)
+
+Functions read `llm_provider_configs` (Admin → LLM and System Config) through `_shared/llm.ts`: the feature's own rows →
+`global` rows by priority → environment keys → placeholder. Rows reload every 30 s; no deploy is needed.
+
+| Calls | UAT | PROD |
+|---|---|---|
+| Features without their own row (quiz, coach, grading, MCQs, proctoring review…) | `global` litellm row, priority 0, `pl/lms-general` | `global` litellm row, `pl/robo-faculty` (20 s per model), then direct providers |
+| `ai-interview`, `generate-topics` | own litellm rows, `pl/lms-long-form` | through `global` |
+| `build-curriculum-from-content`, uploaded-video notes in `ai-content`, `map-role-modules` | `_shared/lms-gateway.ts` → `pl/lms-document-read` / `pl/lms-media-read` / `pl/lms-general`; no direct-provider path | direct Gemini; `map-role-modules` returns "AI is not configured" (needs a Lovable key) |
+| Direct chat rows (global lovable/openai/nvidia/deepseek/glm, `simulation-turn` gemini, `transcribe-audio` gemini) | disabled | enabled |
+| `ai-video-suggest` (OpenAI), `ai-video-checker` (Gemini) | direct, **on hold** | direct, on hold |
+
+`_shared/lms-gateway.ts` takes the URL and key from the `global` litellm row, so keep that row. It refuses cut-off or empty
+answers with a message for the user.
+
+**Still direct on UAT:** the two video rows above, speech, video generation, and the global **gemini** row plus
+`GEMINI_API_KEY`. Speech needs that key, and it is also still the last chat fallback if the whole gateway is down.
+Removing that fallback needs a `_shared/llm.ts` change, which waits for the video suggester decision.
+
+**Model choice:** for curriculum builds gemini-2.5-flash wrote lessons of about 110 words against about 220 on the earlier
+gemini-3.6-flash, so those tasks run gemini-3.8-flash (about 225 words on the same source).
+
+**Known gap (older than this change):** curriculum builds save no quiz questions. `checkMcqQuality` expects `correct`, the
+builder returns `correct_index`, so every question is rejected. All AI-built curricula on UAT have 0.
+
+- Code: UAT `04705a94b` (snapshots `20261211T054738Z`, `20261211T055725Z`). Rows: `litellm-central/lms-v1-gateway-rows.sql`.
+- Rollback of rows: `~/banking-sb/snapshots/llm-gateway-only-20261211T054857Z`. Policy: `~/litellm/policy-backups/tasks-20261211T053304Z.json`.
+- Checks: `~/banking-checks/lms-gateway-20261211` on DEV (`gw.py` gateway with real files, `live.cjs` the live functions).
+- **PROD order:** register the three tasks and `pl/lms-general` and grant the key first, then the code, then the rows.
+
 ## PROD AI gateway: topic generation moved to the v2 gateway, 5 December 2026
 
 **Symptom (PROD, Admin → Modules):** `ai-content` returned 422 and then 504 ("source checker unavailable").

@@ -231,6 +231,19 @@ Single-instance DEV/UAT containers/services were restarted for the initial migra
 - **Provider blockers, still open:** UAT Google reports `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, **20 calls per model per day**, exhausted across the approved audio chain. Text calls continue via OpenAI. Real image-generation and GoogleSearch-grounding requests returned Google 429 on **DEV and UAT**. Those capability-specific tasks have no validated compatible OpenAI substitute. Existing UAT alternate Google credentials tested were also quota-limited or unauthenticated; no cross-environment key was copied. Enable funded Google billing/raise quota or provide a valid environment credential before claiming these tasks are operational end to end.
 - This checks transport, routing and payload compatibility, not a new quality/accuracy benchmark. Previous scoring/listener evaluation remains relevant when choosing alternatives. The broad Jev UAT regression suite has not been run as part of these focused checks.
 
+## LMS v1 text, PDF and video calls moved to the gateway — UAT 2026-12-11, PROD pending
+
+Details and rollback: `banking-job-readiness.md` → *AI / LLM routing*. New UAT tasks, granted to the `banking-app` key:
+
+| Task | Models | Per attempt | Used for |
+|---|---|---|---|
+| `pl/lms-long-form` | gemini-2.5-flash (no thinking) → gpt-6-luna | 100 s | `ai-interview`, `generate-topics` |
+| `pl/lms-document-read` | gemini-3.8-flash low → gpt-6-luna low | 130 s | curriculum builds from text and PDFs |
+| `pl/lms-media-read` | gemini-3.8-flash low → gemini-2.5-flash (Gemini-only) | 120 s | curriculum builds with video, uploaded-video notes |
+
+PDFs and videos go through the normal chat route as `file` parts with a data URL; a 14 MB PDF passed. Normal and
+forced-fallback calls passed for every task, with real files.
+
 ## Versioned operational files
 
 Secret-free copies are in [litellm-central/](litellm-central/): hook, DEV/UAT policy manifests (`policies/tasks.json` = DEV, `policies/tasks-uat.json` = UAT), the PROD rollout kit in `prod/` (policy, deployment patch, apply/check/key scripts), unit checks, policy activation tool, route/hot-switch checks, gateway recreation script and limited migration helper. Runtime credentials and full gateway registration config remain only on their respective hosts. The host policy is live; the KB copies document this rollout and must be updated when policy changes.

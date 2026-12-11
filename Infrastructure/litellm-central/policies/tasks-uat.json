@@ -1183,6 +1183,45 @@
         "gpt-5.4-mini": "low"
       },
       "modality": "text"
+    },
+    "pl/lms-long-form": {
+      "primary": "gemini-2.5-flash",
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "timeout": 100,
+      "retries": 0,
+      "reasoning": {
+        "gemini-2.5-flash": "disable",
+        "gpt-6-luna": "none"
+      },
+      "modality": "text"
+    },
+    "pl/lms-document-read": {
+      "primary": "gemini-3.8-flash",
+      "fallbacks": [
+        "gpt-6-luna"
+      ],
+      "timeout": 130,
+      "retries": 0,
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gpt-6-luna": "low"
+      },
+      "modality": "text"
+    },
+    "pl/lms-media-read": {
+      "primary": "gemini-3.8-flash",
+      "fallbacks": [
+        "gemini-2.5-flash"
+      ],
+      "timeout": 120,
+      "retries": 0,
+      "reasoning": {
+        "gemini-3.8-flash": "low",
+        "gemini-2.5-flash": "disable"
+      },
+      "modality": "audio"
     }
   },
   "version": 1
