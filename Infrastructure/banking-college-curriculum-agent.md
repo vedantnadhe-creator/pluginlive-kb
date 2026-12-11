@@ -729,7 +729,7 @@ LMS account matched the university copy byte for byte. [Anna University syllabus
 | Environment | Individual zero-credit practice | Regular semester courses |
 |---|---|---|
 | UAT | `PL-PRACTICE-DE` | 13 at Rajeev Gandhi, MMS Finance |
-| PROD | `PL-DEMO-LANG-DE` | 11 at SRM Easwari, B.E. AUTO |
+| PROD | `PL-PRACTICE-DE` (was `PL-DEMO-LANG-DE` until v1.1.128) | 11 at SRM Easwari, B.E. AUTO |
 
 The PROD demo had pointed to the general Foreign Language slot in the programme table. That slot has no
 units. The selected subject now reads the outline from its assigned, published practice curriculum.
@@ -1114,7 +1114,7 @@ validation, no lessons. Students see nothing until steps 0–8 are done on PROD.
   removed (`prod-medium-check.mjs`). Kits in `~/banking-checks/rgcms-e2e/`. No DB migration (config rows only).
 - Tests: `src/test/curriculumQuality.test.ts` (Tamil stems/lessons), academic + curriculum suites 217 passed.
 
-## Lesson generator quality rules + first open-textbook trial — UAT `dba2eef6b` (11 December 2026, PROD not done)
+## Lesson generator quality rules + first open-textbook trial — UAT `dba2eef6b`, PROD `v1.1.128` (11 December 2026; the books and lessons are on UAT only)
 
 `prepare_academic_topic` (college only; `learning.ts`, `_shared/academic-learning-quality.ts`):
 

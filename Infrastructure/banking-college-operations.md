@@ -276,7 +276,7 @@ Gap review (content diff of UAT vs `release/prod-v1.1`, not patch ids — PROD r
 - **Local-only fixes shipped (UAT + PROD v1.1.99):** trainer/admin module list keeps mapped modules when topics fail to
   load ("Topic count unavailable" + Retry), wraps long titles (1c20a0ab2); simulation persona and assessor are told
   today's date in India (`todayLine()` in `_shared/sim-rules.ts`, 520297e76).
-- **Not shipped, needs a decision:** UAT's individually assigned language-practice demos (ea0bd67ac/871c6b52c,
+- **Shipped in v1.1.128 (11 December 2026):** UAT's individually assigned language-practice demos (ea0bd67ac/871c6b52c,
   `curriculum.metadata.private_language_practice` + Robo Faculty guard) differ in design from PROD's section-based demos
   (`PL-DEMO-LANG-` / `PL-PRACTICE-` codes) — not a missing guard on PROD. Local 5d7916ec8 (admin lesson approvals) is
   stale: its 12-03 migration would overwrite newer academic functions; needs rework before shipping.
@@ -487,3 +487,19 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
 - **Phone:** trainer console content column has `min-w-0`; Today, My Courses and course attendance fit 390 px.
 - Gaps left: no "nudge HOD" button for readiness gaps; platform-assessment manual grading stays in the Grading menu (not in
   the Marking list).
+
+## PROD v1.1.128 (`38777f353`, 11 December 2026) — items that were only on UAT
+
+- **Usage report Excel:** Candidate UID and Batch ID on every sheet.
+- **College lesson generator rules:** see `banking-college-curriculum-agent.md`.
+- **Module group assignment reads** (`20261113090000_module_group_assignments_read_speed.sql`): the read rules work out the caller's
+  own student IDs and staff status once per query. A learner's full read on PROD went from 16.2 s to 0.04 s with the same 18 rows.
+  Old and new rules returned the same rows for all 28 PROD users compared (all roles). Trainers and college staff still run a per-row check.
+- **Topic attachments:** a file whose database save fails shows an error and is removed from storage.
+- **Individually assigned language practice:** offerings coded `PL-PRACTICE-*` (0 credits) open only for the learner named in
+  `trainer_curricula.metadata.private_language_practice` who also has a `curriculum_assignments` row. The PROD German demo was
+  switched to this; undo SQL is in the snapshot as `undo-german-practice.sql`.
+- Snapshot `/data/backups/prod-v1128-20261211T175351Z` (`undo-policies.sql` restores the old read rules). `ALTER POLICY` needs a short
+  exclusive lock: the publish script retries with a 3 s lock wait. A `docker exec … psql` that times out on the client keeps running in
+  the database; check `pg_stat_activity` before a migration.
+- Still only on UAT: online payments, the full-video checker, the new student LMS design, simulation chat copy-paste per account.
