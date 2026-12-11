@@ -124,7 +124,7 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
 `litellm-central/lms-v1-gateway-rows-prod.sql`. One difference: PROD's video listening step keeps its 60 s clip and sends it to
 `pl/banking-video-check` (UAT watches the whole video; that checker work is on PROD hold). Checked live on PROD: topics, interview, mentor,
 transcription, assessment questions, role mapping, video suggestion. Not exercised on PROD: a curriculum build from an uploaded file.
-Rollback, in this order: restore `functions.tgz` from `/data/backups/prod-v1126-20261211T153718Z` and recreate the functions container, then restore the
+**v1.1.127 shipped on top minutes later, so restoring this snapshot would also remove it: revert the four gateway commits instead.** Original rollback, in this order: restore `functions.tgz` from `/data/backups/prod-v1126-20261211T153718Z` and recreate the functions container, then restore the
 rows from `private.bak_llm_provider_configs_20261211` (file copy: `/data/backups/prod-llm-gateway-only-20261211T153515Z`).
 
 Functions read `llm_provider_configs` (Admin → LLM and System Config) through `_shared/llm.ts`: the feature's own rows →
