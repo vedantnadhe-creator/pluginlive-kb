@@ -231,7 +231,7 @@ Single-instance DEV/UAT containers/services were restarted for the initial migra
 - **Provider blockers, still open:** UAT Google reports `GenerateRequestsPerDayPerProjectPerModel-FreeTier`, **20 calls per model per day**, exhausted across the approved audio chain. Text calls continue via OpenAI. Real image-generation and GoogleSearch-grounding requests returned Google 429 on **DEV and UAT**. Those capability-specific tasks have no validated compatible OpenAI substitute. Existing UAT alternate Google credentials tested were also quota-limited or unauthenticated; no cross-environment key was copied. Enable funded Google billing/raise quota or provide a valid environment credential before claiming these tasks are operational end to end.
 - This checks transport, routing and payload compatibility, not a new quality/accuracy benchmark. Previous scoring/listener evaluation remains relevant when choosing alternatives. The broad Jev UAT regression suite has not been run as part of these focused checks.
 
-## LMS v1 text, PDF and video calls moved to the gateway — UAT 2026-12-11, PROD pending
+## LMS v1 text, PDF and video calls moved to the gateway — UAT 2026-12-11, PROD tasks ready, app pending
 
 Details and rollback: `banking-job-readiness.md` → *AI / LLM routing*. New UAT tasks, granted to the `banking-app` key:
 
@@ -329,3 +329,11 @@ diagrams use the existing `pl/banking-starter-lesson` call (no new task).
 ### Banking API lab explanations — `pl/banking-api-lab-explain` (DEV + UAT + PROD, 2026-12-10)
 `gemini-3.8-flash` (low) → `gpt-5.4-mini` (low), 30 s per attempt, 0 retries, text. Caller: banking `api-lab` (action `explain`), at most 20 per person per day, usually 4–5 s.
 Granted to `banking-app` on UAT (policy 91 → 92, backup `tasks-20261210T040412Z.json`) and to `banking-app-dev-api-lab` on DEV. Normal call and forced fallback checked on UAT. PROD (v2): both checks passed 2026-12-10.
+
+### PROD gateway: LMS v1 tasks (2026-12-11)
+The six `pl/lms-*` tasks and `pl/banking-video-check` are on the v2 PROD gateway (policy 69 → 76, same definitions as UAT) and on key
+`banking-app-prod-v2` (15 → 22 models). Normal and forced-fallback calls passed for the six tasks with real PDF and video files; the listening
+task passed a normal call on three YouTube lessons. ConfigMap backup: `~/pl-v2-setup/backups/litellm-files-*-pre-lms-tasks.yaml`; values in
+`pl-oci-v2-infra` `458bd2e`. The app does not use them yet: next are the settings rows (`~/pd-lmsv1-gw-20261211/rows_prod.sql`), then
+code `release/v1.1.126` (`abd8d271f`). That branch also sends the 60 s video listening call through the gateway, a PROD-only
+commit, because UAT's version is part of the video checker work on PROD hold.

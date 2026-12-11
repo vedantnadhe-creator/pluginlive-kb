@@ -29,7 +29,8 @@ shared DB. It is a Lovable-generated SPA that talks straight to Supabase
 | Frontend | Vite + React 18 + TypeScript + shadcn/ui + Tailwind, TanStack Query, react-router |
 | Backend | Supabase: 310 SQL migrations, **99 application edge-function entry points** + `_shared/`, RLS, pgvector for RAG |
 | UAT | `https://banking.uat.pluginlive.com/`, with a self-hosted Supabase stack at `/sb` (containers `banking-sb-{db,rest,auth,storage,functions,realtime,gateway}`, DB `banking_uat`, 226 public tables; files in OCI bucket `pl-uat-assessment` under `banking/` since 2026-11-11 — see banking-job-readiness.md "File storage") |
-| PROD / hosted | Lovable-hosted Supabase project `kbwjokmmzkgjwiqelrdc`. We have **no** service-role or DB access, and fixes made on UAT are not applied there |
+| PROD | Our VM `Pl-Prod-Banking` (`130.210.28.66`, https://lms.pluginlive.com, DB `banking_prod`, stack `/opt/banking-sb`). Released by cherry-pick from `release/prod-v1.1` (tags `v1.1.x`). LMS v2 PROD runs on the same VM |
+| Old hosted copy (not PROD) | Lovable-hosted Supabase project `kbwjokmmzkgjwiqelrdc`. We have **no** service-role or DB access, and fixes made on UAT are not applied there |
 | Deploy | On UAT: `~/auto_deploy.sh banking main` dispatches to `~/banking-sb/deploy.sh` for full releases; `~/auto_deploy.sh banking-functions` for reviewed functions-only releases. See the deploy doc |
 
 ## Roles and login

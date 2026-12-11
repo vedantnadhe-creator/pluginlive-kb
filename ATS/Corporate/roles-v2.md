@@ -207,7 +207,7 @@ corporate-react-v2 DEV `438a83d`, UAT `44f6cc7`. PROD pending.
 
 Move to a Stage warns on a move to an earlier stage, and says when an assessment goes out again. A move back to an assessment round the candidate already has a row on resends it (`resendMapIdFor`, `resendStageAssessment`): the assessment window is extended if needed, then admin-node `resendInvites` with a selection resets the attempt and re-invites. admin-node archives the old attempt first, but its score leaves the screens. The resend runs before anything moves, so a failure leaves the candidate where they were. Forward moves, same-stage moves, and human or screening rounds send nothing. Moving forward to a round they left reactivates it with no new invite.
 
-**Moving to a later round keeps the old link open** (since 2026-12-11, corporate-node DEV `46b4bc3c`, UAT `98765ddd`, PROD pending; reverses the 2026-11-06 rule): Move to a Stage and Advance close nothing, so a candidate can still finish a round they were moved on from, until its normal deadline. A late result is recorded on that round and moves nobody, because Auto-Pilot acts only on the candidate's current round.
+**Moving to a later round keeps the old link open** (since 2026-12-11, corporate-node DEV `46b4bc3c`, UAT `98765ddd`, PROD `a0f74b20` 2026-12-11; reverses the 2026-11-06 rule): Move to a Stage and Advance close nothing, so a candidate can still finish a round they were moved on from, until its normal deadline. A late result is recorded on that round and moves nobody, because Auto-Pilot acts only on the candidate's current round.
 
 Unused links close only when (`advance.assessmentsToClose`): the candidate is marked Not selected or Offered, or Auto-Pilot rejects them (every round still open); or they are moved back (the rounds after the target). Closing a role closes every round; reopening it reopens every round a candidate still holds, except for rejected or offered candidates (`roleAccess.accessTargets`). Closing calls admin-node `POST /assessment/candidateAccess`, which sets `valid_until` to now on an untouched attempt (student-node `assignmentWindowState` then answers "This assessment is no longer available."). Nothing is deleted, because removing an assessment's last assignment row loses its question set. Coming back reopens it with a reminder; `resendInvites` clears `valid_until` too. Attempts already started or finished are left alone, as are candidates deleted from a role. Links the old rule closed between 2026-11-06 and 2026-12-11 were not reopened. PROD needs the `valid_until` column.
 
@@ -1200,5 +1200,5 @@ save check (`RoleWriteService.resolveLocations`) reads `user_management.states`,
 - **Master data** was corrected by the script in `Infrastructure/master-data-dedup.md` ("State master").
 
 Commits: corporate-node Development `80411868` / UAT `684442db`; corporate-react-v2 Development `dabb8aab` / UAT
-`0cd91c8d`. PROD: run the data script and ship both services together.
+`0cd91c8d`. PROD 2026-12-11: data script applied 14:37 UTC, services `a0f74b20` / `04f457f8`.
 Guards: `tests/location-select-journey.test.cjs` (prebuild) fails if a state list is typed into the app again.

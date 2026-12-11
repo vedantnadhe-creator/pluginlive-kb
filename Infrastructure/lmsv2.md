@@ -15,6 +15,13 @@ The lmsv2 student UI was explicitly approved for PROD on 2026-11-19 and deployed
 `a650680df`. Its existing video-watch progress rule is included. Uncommitted designer work and the separate
 AI video checker remain excluded. The separate banking application and its release holds are unchanged.
 
+## PROD release 2026-12-11 (Sprint 44 hotfix 2)
+
+`release-v2.44-hotfix-2` = `181b80ec3` (`f9398574d` + 7 cherry-picks; code identical to UAT `49ed87538`): missing session goes to sign-in, YouTube stays
+in the LMS, video resume, session popup removed, course text links, own-work scoring, end card, quiz wording. No migrations. No PROD pack
+switches on `own_words`, so the strict workbook rule has no effect there yet. Deployed with `~/pd-lmsv2-20261211/deploy.sh`; backup
+`/data/backups/lmsv2/prod-20261211T150917Z`. Rollback: as for 2026-12-04, with `app-f9398574d` and this backup's `www/`.
+
 ## What is separate and what is shared
 
 | | banking (v1, `/`) | lmsv2 (`/v2/`) |

@@ -367,3 +367,11 @@ Deleted about 09:20 UTC: 1,470 v1 images (~750 GB) in all OCIR repos outside `pl
 - **Undo, app images only, until 2026-12-12 ~09:00 UTC (48 h):** DEV `~/lib/oracle-cli/bin/python3 ~/pl-v2-setup/ocir-cleanup-20261210/ocir.py restore <repo|ALL>` (tested). The full list (repo, tag, digest) is `images.json` beside it. OCIR still counts the size until the 48 h pass.
 - After that: delete the empty repos (never `pl-v2/*`, `pl-medverse`, `uat-messaging`).
 - Two 2025-12-26 volume backups were restored and opened: `Backup` = old Loki logs 2025-09-15 → 12-26 (7.8 GB), `Backup Storage` = old Grafana database and plugins (40 MB). Both deleted on 2026-12-10 (Kushal approved).
+
+## Release 2026-12-11 (Sprint 44 hotfix 2)
+fast-api `673f39a3`, corporate-node `a0f74b20`, student-node `c0d4a5f0`, corporate-react-v2 `04f457f8`, all from `v2-release`, 14:50–15:08 UTC; image tags
+`51b0ee2`. DB first: `20261211T044911Z__state_master_current_uts.sql`. Contents: Roles v2 fixes, Communication reading detection.
+Rollback: `v2_release.py rollback <svc>` (previous `bf46a011`, `8c104e40`, `38e51fe3`, `76c032e5`).
+
+**admin-react cannot be built for v2 yet:** Vault `pl-v2-build-env-admin-react` holds 3 of the 19 required keys, with no API URLs, and the bundle host check does
+not catch missing hosts. PROD runs the copied image. `ADMIN_V2_CREATE_ASSESSMENT` must be `1` (live value); it defaults to off without an error.
