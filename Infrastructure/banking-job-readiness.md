@@ -6574,3 +6574,14 @@ UI only, no migration.
 - A correction in the master updates the copied text on the organizations that use it (trigger `push_institute_location`). Location text already saved on students, trainers and profiles is not changed.
 
 Tests: `supabase/tests/location-master.sql`. UAT browser check: `~/banking-checks/location-master/live.cjs`. The Location Master menu is a per-admin permission; the same list is the Locations tab of Institute / Corporate Master.
+
+### Simulation reports (2026-12-11, UAT `35fb30602`, PROD pending)
+
+- **Trainer:** Simulations → **My candidates**. Only candidates mapped to the trainer: onboarded by them, linked in `trainer_students`, or taught, mentored or led by them in a college (`my_college_student_ids`). Who created the simulation does not matter. Sharing an organization is not enough, so a trainer with nobody mapped sees a message saying so. "By simulation" is the earlier dashboard (simulations the trainer owns).
+- **Admin:** Insights → **Simulation Reports** (`/admin?tab=simulation-report`, permission key `simulation-report`; given to admins who had Modules). Starts by organization; opening one lists its candidates.
+- **Shows:** status, started / available, completed, average, weakest skills (below 60%), last attempt, each attempt. Filters: batch, text or voice, dates, status. Excel: Organizations (admin), Candidates, Attempts, Skill gaps. Candidates without a login are only counted.
+- **Data:** `simulation_report_v1(p_mine, p_institute)`; calculations in `src/lib/simulationReport.ts`. "Available" is worked out for a trainer or one organization, not for all organizations. College academic simulations are excluded.
+- **Scores:** submitted attempts with 3 or more candidate replies and no score (fault fixed 2026-11-07) were filled with the current rule, where a point not covered scores 0. With fewer replies the attempt shows "Not enough conversation to score".
+- **Access:** `sim_*` tables were readable by every trainer of every organization. Staff now read attempts of candidates they may view (`trainer_can_view_student_data`, which includes their own organization) and of simulations they own. Score reviews need the simulation's owner or an admin.
+
+Tests: `supabase/tests/simulation-reports.sql`, `src/test/simulationReport.test.tsx`. UAT browser check: `~/banking-checks/simulation-report/live.cjs`.
