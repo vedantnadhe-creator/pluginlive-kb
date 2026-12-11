@@ -31,7 +31,8 @@ OPENAI_FALLBACK_MODEL = re.compile(r"(^|/)gpt-(5\.4-mini|6-luna)$")
 GEMINI_ONLY_PARAMS = ("thinking", "thinking_config", "thinkingConfig", "top_k")
 GEMINI_NO_THINKING = (None, "disable", "minimal")
 # Registered as pldecision/<name>; served by pl_decisions.DecisionProvider.
-DECISION_MODELS = frozenset({"gemini-decision-1", "openai-decision-gpt-6-luna"})
+DECISION_MODELS = frozenset({"gemini-decision-1", "openai-decision-gpt-6-luna",
+                             "vertex-decision-gemini-3.1-flash-lite", "vertex-decision-gemini-3.8-flash"})
 # Reasoning shares the completion budget, so a cap sized for a no-thinking Gemini
 # call would leave nothing for the answer.
 MIN_REASONING_COMPLETION_TOKENS = 4096
@@ -168,7 +169,9 @@ def route_task(data, policies):
     # request halfway through its fallback chain. Overwrite caller metadata.
     metadata["pl_task"] = task
     metadata["pl_reasoning"] = dict(policy["reasoning"])
-    metadata["pl_models"] = [policy["primary"], *policy["fallbacks"]]
+    # "<model>-studio" is the AI Studio copy of a Vertex model: same model, same reasoning
+    # setting, different provider, so a throttled Vertex call has a backup outside Vertex.
+    metadata["pl_models"] = [model.removesuffix("-studio") for model in (policy["primary"], *policy["fallbacks"])]
     metadata["tags"] = [*metadata.get("tags", []), "task:" + task]
     logger.info("llm_route task=%s primary=%s fallbacks=%s timeout=%s",
                 task, policy["primary"], policy["fallbacks"], policy["timeout"])

@@ -2,6 +2,7 @@
   "tasks": {
     "pl/aptitude-generation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
@@ -29,7 +30,9 @@
       "timeout": 120
     },
     "pl/assessment-image": {
-      "fallbacks": [],
+      "fallbacks": [
+        "gemini-2.5-flash-image-studio"
+      ],
       "modality": "image",
       "primary": "gemini-2.5-flash-image",
       "reasoning": {},
@@ -38,6 +41,7 @@
     },
     "pl/assistant-chat": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -51,6 +55,7 @@
     },
     "pl/assistant-guide": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -64,43 +69,42 @@
     },
     "pl/banking-curriculum": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-6-luna": "none"
+        "gpt-6-luna": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 120
     },
     "pl/banking-doc-tutor": {
       "fallbacks": [
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 35
     },
     "pl/banking-lesson-diagrams": {
       "fallbacks": [
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 30
@@ -120,47 +124,47 @@
     },
     "pl/banking-starter-lesson": {
       "fallbacks": [
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 70
     },
     "pl/banking-topic-content": {
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.8-flash-studio"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-3-flash-preview": "low",
-        "gemini-3.8-flash": "medium"
+        "gemini-3.8-flash": "low"
       },
       "retries": 0,
       "timeout": 60
     },
     "pl/banking-video-check": {
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.5-flash-lite-studio",
+        "gemini-3.8-flash-studio"
       ],
       "modality": "audio",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash-lite": "low"
       },
       "retries": 0,
       "timeout": 120
     },
     "pl/college-assignment-writing": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -174,32 +178,35 @@
     },
     "pl/college-curriculum": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-6-luna": "none"
+        "gpt-6-luna": "none",
+        "gemini-3.8-flash": "low"
       },
       "retries": 0,
-      "timeout": 120
+      "timeout": 75
     },
     "pl/college-curriculum-scan": {
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.5-flash-lite-studio",
+        "gemini-3.8-flash-studio"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 120
     },
     "pl/column-map": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -213,6 +220,7 @@
     },
     "pl/communication-generation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -226,6 +234,7 @@
     },
     "pl/communication-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -239,6 +248,7 @@
     },
     "pl/corp-apply-autofill": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -252,6 +262,7 @@
     },
     "pl/corp-assessment-paper": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -265,6 +276,7 @@
     },
     "pl/corp-interview-guidance": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -278,6 +290,7 @@
     },
     "pl/corp-resume-contact": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -291,6 +304,7 @@
     },
     "pl/corp-sheet-form-map": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -304,6 +318,7 @@
     },
     "pl/corp-stage-prefill": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -317,6 +332,7 @@
     },
     "pl/corp-workflow-design": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -330,6 +346,7 @@
     },
     "pl/corporate-assessment-settings": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -343,6 +360,7 @@
     },
     "pl/corporate-diagnosis": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -356,6 +374,7 @@
     },
     "pl/corporate-guidance": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -369,6 +388,7 @@
     },
     "pl/corporate-jd-generation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -382,6 +402,7 @@
     },
     "pl/corporate-jd-parse": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -395,6 +416,7 @@
     },
     "pl/corporate-probe": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -408,6 +430,7 @@
     },
     "pl/corporate-screening": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -421,6 +444,7 @@
     },
     "pl/corporate-stage-decision": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -434,19 +458,21 @@
     },
     "pl/corporate-web-search": {
       "fallbacks": [
-        "gemini-2.5-flash"
+        "gemini-3.8-flash-studio",
+        "gemini-3.5-flash"
       ],
       "modality": "grounding",
       "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 60
     },
     "pl/corporate-workflow": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -460,6 +486,7 @@
     },
     "pl/cv-parse": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -473,19 +500,21 @@
     },
     "pl/doubt-answer": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 30
     },
     "pl/entity-disambiguation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -499,6 +528,7 @@
     },
     "pl/entity-match": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -512,6 +542,7 @@
     },
     "pl/hinglish-generation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -525,19 +556,21 @@
     },
     "pl/homework-mark": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 25
     },
     "pl/interview-final-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -551,34 +584,33 @@
     },
     "pl/interview-listener": {
       "fallbacks": [
-        "gemini-3.8-flash",
-        "gemini-2.5-flash"
+        "gemini-3.8-flash-studio"
       ],
       "modality": "audio",
-      "primary": "gemini-2.5-pro",
+      "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-2.5-pro": null,
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": null
       },
       "retries": 0,
       "timeout": 120
     },
     "pl/interview-must-ask": {
       "fallbacks": [
+        "gemini-3.5-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 6
     },
     "pl/interview-phone": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -592,32 +624,35 @@
     },
     "pl/interview-probe": {
       "fallbacks": [
+        "gemini-3.5-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 6
     },
     "pl/interview-repeat-check": {
       "fallbacks": [
+        "gemini-3.5-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 6
     },
     "pl/interview-romanize": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -631,6 +666,7 @@
     },
     "pl/interview-setup": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -644,6 +680,7 @@
     },
     "pl/interview-skeleton": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -657,6 +694,7 @@
     },
     "pl/interview-slot": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -670,6 +708,7 @@
     },
     "pl/interview-turn-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -683,6 +722,7 @@
     },
     "pl/interview-v2-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -696,6 +736,7 @@
     },
     "pl/jd-parse": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -709,6 +750,7 @@
     },
     "pl/jr-interview-questions": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -722,6 +764,7 @@
     },
     "pl/jr-interview-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -735,6 +778,7 @@
     },
     "pl/jr-job-rerank": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -748,71 +792,75 @@
     },
     "pl/jr-narrative": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 30
     },
     "pl/jr-role-rationale": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 30
     },
     "pl/lesson-board": {
       "fallbacks": [
-        "gpt-5.4-mini"
+        "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gpt-5.4-mini",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gpt-6-luna": "none"
       },
       "retries": 0,
       "timeout": 25
     },
     "pl/lesson-visual-plan": {
       "fallbacks": [
-        "gpt-5.4-mini"
+        "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gpt-5.4-mini",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gpt-6-luna": "none"
       },
       "retries": 0,
       "timeout": 25
     },
     "pl/lms-general": {
       "fallbacks": [
+        "gemini-3.5-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 35
     },
     "pl/normalization": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -826,6 +874,7 @@
     },
     "pl/pincode-resolution": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -847,16 +896,6 @@
       "retries": 0,
       "timeout": 15
     },
-    "pl/proctor-phone": {
-      "fallbacks": [
-        "openai-decision-gpt-6-luna"
-      ],
-      "modality": "decision",
-      "primary": "gemini-decision-1",
-      "reasoning": {},
-      "retries": 0,
-      "timeout": 15
-    },
     "pl/proctor-reading": {
       "fallbacks": [],
       "modality": "decision",
@@ -867,6 +906,7 @@
     },
     "pl/query-rewrite": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -880,19 +920,21 @@
     },
     "pl/reading-audio": {
       "fallbacks": [
-        "gemini-2.5-flash"
+        "gemini-3.8-flash-studio",
+        "gemini-3.5-flash"
       ],
       "modality": "audio",
       "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 60
     },
     "pl/reading-gaze": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -906,19 +948,21 @@
     },
     "pl/report-remarks": {
       "fallbacks": [
+        "gemini-3.5-flash-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 35
     },
     "pl/resume-match": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -932,21 +976,22 @@
     },
     "pl/robo-faculty": {
       "fallbacks": [
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 20
     },
     "pl/robo-faculty-image": {
-      "fallbacks": [],
+      "fallbacks": [
+        "gemini-2.5-flash-image-studio"
+      ],
       "modality": "image",
       "primary": "gemini-2.5-flash-image",
       "reasoning": {},
@@ -955,19 +1000,21 @@
     },
     "pl/robo-faculty-plan": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-6-luna": "none"
+        "gpt-6-luna": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 70
     },
     "pl/robo-quiz": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -981,34 +1028,36 @@
     },
     "pl/robo-stt": {
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.5-flash-lite-studio",
+        "gemini-3.8-flash-studio"
       ],
       "modality": "audio",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 20
     },
     "pl/robo-teacher": {
       "fallbacks": [
-        "gemini-3-flash-preview",
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 20
     },
     "pl/robo-topic-image": {
-      "fallbacks": [],
+      "fallbacks": [
+        "gemini-2.5-flash-image-studio"
+      ],
       "modality": "image",
       "primary": "gemini-2.5-flash-image",
       "reasoning": {},
@@ -1017,6 +1066,7 @@
     },
     "pl/role-generation": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1030,6 +1080,7 @@
     },
     "pl/role-score": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1043,45 +1094,48 @@
     },
     "pl/role-transcription": {
       "fallbacks": [
-        "gemini-2.5-flash"
+        "gemini-3.8-flash-studio",
+        "gemini-3.5-flash"
       ],
       "modality": "audio",
       "primary": "gemini-3.8-flash",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gemini-3.8-flash": "low"
+        "gemini-3.8-flash": "low",
+        "gemini-3.5-flash": "disable"
       },
       "retries": 0,
       "timeout": 60
     },
     "pl/school-curriculum-extract": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-6-luna": "none"
+        "gpt-6-luna": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 45
     },
     "pl/school-curriculum-verify": {
       "fallbacks": [
-        "gemini-2.5-flash"
+        "gemini-3.5-flash-lite"
       ],
       "modality": "text",
       "primary": "gpt-5.4-mini",
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 40
     },
     "pl/sim-generate": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1095,6 +1149,7 @@
     },
     "pl/sim-judge": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1108,13 +1163,14 @@
     },
     "pl/sim-persona": {
       "fallbacks": [
+        "gemini-3.5-flash-lite-studio",
         "gpt-5.4-mini"
       ],
       "modality": "text",
-      "primary": "gemini-3-flash-preview",
+      "primary": "gemini-3.5-flash-lite",
       "reasoning": {
-        "gemini-3-flash-preview": "disable",
-        "gpt-5.4-mini": "none"
+        "gpt-5.4-mini": "none",
+        "gemini-3.5-flash-lite": "disable"
       },
       "retries": 0,
       "timeout": 12
@@ -1134,6 +1190,7 @@
     },
     "pl/talent-classify": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1147,6 +1204,7 @@
     },
     "pl/talent-search": {
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "modality": "text",
@@ -1161,6 +1219,7 @@
     "pl/banking-api-lab-draft": {
       "primary": "gemini-3.8-flash",
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "timeout": 110,
@@ -1174,6 +1233,7 @@
     "pl/banking-api-lab-explain": {
       "primary": "gemini-3.8-flash",
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-5.4-mini"
       ],
       "timeout": 30,
@@ -1185,21 +1245,23 @@
       "modality": "text"
     },
     "pl/lms-long-form": {
-      "primary": "gemini-2.5-flash",
+      "primary": "gemini-3.8-flash",
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
-      "timeout": 100,
+      "timeout": 60,
       "retries": 0,
       "reasoning": {
-        "gemini-2.5-flash": "disable",
-        "gpt-6-luna": "none"
+        "gpt-6-luna": "none",
+        "gemini-3.8-flash": "low"
       },
       "modality": "text"
     },
     "pl/lms-document-read": {
       "primary": "gemini-3.8-flash",
       "fallbacks": [
+        "gemini-3.8-flash-studio",
         "gpt-6-luna"
       ],
       "timeout": 130,
@@ -1213,20 +1275,22 @@
     "pl/lms-media-read": {
       "primary": "gemini-3.8-flash",
       "fallbacks": [
-        "gemini-2.5-flash"
+        "gemini-3.8-flash-studio",
+        "gemini-3.5-flash-lite-studio"
       ],
       "timeout": 120,
       "retries": 0,
       "reasoning": {
         "gemini-3.8-flash": "low",
-        "gemini-2.5-flash": "disable"
+        "gemini-3.5-flash-lite": "disable"
       },
       "modality": "audio"
     },
     "pl/lms-video-search": {
       "primary": "gpt-6-luna",
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.8-flash",
+        "gemini-3.8-flash-studio"
       ],
       "timeout": 20,
       "retries": 0,
@@ -1237,9 +1301,9 @@
       "modality": "text"
     },
     "pl/lms-video-check": {
-      "primary": "gemini-2.5-pro",
+      "primary": "gemini-3.8-flash",
       "fallbacks": [
-        "gemini-3.8-flash"
+        "gemini-3.8-flash-studio"
       ],
       "timeout": 60,
       "retries": 0,

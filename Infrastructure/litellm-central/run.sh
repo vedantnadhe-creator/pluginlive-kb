@@ -9,6 +9,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 [ -s litellm.env ] || { echo "litellm.env missing: provider keys + DATABASE_URL" >&2; exit 1; }
+[ -s vertex-sa.json ] || { echo "vertex-sa.json missing: Vertex AI models would fail" >&2; exit 1; }
 python3 test_task_policy.py >/dev/null && python3 test_pl_openai_fallback.py >/dev/null && python3 test_pl_decisions.py >/dev/null || { echo "hook unit test failed; not recreating" >&2; exit 1; }
 IMAGE="${LITELLM_IMAGE:-$(docker inspect litellm -f '{{.Image}}' 2>/dev/null || echo ghcr.io/berriai/litellm:main-stable)}"
 docker rm -f litellm >/dev/null 2>&1 || true
@@ -20,6 +21,7 @@ docker run -d --name litellm --network litellm-net --restart unless-stopped \
   -v "$PWD/pl_openai_fallback.py:/app/pl_openai_fallback.py:ro" \
   -v "$PWD/pl_decisions.py:/app/pl_decisions.py:ro" \
   -v "$PWD/policies:/app/policies:ro" \
+  -v "$PWD/vertex-sa.json:/app/vertex-sa.json:ro" \
   "$IMAGE" --config /app/config.yaml --port 4000 >/dev/null
 for _ in $(seq 1 90); do
   if curl -sf -o /dev/null localhost:4000/health/liveliness; then echo "gateway up ($IMAGE)"; exit 0; fi
