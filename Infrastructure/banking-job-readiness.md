@@ -18,6 +18,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Staff build-version footer (UAT `43352dd32`, 12 December 2026)
+
+The left footer of the **Admin** and **Trainer** journeys now shows the exact frontend build, for example
+`Version 43352dd32a52` on UAT. It is deliberately absent from candidate menus. `vite.config.ts` embeds
+`VITE_APP_VERSION` when a release supplies one; otherwise it embeds the source tag/revision at build time. The label is
+static client-side text — it makes **no Supabase request**, so an API or auth outage cannot hide or change it. UAT was
+deployed from `43352dd32` (snapshot `~/banking-sb/snapshots/20261212T165908Z`, bundle `index-C3K8FzJx.js`) and the
+authenticated Trainer journey rendered the expected footer with no page errors or Supabase 5xx responses. Tests:
+`src/test/appVersion.test.ts`, `src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
+
 ## AI review everywhere: maker, hallucination guard, independent checker (UAT `1d80380fb`..`e4fb433eb`; PROD `v1.1.132` `42ebed9b5` + `v1.1.133` `0c722d12e`, 12 December 2026)
 
 Shared code: `supabase/functions/_shared/ai-review.ts` — `guardQuotes` (code-only: a claim survives only if its quote is
