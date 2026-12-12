@@ -18,6 +18,32 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## AI review everywhere: maker, hallucination guard, independent checker (UAT `1d80380fb`, 12 December 2026; PROD not released)
+
+Shared code: `supabase/functions/_shared/ai-review.ts` — `guardQuotes` (code-only: a claim survives only if its quote is
+word for word in the source), `checkClaims` / `reviewClaims` (second AI on the gateway, task `pl/lms-general`, strict JSON;
+only explicit "keep" survives, a missing verdict is a drop), `scoresAgree` (two scores within 20% of max), `strayNumbers`
+(numbers a report states must exist in its data). An outage (`ReviewUnavailable`) is never a pass.
+
+| # | Feature (function) | Maker must | Guard + checker | Disagreement / outage |
+|---|---|---|---|---|
+| 1 | Written / video / coding answer grading (`grade-assessment-attempt`) | quote the learner's answer for each mark | second grader re-scores | held for trainer review (`grading_status` pending, "Awaiting trainer review: …"), not auto-scored; MCQ unchanged |
+| 2 | Assessment question generation (`generate-assessment-questions`) | quote the topic / JD / module text | checker answers each question blind; different answer or "ambiguous" → dropped | short batch returned with `message`; outage 503; now requires sign-in |
+| 3 | AI interview scoring (`ai-interview` grade) | quote the transcript per score / strength / weakness | re-score + claim check | maker score kept, `review_status: needs_human_review`, `score_verified: false` (response only; no DB column) |
+| 4 | Reports (`assessment-report`, `ai-cohort-insights`, `ai-analytics`) | quote the data for every statement | stray numbers dropped, quote guard, checker | unsupported statements removed; outage → facts-only report / 503 (`ai-analytics`); cached report reused only when `review.status = checked`; `ai-analytics` now requires sign-in |
+| 5 | Proctoring (`analyze-proctoring`) | analyst quotes the session record | only non-Good / High / "Reject" verdicts get a second check | disagreement or outage → `proctoring_status = pending` with a "needs review" note (checker reads the text record, not the images) |
+| 6 | Module grouping, topic matching (`ai-group-modules`, `match-topics`) | refs + quote of the module / item text; now on the gateway | unknown refs / quotes dropped, checker | unapproved stay `ungrouped` / unmatched; both require sign-in |
+| 7 | Course from content, trainer curriculum (`build-curriculum-from-content`, `generate-trainer-curriculum` full) | quote the uploaded text (PDF text layer now read) / the requirement line | guard + checker per topic | dropped topics never saved; nothing left → 422; outage 503; topic `metadata.evidence` keeps the quote |
+| 8 | Robo faculty class + class quiz (`robo-faculty`) | each fact sentence quotes syllabus / approved lesson text | guard + checker; quiz blind-answer checked (pool key `checked-v1`) | unsupported sentences removed; outage 503, nothing saved. Courses with little approved text get mostly questions |
+| 9 | AI Coach quiz / plan, Document Tutor (`ai-coach`, `document-tutor`); chats | quiz/plan fetched whole; chat answers cite `[Module: …]` / `[page N]` | quiz blind-answer checked; plan / tutor lines citing unknown titles / pages removed with a note | quiz outage → "could not be double-checked"; streaming chat (coach, personal coach) = prompt citations only |
+| 10 | Code review, API-lab explain (`ai-code-review`, `api-lab`) | quote the real run output | code runs first on the sample input; claims without a run quote dropped | cannot run → "Not verified by running your code"; code review now requires sign-in |
+
+Live UAT check 12-12 (kit `~/banking-checks/ai-review/live.cjs`, throwaway attempt copies, cleaned): all 10 pass —
+grading agreed 5/5 and 2 vs 1.5, interview strong 8.8 verified / weak 1.4, report checker dropped 1 of 9 statements,
+proctoring "Poor" confirmed by checker, off-topic video left unmatched, course-from-content 5 topics with stored quotes,
+code review ran the code (output "3" vs expected "6"). Not changed: `ai-mentor` (no learner material), `api-lab-agent`
+(trainer drafts, already run-checked), `ai-video-suggest` (hold).
+
 ## Learning path: maker, hallucination guard and checker choose every module (UAT `76a333ee1`, PROD `v1.1.130` `8d2a89e57`, 12 December 2026)
 
 Every learning path, whether new, repaired on load, an AI candidate path, or the admin "Map modules with AI" suggestion,
