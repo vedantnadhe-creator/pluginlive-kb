@@ -552,7 +552,7 @@ Candidate Journey → **Trainer Curriculum** (`/journey/student/tech?tab=trainer
     strike (values from the PDF); picture 10 s first time, pooled 0 s; browser: Hindi + diagram + picture, 0 page errors.
 - Running the full vitest suite rewrites the tracked `test-assessment-report.pdf`; don't `git add -A` after it (UAT needed a restore commit).
 
-## Candidate Dashboard — simple layout (UAT `ebf573025`..`b97e13cac`, 2026-12-12; PROD not released)
+## Candidate Dashboard — simple layout (UAT `ebf573025`..`11a442340`, PROD **v1.1.134** `12d3f2383`, 2026-12-12)
 
 Candidate Journey → **Dashboard** (`?tab=overview`, `src/components/dashboard/StudentOverview.tsx`) is one screen
 (≈1,140 px on a laptop, was ≈2,640 px with 14 blocks). Top to bottom:
@@ -577,6 +577,12 @@ Removed from the dashboard (files deleted): AI Coach card (`AICoachWidget`), Tod
 (`PerfMetricsPanel`; `SectionPerf` still records locally), the institute strip (`StudentInstituteCard`; the institute is
 in My Profile). Also gone from this page: My AI Study Plan (→ Learning Path), Diagnostic card (→ checklist / My Profile),
 Feature Usage, Assessment Progress, Projects Usage, Recent Activity (→ My Progress / Analytics).
+Greeting uses `greetingName()`: an account whose saved name is its email or phone is greeted "Hi there".
+**`student_record_header()`** (migration `20261212100000_student_record_header_no_record_empty`, UAT + PROD): the own
+lookup (no `p_student`) now returns **no row** instead of raising P0002 "No college record for this account", which made
+My Profile log an HTTP error for every corporate candidate, trainer and admin. Staff lookups and the 42501 check are
+unchanged; rollback `supabase/rollbacks/…down.sql`. PROD check (read-only, writes blocked):
+`JR_ENV=~/.jr-prod-gm.env JR_BASE=https://lms.pluginlive.com/sb WHO=<test email> node ~/banking-checks/dashboard-review/prod-ro.cjs`.
 Tests: `src/test/studentDashboard.test.ts`, `journeyTrackBanner.test.tsx`. Live check (UAT, read-only):
 `node ~/banking-checks/dashboard-review/live.cjs <candidate email>` (desktop + phone, removed blocks absent, Continue opens
 the module, no page errors).
