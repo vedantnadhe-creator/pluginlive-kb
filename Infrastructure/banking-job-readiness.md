@@ -33,6 +33,13 @@ now goes through one review in `_shared/learning-path-agents.ts`:
    or more. A missing verdict counts as a drop.
 5. **Nothing passes → no plan.** HTTP 422 `NO_MATCHING_MODULES`, and the learner keeps their current path. If the AI is
    unavailable: HTTP 503 `PATH_REVIEW_UNAVAILABLE`, and nothing changes. There is no word-matched or unreviewed fallback anywhere.
+6. **"Modules not found"** (UAT `0fd435d66`, PROD `v1.1.131` `8995699ce`, 12 December 2026). Every no-match answer starts
+   with "Modules not found." — `ai-learning-path` (`NO_MATCHING_MODULES`, `NO_MODULES_ASSIGNED`), `map-role-modules` 422 and
+   `generate-candidate-path` (`GOAL_CURRICULUM_REQUIRED`). The student toast title is "Modules not found" for those codes
+   (an AI outage still says "No plan created … try again"); the admin job-role AI map shows "Modules not found. Add some
+   manually." Tested 12-12 on UAT with 5 Domain, 5 Tech and 3 unrelated roles (Pastry Chef, Civil Site Engineer, Staff
+   Nurse) on both the student path and the admin JD mapping: domain/tech roles got only on-topic modules, unrelated roles
+   got "Modules not found". Kit: `~/banking-checks/lp-agents/matrix.cjs student|admin <email>`.
 
 - **Admin role mappings are a hint, not a pass.** Mapped modules are listed first and marked `mapped_by_admin`. The review drops
   irrelevant ones and can add relevant unmapped ones. `review.mapping` = {mapped, kept, dropped, added}.
