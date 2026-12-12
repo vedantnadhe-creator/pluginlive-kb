@@ -547,6 +547,35 @@ Candidate Journey → **Trainer Curriculum** (`/journey/student/tech?tab=trainer
     strike (values from the PDF); picture 10 s first time, pooled 0 s; browser: Hindi + diagram + picture, 0 page errors.
 - Running the full vitest suite rewrites the tracked `test-assessment-report.pdf`; don't `git add -A` after it (UAT needed a restore commit).
 
+## Candidate Dashboard — simple layout (UAT `ebf573025`..`b97e13cac`, 2026-12-12; PROD not released)
+
+Candidate Journey → **Dashboard** (`?tab=overview`, `src/components/dashboard/StudentOverview.tsx`) is one screen
+(≈1,140 px on a laptop, was ≈2,640 px with 14 blocks). Top to bottom:
+
+1. The thin **Combined / Domain / Tech** switch (`journeyBannerFor("overview")` is now `"switch"`, not `"full"`).
+2. Greeting "Hi <first name>" + institute name, and the **Ask Aira** agent button (the only AI entry on the page).
+3. **Continue learning**: the unfinished assigned module opened most recently (`pickContinueModule` in
+   `src/lib/studentDashboard.ts`; last-opened from `module_progress.updated_at` + `student_module_progress.last_accessed`,
+   matched through source-module aliases; else the most progressed, else the first). Start/Continue opens it in Modules.
+   The module list and percentages are the same ones the journey progress bar uses (`dashboardModules` in
+   `TechStudentJourney.tsx`, track-filtered). "All your learning: N%" = the journey overall progress.
+4. **Due next**: first 3 items of the Reminders page loader (`useLearnerDeadlines` exported from
+   `src/components/reminders/SmartReminders.tsx`, soonest first, overdue in red); "See all N" → `/reminders`.
+5. Three tiles: **Modules done** (x of y assigned), **Average test score** (completed `assessment_attempts`, by auth
+   user id), **Certificates** (`module-certificate` list, same query key as My Certificates).
+6. **Get started** checklist (`OnboardingChecklist.tsx`) only until every step is done, then it disappears by itself.
+   The diagnostic step now reads `candidate_diagnostic_results` (it was hard-coded "not done", so the checklist could
+   never finish); the project step only shows when `VITE_PROJECT_PERSISTENCE_ENABLED` is on.
+
+Removed from the dashboard (files deleted): AI Coach card (`AICoachWidget`), Today's AI Practice Plan
+(`PracticePlanWidget`, its links printed raw keys "Open ai_practice"), the developer **Section Performance** panel
+(`PerfMetricsPanel`; `SectionPerf` still records locally), the institute strip (`StudentInstituteCard`; the institute is
+in My Profile). Also gone from this page: My AI Study Plan (→ Learning Path), Diagnostic card (→ checklist / My Profile),
+Feature Usage, Assessment Progress, Projects Usage, Recent Activity (→ My Progress / Analytics).
+Tests: `src/test/studentDashboard.test.ts`, `journeyTrackBanner.test.tsx`. Live check (UAT, read-only):
+`node ~/banking-checks/dashboard-review/live.cjs <candidate email>` (desktop + phone, removed blocks absent, Continue opens
+the module, no page errors).
+
 ## Trainer Dashboard Export to Excel (UAT `84178b378`, 2026-11-26; PROD `v1.1.55` `97d6385b7`, 2026-11-27)
 
 Trainer Journey → Overview & Candidates → **Dashboard** (`src/components/trainer/TrainerDashboard.tsx`) has **Refresh** and
