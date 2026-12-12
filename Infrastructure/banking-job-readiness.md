@@ -18,6 +18,35 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
+## Learning path: maker, hallucination guard and checker choose every module (UAT `76a333ee1`, 12 December 2026, PROD not done)
+
+Every learning path, whether new, repaired on load, an AI candidate path, or the admin "Map modules with AI" suggestion,
+now goes through one review in `_shared/learning-path-agents.ts`:
+
+1. **Pool.** Every published module the person can open, best word-match first, with up to 8 topic titles each (max 220).
+2. **Maker** (AI). Picks at most 10 modules in study order. For each pick it copies the exact role/JD words it serves
+   (`requirement`) and the exact module words that prove it (`evidence`), with a relevance score.
+3. **Hallucination guard** (code, `guardPicks`). Drops a pick if its module is not in the pool, its requirement is not in the role,
+   competencies or JD, or its evidence is not in the module's title, description or topics. A quote may list items
+   joined by commas or "..."; every item must be found. Also drops repeated titles and relevance below 60.
+4. **Checker** (a second, independent AI call, `applyVerdicts`). Keeps a module only on an explicit keep with relevance of 70
+   or more. A missing verdict counts as a drop.
+5. **Nothing passes → no plan.** HTTP 422 `NO_MATCHING_MODULES`, and the learner keeps their current path. If the AI is
+   unavailable: HTTP 503 `PATH_REVIEW_UNAVAILABLE`, and nothing changes. There is no word-matched or unreviewed fallback anywhere.
+
+- **Admin role mappings are a hint, not a pass.** Mapped modules are listed first and marked `mapped_by_admin`. The review drops
+  irrelevant ones and can add relevant unmapped ones. `review.mapping` = {mapped, kept, dropped, added}.
+  In Admin → Job Role Mapping, "Map modules with AI" sends the current rows (`currentModuleIds`); the toast names what was
+  removed and how many were added. Staff still save.
+- The review result is saved in `learning_paths.metadata.review` (student) and `candidate_learning_paths.metadata.review`.
+- AI calls go through `askLmsGateway` (task `pl/lms-general`, json_schema; module tag `<function>:<agent>`). About 16k
+  input tokens for the maker and about 1-2k for the checker. Usually 4-9 s.
+- Removed: the client `buildRoleMappedPath`, `rankedPlanModules`, `readAiPlan`, `designerPrompt` and `catalogForTrack`.
+- Borderline modules (for example "Advanced Banking" for Credit Analyst) can differ between runs. Clearly unrelated ones never passed.
+- UAT has no job roles yet (0 roles, 0 mappings on UAT and PROD, 12 December 2026).
+- Tests: `src/test/learningPathAgents.test.ts`. Kits in `~/banking-checks/lp-agents`: `live.ts` (agents on a learner's
+  catalogue), `fn.ts` (real handler, read-only) and `ui.cjs` (student page and admin mapping screen).
+
 ## Learning path: role mapping, week-by-week plan, trainer plans (UAT `263c38c0d`, PROD `v1.1.122` `76935c483`, 11 December 2026)
 
 `/learning-path` picks modules in this order: (1) modules staff mapped to the job role, on the mapped weeks; (2) the AI's choice
