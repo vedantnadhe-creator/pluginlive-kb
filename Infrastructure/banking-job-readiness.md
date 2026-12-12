@@ -18,14 +18,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
-## Staff build-version footer (UAT `43352dd32`, 12 December 2026)
+## Staff build-version footer (UAT `43352dd32`, PROD **v1.1.135** `3f141b1d6`, 12 December 2026)
 
 The left footer of the **Admin** and **Trainer** journeys now shows the exact frontend build, for example
 `Version 43352dd32a52` on UAT. It is deliberately absent from candidate menus. `vite.config.ts` embeds
 `VITE_APP_VERSION` when a release supplies one; otherwise it embeds the source tag/revision at build time. The label is
 static client-side text — it makes **no Supabase request**, so an API or auth outage cannot hide or change it. UAT was
 deployed from `43352dd32` (snapshot `~/banking-sb/snapshots/20261212T165908Z`, bundle `index-C3K8FzJx.js`) and the
-authenticated Trainer journey rendered the expected footer with no page errors or Supabase 5xx responses. Tests:
+authenticated Trainer journey rendered the expected footer with no page errors or Supabase 5xx responses. PROD was released
+from the isolated `release/prod-v1.1` branch as tag **`v1.1.135`** (`3f141b1d6`), with a frontend/environment/database
+snapshot at `/data/backups/prod-v1135-20261212T172219Z`; the public bundle is `index-CaoSKwbN.js`. Signed-in QA Trainer
+and Admin journeys both rendered `Version v1.1.135` with no page errors or Supabase 5xx. Tests:
 `src/test/appVersion.test.ts`, `src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
 
 ## AI review everywhere: maker, hallucination guard, independent checker (UAT `1d80380fb`..`e4fb433eb`; PROD `v1.1.132` `42ebed9b5` + `v1.1.133` `0c722d12e`, 12 December 2026)
