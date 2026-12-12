@@ -115,6 +115,10 @@ domains (19) → module_groups (22) → admin_modules (70) → admin_module_topi
 **Candidate / student** (`/candidate/home`, `/dashboard`, `/my-learning`)
 - Modules and topics with lessons, AI-generated quizzes (`/quiz/:moduleId`), video MCQs and a personalised
   learning path (`generate-candidate-path`, `ai-learning-path`, `recommend-next-topics`).
+- **Quiz answer keys stay server-side.** `ai-quiz` creates a `coach_quiz_sessions` record and sends the browser only
+  questions and choices; `coach_submit_quiz_v1` grades the saved session and returns answers/explanations only after submission.
+  Candidates have no direct read/write access to `quiz_question_bank`; `module_quiz_bank_count_v1` returns only an accessible
+  module's count. The Question Bank is consequently staff-only in the UI; learners use Quiz Practice and module quizzes.
 - Practice: MCQ, descriptive (AI-graded), interview and coding (`/practice/*`, with history).
   Coding runs through **JDoodle** (`execute-code`, `grade-coding-challenge`); UAT has no JDoodle keys, so Run is AI-simulated and solves cannot be saved. 375 coding challenges on UAT.
 - Assessments: `/assessments` → `/assessment/:id` → `/assessment-results/:attemptId`, with proctoring

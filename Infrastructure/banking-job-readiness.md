@@ -31,6 +31,26 @@ snapshot at `/data/backups/prod-v1135-20261212T172219Z`; the public bundle is `i
 and Admin journeys both rendered `Version v1.1.135` with no page errors or Supabase 5xx. Tests:
 `src/test/appVersion.test.ts`, `src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
 
+## Quiz answer-key protection and simpler learner navigation (UAT `598c2ec39`, 12 December 2026)
+
+**UAT only; PROD is unchanged.** Snapshot: `~/banking-sb/snapshots/20261212T180209Z`.
+
+- The shared `quiz_question_bank` contains answer keys. Candidate PostgREST read/write policies were removed; its only
+  permissive authenticated policy is now **Staff manage question bank**, with the existing curriculum-staff/institute-role
+  authorization. The restrictive learning-reuse guards remain. `anon` cannot call the new quiz RPCs; an authenticated learner
+  gets zero Question Bank rows. Staff Question Bank consoles are unchanged.
+- `ai-quiz` now always creates a `coach_quiz_sessions` record and returns only the question text, choices and `session_id`.
+  The client submits all choices to `coach_submit_quiz_v1`; the server calculates the score, stores that learner's review
+  material in their own `quiz_attempts.answers`, and only then returns correct answers and explanations. A lost submit response
+  returns the same saved result instead of creating a second attempt. `module_quiz_bank_count_v1` exposes a count for an
+  accessible module without exposing question rows.
+- Candidate navigation no longer offers **Question Bank**. It was a direct answer-key route; learners use **Quiz Practice**
+  and module quizzes instead. The candidate sidebar is now Today → Learn → Practise → Progress → Me → More, with 44 px
+  touch targets on phones, a keyboard-visible expander, a skip-to-content link and real buttons for Knowledge Hub bookmarks.
+- Verification: TypeScript and Vite build passed; 57 focused checks passed, including the RLS integration check and
+  server-grading component check. Post-deploy, UAT returned HTTP 200, had only one permissive Question Bank policy, and a
+  simulated authenticated learner saw zero bank rows.
+
 ## AI review everywhere: maker, hallucination guard, independent checker (UAT `1d80380fb`..`e4fb433eb`; PROD `v1.1.132` `42ebed9b5` + `v1.1.133` `0c722d12e`, 12 December 2026)
 
 Shared code: `supabase/functions/_shared/ai-review.ts` — `guardQuotes` (code-only: a claim survives only if its quote is

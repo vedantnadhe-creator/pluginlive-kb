@@ -1,6 +1,6 @@
 # Banking LMS (LMS v1) — Journey banner (Combined / Domain / Tech): candidate, trainer, admin
 
-The banner with the Combined / Domain / Tech switch appears only on the menus it affects. Live on UAT `9a253ebbb` (9 December 2026).
+The banner with the Combined / Domain / Tech switch appears only on the menus it affects. Live on UAT `598c2ec39` (12 December 2026).
 Trainer and admin consoles follow the same idea since UAT `b0ece10a7` (10 December 2026), see below.
 **PROD: live for all three since 10 December 2026, `v1.1.115` `a208a8ff4`** (web only; snapshot `/data/backups/prod-journey-banner-20261210T060743Z`). API Labs is not on PROD, so the
 PROD trainer text says "Technical menus".
@@ -9,7 +9,7 @@ PROD trainer text says "Technical menus".
 |---|---|
 | Journey Workspace (journey home, `tab=overview`) | Full banner: title, explanation, switch, module progress |
 | Module Group, Trainer Curriculum | Slim row: switch and module progress |
-| Modules, My Simulations, My Robo Play, Question Bank, Assessments, Assessment Reports, AI Coach | Switch only (Modules has its own progress card) |
+| Modules, My Simulations, My Robo Play, Assessments, Assessment Reports, AI Coach | Switch only (Modules has its own progress card) |
 | Every other menu, and an open module | Nothing |
 | College students | Nothing on any menu; their lists are never filtered by a track |
 
@@ -19,6 +19,9 @@ PROD trainer text says "Technical menus".
   links carry `track=tech` for the sidebar highlight only. Before this, opening one saved "Tech" and hid Domain modules.
 - "Module progress" counts assigned modules and curriculum topics. It is hidden when nothing is assigned.
 - The sidebar's **Dashboard** is a separate page (`/dashboard`) without this banner. Journey pages with no menu of their own highlight Journey Workspace.
+- **Question Bank is intentionally not a candidate journey destination.** Since UAT `598c2ec39`, it is staff-only because
+  bank rows contain quiz answer keys. A former `?tab=question_bank` candidate link resolves to the normal journey rather than
+  loading the bank; use Quiz Practice or a module quiz for learner practice.
 - The shared `Progress` bar's unfilled part is yellow (`bg-secondary`), so 0% looks full. Pass `bg-muted` in `className`.
 
 ## Trainer and admin consoles (UAT `b0ece10a7`, 10 December 2026)
