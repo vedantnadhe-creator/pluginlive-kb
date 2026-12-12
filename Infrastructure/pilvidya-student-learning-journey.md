@@ -1,4 +1,4 @@
-# aividya — Student learning journey: Curriculum, Subject Lessons, My Portal, Foreign Languages (UAT, feat/chat-simulations 104a20c9)
+# aividya — Student learning journey: Curriculum, Subject Lessons, My Portal, Foreign Languages (UAT build `6453de07`, 2026-12-12)
 
 ## Which page is which
 - **Curriculum** (`/student/curriculum`): the student's own syllabus, fixed to their board and class (`curriculum_content` + `curriculum_topics` + `student_curriculum_progress`), with topic progress and Robo mastery vs target. Teacher uploads (`student-360` `portal_content`) appear in a **From your teachers** section grouped subject → topic ("Whole subject" for uploads without a topic), inline under the matching topic row, and as a count on each subject card.
@@ -115,8 +115,8 @@
 - HPC prefill: assessment % = correct/total (older rows store a raw count in `score`); term dates from the school's own
   terms (fallback Jun–Nov / Dec–Apr). `report-card-generate` no longer invents per-standard scores; grade entries limited
   to the report period.
-- Still open: admin SWOT Analytics page is subscription status relabelled; SWOT writer `ai-swot-report` held;
-  `student_progress` (admin accuracy/test counts) is mostly seed data; My Growth material uptake/weekly reach skew.
+- Superseded by UAT `64f41d44`: the subscription-status SWOT page was removed, SWOT generation now uses real
+  result data, and admin test figures come from test history; see the next section.
 - Checks: `~/pilvidya-checks/learning-hours/{dryrun.sql,analytics-dryrun.sql,live.cjs}`.
 
 ## SWOT from real results, admin SWOT page removed, admin tests from history (UAT `64f41d44`, 2026-12-08)
@@ -132,3 +132,30 @@
 - Admin "SWOT Analytics" page (`/admin/swot-analytics`, subscription status relabelled) removed; the path redirects to `/swot`.
 - Admin dashboard tests/accuracy are derived from `student_test_history` (`progressFromHistory`); `admin-dashboard-data`
   no longer returns `student_progress` (mostly demo seed: 592 "tests" vs 62 real). Check: `~/pilvidya-checks/learning-hours/live-swot.cjs`.
+
+## Student journey flow fixes (UAT `6453de07`, 2026-12-12)
+
+- **One clear next action:** `/student` now recommends work in this order: overdue, due today, a resumed topic, a weak
+  topic, work due this week, then a weak subject's one-tap practice. With no relevant work or learning history it starts
+  a 5-minute Robo Teacher class instead of sending the learner to an unfiltered subject list. The weak-subject action
+  passes `?subject=<id>&start=weakest` to `/practice`; Practice preselects a topic so the learner can start immediately.
+- **Fees are not learning work:** fee invoices remain in the distinct **Fees to pay** total. They do not increase the
+  Overdue, Today or Next 7 days learning counters or appear when a learner drills into those time buckets.
+- **Ask AI starts with the question:** `/ai-coach` is labelled **Ask AI** for students and has a free-text question box.
+  It makes a conservative subject guess from the learner's own subjects, lets the learner change it, and opens `/tutor`
+  with the question, subject and the learner's class. This avoids the former subject → topic → class gate for a simple
+  doubt. Its strengths (>=70%) and support areas (<60%) are mutually exclusive and are calculated from real completed
+  `student_test_history`, not seeded `student_progress` totals.
+- **Less waiting and better ordering:** Subjects & Topics puts core board subjects before electives, offers an unopened
+  core topic first, and warms one mapped-only suggested lesson in the background. The first uncached lesson now says that
+  it is being written and may take about 15 seconds instead of leaving an unexplained spinner.
+- **Phone navigation and plain language:** the bottom tabs are **Today · Learn · Practise · Ask · Me**. Ask includes Ask
+  AI and Ask Your Teacher; Skills & Labs sits within Learn; SWOT sits within Me. Route titles use the same vocabulary
+  (Practice, Mock Tests, Ask AI, Competitive Exams), and the former "Doubt Desk" heading is **Ask Your Teacher**.
+- **Honest empty/offline states:** the offline shortcut only appears while the browser is actually offline. Foreign
+  Languages opens on a language with lessons for the student's board/class when available and lists ready alternatives
+  if the chosen language has none. Unassigned chat simulations explain that a teacher assigns them and offer a 5-minute
+  Robo class or science lab. SWOT hides implementation rule ids and rank numbers, showing a short human-readable evidence
+  basis instead (for example, "Based on 3 results").
+- **Release verification:** the focused `studentToday` and curriculum-detail tests pass (16/16). The Today test supplies
+  the same React Query context the application uses, because its Indian-language entry component queries data on render.
