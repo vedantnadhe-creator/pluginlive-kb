@@ -18,7 +18,7 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
-## Learning path: maker, hallucination guard and checker choose every module (UAT `76a333ee1`, 12 December 2026, PROD not done)
+## Learning path: maker, hallucination guard and checker choose every module (UAT `76a333ee1`, PROD `v1.1.130` `8d2a89e57`, 12 December 2026)
 
 Every learning path, whether new, repaired on load, an AI candidate path, or the admin "Map modules with AI" suggestion,
 now goes through one review in `_shared/learning-path-agents.ts`:
@@ -43,13 +43,14 @@ now goes through one review in `_shared/learning-path-agents.ts`:
   input tokens for the maker and about 1-2k for the checker. Usually 4-9 s.
 - Removed: the client `buildRoleMappedPath`, `rankedPlanModules`, `readAiPlan`, `designerPrompt` and `catalogForTrack`.
 - Borderline modules (for example "Advanced Banking" for Credit Analyst) can differ between runs. Clearly unrelated ones never passed.
-- UAT has no job roles yet (0 roles, 0 mappings on UAT and PROD, 12 December 2026).
+- UAT and PROD had no job roles yet (0 roles, 0 mappings, 12 December 2026).
+- PROD v1.1.130: snapshot `/data/backups/prod-v1130-20261212T065805Z`, no database change. Checked with the full-catalogue learner (…5335): Credit Analyst 6, Software Test Engineer 4, Pastry Chef none.
 - Tests: `src/test/learningPathAgents.test.ts`. Kits in `~/banking-checks/lp-agents`: `live.ts` (agents on a learner's
   catalogue), `fn.ts` (real handler, read-only) and `ui.cjs` (student page and admin mapping screen).
 
 ## Learning path: role mapping, week-by-week plan, trainer plans (UAT `263c38c0d`, PROD `v1.1.122` `76935c483`, 11 December 2026)
 
-> **On UAT this module-selection order is replaced by the review above (12 December 2026).** Points (1) to (3) and the ranking fallback still describe PROD until that release ships.
+> **Replaced on UAT and PROD (v1.1.130) by the review above, 12 December 2026.** Points (1) to (3) and the ranking fallback below are history.
 
 `/learning-path` picks modules in this order: (1) modules staff mapped to the job role, on the mapped weeks; (2) the AI's choice
 from the modules this learner can open; (3) if AI is unavailable or unusable, the learner's own modules ranked against the role.
