@@ -49,6 +49,8 @@ now goes through one review in `_shared/learning-path-agents.ts`:
 
 ## Learning path: role mapping, week-by-week plan, trainer plans (UAT `263c38c0d`, PROD `v1.1.122` `76935c483`, 11 December 2026)
 
+> **On UAT this module-selection order is replaced by the review above (12 December 2026).** Points (1) to (3) and the ranking fallback still describe PROD until that release ships.
+
 `/learning-path` picks modules in this order: (1) modules staff mapped to the job role, on the mapped weeks; (2) the AI's choice
 from the modules this learner can open; (3) if AI is unavailable or unusable, the learner's own modules ranked against the role.
 Nothing fitting = a clear message and nothing saved. Rules live in `supabase/functions/_shared/learning-path-plan.ts` (used by
