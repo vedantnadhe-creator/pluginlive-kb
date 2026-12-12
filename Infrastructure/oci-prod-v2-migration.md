@@ -84,7 +84,7 @@ Pre-existing, open: PROD fast-api `/ai-interview/*` answers without a token (the
 | Workers / security | `BACKGROUND_JOBS=off` web pods + 4 `<svc>-worker` containers on pl-v2-app; admin-node `isPrivate` restored on 40 routes (`e3b5bd91`); internal NLB `10.40.2.239` for mail-relay.v2 / corp-ats.v2. |
 | Worker mail | Fixed: workers resolve `mail-relay.v2.pluginlive.com` to the internal NLB and reach it (returns 401 without the app key, i.e. reachable). The 11-04 "EMAIL_ENDPOINT unreachable" note is closed. |
 | Role-metrics fix | `74b77e60` (the 10-30 `de7f1ed4` fix) is in corporate-node `v2-release` and deployed (`v2-release-0ed8a4e2`). **Not** in PROD `release-v1.43*` or `Development` — keep it when merging the new PROD release into `v2-release`. |
-| Alerts | Topic `pl-v2-alerts`: 2 email subscribers ACTIVE, 2 PENDING confirmation. Budget `pl-prod-v2-monthly` ₹30,000 with 2 rules. |
+| Alerts | **All 11 OCI alarms DISABLED 2026-12-12** (on request; `is_enabled = false` in `terraform/monitoring.tf`, commit eef8579). Topic `pl-v2-alerts` and its email subscriptions still exist. Budget `pl-prod-v2-monthly` ₹30,000 with 2 email rules still ON. Re-enable: `oci monitoring alarm update --alarm-id <id> --is-enabled true` + flip the tf flag. |
 | Weekend pause | Nodes + app VM stopped 11-21, restarted 11-23 by `~/pl-v2-setup/pause/v2-start.sh`. |
 
 **Decisions (2026-11-27)**
