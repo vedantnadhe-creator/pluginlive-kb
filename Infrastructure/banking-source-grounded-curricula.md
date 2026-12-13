@@ -5,14 +5,14 @@ tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 
 # LMS v1 — Source-grounded trainer curricula
 
-**Status:** source-grounded authoring is live on UAT as **V1.1.141**, commit `82e01eee7`; it includes
-`744456384` (`feat(lms): add source-grounded course authoring`) and the clarified menu wiring below.
-PROD is currently **V1.1.140**, commit `5c35cb8f7`, pending promotion of V1.1.141.
+**Status:** source-grounded authoring and the clarified menu wiring are live on **UAT and PROD** as
+**V1.1.141**. UAT commit: `82e01eee7`; PROD release commit/tag: `d3d81902b` / `v1.1.141`.
+They include `744456384` (`feat(lms): add source-grounded course authoring`).
 
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
 
-## Menu wiring (UAT V1.1.141)
+## Menu wiring (UAT and PROD V1.1.141)
 
 - **Trainer:** `Trainer Curriculum → Curriculum Builder` is the upload-to-course path.
 - **Admin:** both `Curriculum Builder` and `Upload Curriculum` open the same source-library builder. The old
@@ -58,7 +58,7 @@ quota-aware and must not be launched implicitly.
 
 ## Candidate flow and access boundary
 
-The candidate opens **Courses** (`tab=trainer_curricula`). `my_trainer_curriculum_content_v1()` is the one bundled
+The candidate opens **Trainer Curriculum** (`tab=trainer_curricula`). `my_trainer_curriculum_content_v1()` is the one bundled
 content read, and `student_has_curriculum` remains the grant decision for direct, cohort and institute assignments.
 
 For a published source-derived course, the default action opens the next topic. The topic page provides:
@@ -90,6 +90,19 @@ and privacy-consent gates were completed as part of that journey. AI topic gener
 were intentionally not invoked during this verification because they consume configured quota.
 
 ## PROD release and verification
+
+### Menu-wiring promotion — V1.1.141
+
+The clarified trainer/admin/candidate menu wiring was promoted without a database migration, edge-function change or
+environment change. PROD was built from its own production `.env`, with the seven reviewed frontend/source files only.
+The immutable build stage passed its production-host, version and feature-marker checks before publication. Recovery
+snapshot: `/data/backups/prod-v1141-20261213T131004Z` (database, web assets and changed source).
+
+- `https://lms.pluginlive.com/journey/student/tech?tab=modules&track=both` and the Admin Journey route return HTTP 200.
+- The public bundle serves **V1.1.141**, **Trainer Curriculum** and **Admin Uploaded Curriculum** from the new assets.
+- `banking-sb-db`, `banking-sb-rest` and `banking-sb-functions` were healthy after the switch.
+- No real candidate course, trainer upload or AI job was created merely to verify the release. The full signed-in
+  source-derived candidate journey remains the UAT verification described above.
 
 PROD was promoted as `v1.1.137` from the UAT-tested feature, with only the source-grounded curriculum work and the
 staff-visible version increment added to the previous live LMS v1 release. Recovery snapshot:
