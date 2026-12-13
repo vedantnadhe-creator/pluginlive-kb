@@ -13,9 +13,9 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
-## Separate Trainer and Academic Curriculum workspaces (UAT **V1.1.138** `fa440ac16`, 13 December 2026)
+## Separate Trainer and Academic Curriculum workspaces (UAT + PROD **V1.1.138**, 13 December 2026)
 
-**Live on UAT; PROD release pending.** The staff navigation now treats the two curriculum models as distinct workspaces:
+**Live on UAT and PROD.** The staff navigation now treats the two curriculum models as distinct workspaces:
 
 - **Trainer Curriculum** is its own sidebar section for job-readiness courses, module groups, modules and trainer-authored content. Its source and manual builders state that they create candidate job-readiness courses.
 - **Academic Curriculum** is its own college-only sidebar section, labelled **Programme Curriculum**. It builds programme and semester subjects from approved syllabi and prescribed textbooks.
@@ -23,6 +23,8 @@ tags: [service, frontend, uat, supabase, lovable]
 - The data boundary remains separate: trainer views exclude `trainer_curricula.audience_type = 'college_academic'`; academic preparation uses the programme-scoped `curriculum_sources` and `curriculum_builds` flow. No migration, function or Supabase configuration changed.
 
 UAT deployed from `fa440ac16915e85713905faca2dcb62eb8a19855`, snapshot `~/banking-sb/snapshots/20261213T045432Z`, entry bundle `index-C2DCeZtc.js`. The deployed bundle contains `V1.1.138`, the separate Trainer/Academic labels, and no foreign environment host. `/`, `/journey/trainer` and `/academic-curriculum` each returned HTTP 200. Focused version, sidebar and curriculum-separation tests passed (22 checks across five files before the release).
+
+PROD is the scoped `release/prod-v1.1` commit `60ddf13a67b817d9c59817939f26e3fb8f4db8f3`, tagged [`v1.1.138`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.138). It took recovery snapshot `/data/backups/prod-v1138-20261213T050749Z`, built on the Banking VM with the PROD environment, and atomically swapped entry bundle `index-Qjfef_2r.js`. The live Trainer Journey bundle contains **Trainer Curriculum**, **Academic Curriculum** and **Programme Curriculum**; the staff version chunk contains `V1.1.138`; the current entry bundle has no UAT, DEV, localhost or hosted-Supabase origin. `/`, `/journey/trainer` and `/academic-curriculum` each returned HTTP 200. No database, edge function or Supabase configuration changed.
 
 ## Source-grounded trainer curricula (UAT `744456384` / `2bfcea40e`, PROD `v1.1.137` `d6d405881`; 13 December 2026)
 
