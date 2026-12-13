@@ -13,6 +13,15 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Source-grounded trainer curricula (UAT `744456384`, included in current UAT `2bfcea40e`; 13 December 2026)
+
+**UAT only; PROD is unchanged.** Trainers and admins can create a source library, review a versioned topic-map
+derivative, map trainer video before any external option, and publish only a reviewed source-grounded version.
+Candidates see the active version only in **Courses**, with Read / Board / Listen, trainer-source references, video
+provenance and a ten-question mastery flow. The migration and edge functions are required alongside the frontend.
+See [banking-source-grounded-curricula.md](banking-source-grounded-curricula.md) for the data model, RLS boundary,
+quota behavior and UAT candidate verification.
+
 > **UAT and PROD use separate self-hosted Supabase-compatible stacks.** UAT is on `uat.pluginlive.com`; PROD banking
 > is on `Pl-Prod-Banking` (`130.210.28.66`), app `/opt/banking/app`, stack `/opt/banking-sb`, database `banking_prod`.
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server

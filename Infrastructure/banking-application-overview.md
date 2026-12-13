@@ -68,10 +68,13 @@ domains (19) → module_groups (22) → admin_modules (70) → admin_module_topi
 - Content reaches users through `module_group_assignments`, with scope candidate, cohort or institute.
   Assessments are scoped by `assessment_institute_mapping`: a mapped assessment is visible only to
   that institute, and unmapped ones stay open.
-- **Trainer-uploaded curricula** (`trainer_curricula` + `curriculum_*`): AI lessons and quizzes are built
-  **only** from the trainer's own files (`curriculum_resources`) by `build-curriculum-from-content`.
-  Student access goes through `student_has_curriculum`. Module documents live in the private
-  `module-resources` bucket, and `extract-resource` turns them into `module_resource_chunks`.
+- **Trainer-uploaded curricula** (`trainer_curricula` + `curriculum_*`): trainers upload a source package once,
+  inspect/confirm it, then review a source-grounded, versioned learner derivative. The original source remains
+  unchanged. Candidates receive only the active reviewed derivative through `student_has_curriculum`; a draft,
+  archived derivative, proposed video, or uncited replacement source cannot leak into their course. The detailed
+  authoring, evidence, video and learner rules are in [source-grounded trainer curricula](banking-source-grounded-curricula.md).
+  Module documents live in the private `module-resources` bucket, and `extract-resource` turns them into
+  `module_resource_chunks`.
   Admins see every curriculum (trainer- and admin-built) in **Admin console → Curriculum Setup → Trainer Curricula**
   (`/admin?tab=admin-journey-curriculum-builder`, per-admin tab permission `admin-journey-curriculum-builder`; UAT
   `f8386922d`, PROD `v1.1.102` 2026-12-07). It reuses `TrainerCurriculumBuilder` with `ownerRole="admin"`; RLS already lets

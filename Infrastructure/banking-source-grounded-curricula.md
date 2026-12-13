@@ -1,0 +1,86 @@
+---
+type: reference
+tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat]
+---
+
+# LMS v1 — Source-grounded trainer curricula
+
+**Status:** live on UAT from 13 December 2026. The UAT head is `2bfcea40e`, which includes
+`744456384` (`feat(lms): add source-grounded course authoring`). **Not deployed to PROD.**
+
+This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
+map is the learner interface.
+
+## Staff flow
+
+In Trainer → Curriculum / Admin → Curriculum Builder, staff create a curriculum and use **Upload & AI build**:
+
+1. Add PDFs, PPTX, Word, Excel/CSV, video, text or an existing HTTPS link to `curriculum_resources`.
+2. The **Source library** records a per-source version, upload date, rights confirmation and inspection result in
+   `trainer_curricula.metadata.source_library`.
+   - PDFs, slides and documents show extracted headings/sections and OCR/extraction warnings.
+   - Excel shows sheets and requires a selected sheet/range; it is deliberately not turned into a raw-row reader.
+   - Trainer video can be transcribed or given a trainer-approved transcript.
+   - External links are never fetched by the platform; staff paste approved notes/evidence instead.
+3. `inspect-curriculum-source` performs or saves those inspections. The source library never changes the original
+   file.
+4. **Create draft topics from approved sources** calls `build-curriculum-from-content`. It creates an
+   `uploaded_ai` draft subject and source-grounded topics, lessons and quiz drafts. The configured LMS gateway is
+   used; it is a quota-consuming action and must not be silently retried or auto-published.
+5. Staff edit, combine, approve or remove each topic. Each topic needs a learning outcome, learning time, practice
+   task and at least one source reference before publishing.
+6. **Publish reviewed version** calls `publish_curriculum_source_derivative`. Publishing requires every draft topic
+   to be approved, source-cited and to have at least 10 quiz questions. It activates this derivative version and
+   archives the former active version atomically. The curriculum is then `published` for its existing assignments.
+
+## Video rules
+
+Trainer video comes first. A transcript/chapter proposal can suggest a topic match, but staff confirm or move the
+mapping. Candidate-visible trainer videos have `mapping_status = confirmed` and are labelled **Trainer video**.
+
+`discover-curriculum-videos` searches external YouTube options only when a topic has no confirmed trainer video.
+It produces review-only options; staff must confirm one before a candidate can see it. Candidate labels distinguish
+**Trainer video**, **Trainer-approved external video** and **Recommended for you**. The external search is
+quota-aware and must not be launched implicitly.
+
+## Candidate flow and access boundary
+
+The candidate opens **Courses** (`tab=trainer_curricula`). `my_trainer_curriculum_content_v1()` is the one bundled
+content read, and `student_has_curriculum` remains the grant decision for direct, cohort and institute assignments.
+
+For a published source-derived course, the default action opens the next topic. The topic page provides:
+
+- why the topic matters at work, remaining time and cited trainer material;
+- a single Read / Board / Listen mode switcher, including narration language choice;
+- the confirmed primary video with provenance;
+- bounded “Ask Aira” choices: Explain simply, Give an example, Quiz me and Explain in Hindi;
+- a short practice/mastery flow, with one question at a time and 10 or more approved quiz questions per published topic.
+
+The migration `20261213100000_source_learning_derivative_access.sql` keeps candidates out of in-review material:
+
+- only an active `uploaded_ai` derivative is returned by the candidate RPC;
+- a source file is readable only when an active topic cites it;
+- a proposed video is staff-only;
+- an active cited source cannot be deleted until a replacement version is published.
+
+This is enforced both by the learner RPC and restrictive RLS policies, rather than only by hidden UI controls.
+
+## UAT verification
+
+The UAT deployment applied the derivative-access migration and exposes both
+`publish_curriculum_source_derivative(uuid, uuid)` and `my_trainer_curriculum_content_v1()`.
+
+On 13 December, a disposable candidate and published source-derived course were created only for browser verification,
+then fully removed. The live candidate journey passed: course assignment → next action → source evidence and Aira
+choices → Read/Board/Listen → confirmed trainer-video provenance → 10-question mastery check. The first-visit welcome
+and privacy-consent gates were completed as part of that journey. AI topic generation and external video discovery
+were intentionally not invoked during this verification because they consume configured quota.
+
+## Operational notes
+
+- The UAT checkout must include `744456384` (the current `2bfcea40e` does). Do not deploy only the frontend: the
+  migration and edge functions are part of the feature.
+- UAT’s `banking-sb/deploy.sh` uses its checked-out `origin/UAT` ref. Fetch the branch before deploying if it is stale,
+  then use the normal UAT build slot and `auto_deploy.sh`.
+- The current learner journey is verified on UAT only. A separate approval and PROD release is required before this
+  becomes a PROD behavior.
