@@ -18,18 +18,20 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
-## Staff build-version footer (UAT `43352dd32`, PROD **v1.1.135** `3f141b1d6`, 12 December 2026)
+## Staff build-version footer (UAT **V1.1.136** `2bfcea40e`, 13 December 2026; PROD **v1.1.135** pending promotion)
 
-The left footer of the **Admin** and **Trainer** journeys now shows the exact frontend build, for example
-`Version 43352dd32a52` on UAT. It is deliberately absent from candidate menus. `vite.config.ts` embeds
-`VITE_APP_VERSION` when a release supplies one; otherwise it embeds the source tag/revision at build time. The label is
-static client-side text — it makes **no Supabase request**, so an API or auth outage cannot hide or change it. UAT was
-deployed from `43352dd32` (snapshot `~/banking-sb/snapshots/20261212T165908Z`, bundle `index-C3K8FzJx.js`) and the
-authenticated Trainer journey rendered the expected footer with no page errors or Supabase 5xx responses. PROD was released
-from the isolated `release/prod-v1.1` branch as tag **`v1.1.135`** (`3f141b1d6`), with a frontend/environment/database
-snapshot at `/data/backups/prod-v1135-20261212T172219Z`; the public bundle is `index-CaoSKwbN.js`. Signed-in QA Trainer
-and Admin journeys both rendered `Version v1.1.135` with no page errors or Supabase 5xx. Tests:
-`src/test/appVersion.test.ts`, `src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
+The left footer of the **Admin** and **Trainer** journeys shows a human-readable release label, for example
+`Version V1.1.136`. It is deliberately absent from candidate menus. `src/lib/releaseVersion.ts` is the single
+staff-visible release value; `VITE_APP_VERSION` can override it only with a semantic value such as `V1.1.136`.
+Invalid, blank, or Git-revision values are rejected and fall back to that release value, so staff never see a
+commit hash. The label is static client-side text — it makes **no Supabase request**, so an API or auth outage cannot
+hide or change it.
+
+UAT was deployed from `2bfcea40e` (snapshot `~/banking-sb/snapshots/20261213T032652Z`, bundle
+`index-E_oshUEM.js`). `https://banking.uat.pluginlive.com/journey/trainer` returned HTTP 200 and its deployed
+`SidebarVersion-CTu6_SZS.js` chunk contained `V1.1.136`, not `598c2ec39634`. PROD remains **v1.1.135**
+(`3f141b1d6`) until the scoped v1.1.136 promotion completes. Tests: `src/test/appVersion.test.ts`,
+`src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
 
 ## Quiz answer-key protection and simpler learner navigation (UAT `598c2ec39`, 12 December 2026)
 
