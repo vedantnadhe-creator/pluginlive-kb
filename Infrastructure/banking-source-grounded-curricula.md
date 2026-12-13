@@ -1,12 +1,14 @@
 ---
 type: reference
-tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat]
+tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 ---
 
 # LMS v1 — Source-grounded trainer curricula
 
-**Status:** live on UAT from 13 December 2026. The UAT head is `2bfcea40e`, which includes
-`744456384` (`feat(lms): add source-grounded course authoring`). **Not deployed to PROD.**
+**Status:** live on UAT and PROD from 13 December 2026. The UAT head is `2bfcea40e`, which includes
+`744456384` (`feat(lms): add source-grounded course authoring`). PROD is the scoped release
+[`v1.1.137`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.137), commit `d6d405881` on
+`release/prod-v1.1`.
 
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
@@ -76,11 +78,31 @@ choices → Read/Board/Listen → confirmed trainer-video provenance → 10-ques
 and privacy-consent gates were completed as part of that journey. AI topic generation and external video discovery
 were intentionally not invoked during this verification because they consume configured quota.
 
+## PROD release and verification
+
+PROD was promoted as `v1.1.137` from the UAT-tested feature, with only the source-grounded curriculum work and the
+staff-visible version increment added to the previous live LMS v1 release. Recovery snapshot:
+`/data/backups/prod-v1137-20261213T044005Z` (database, web assets, changed app source and deployed edge functions).
+
+- The migration was first executed inside `BEGIN` / `ROLLBACK` against `banking_prod`, then applied as one transaction
+  in the release. `publish_curriculum_source_derivative`, `my_trainer_curriculum_content_v1`,
+  `curriculum_source_resource_read` and `curriculum_source_resource_active_delete` all exist live.
+- The PROD VM built the bundle from its own `.env`; the result has no DEV, UAT or localhost origin and serves
+  `https://lms.pluginlive.com/sb`. All 27 application-file hashes and five edge-function paths match the staged
+  release. `banking-sb-rest` and `banking-sb-functions` restarted cleanly.
+- Public candidate-route smoke passed with no page errors or LMS-host HTTP failures. Each new source-authoring edge
+  function returns 401 before authentication, so no unauthenticated caller can inspect a source, search video or
+  build a curriculum.
+- There are currently **zero** active source-derived curricula and no assignment in PROD. No production candidate,
+  course or AI/video job was created merely to test the release. The full assigned-candidate journey remains verified
+  on UAT until a trainer publishes the first real PROD derivative.
+
 ## Operational notes
 
 - The UAT checkout must include `744456384` (the current `2bfcea40e` does). Do not deploy only the frontend: the
   migration and edge functions are part of the feature.
 - UAT’s `banking-sb/deploy.sh` uses its checked-out `origin/UAT` ref. Fetch the branch before deploying if it is stale,
   then use the normal UAT build slot and `auto_deploy.sh`.
-- The current learner journey is verified on UAT only. A separate approval and PROD release is required before this
-  becomes a PROD behavior.
+- PROD requires the same three parts: frontend, edge functions and migration. The live release is `v1.1.137` at
+  `d6d405881`; use its snapshot above for recovery. Publishing a source-derived course is a separate trainer action,
+  not part of the software release.
