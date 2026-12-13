@@ -13,6 +13,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Candidate Modules: on-demand certificate status (UAT **V1.1.139** `824abac60`, 13 December 2026)
+
+**Live on UAT; PROD release pending.** In Candidate Journey → Curriculum & Modules → Modules, the certificate-status panel is now compact by default so assigned module cards, filters and status controls remain visible without scrolling past a long list.
+
+- **Certificates earned** and **In progress** are two keyboard-accessible View/Hide controls. Their details are not rendered until the learner selects one; selecting one closes the other.
+- The in-progress view retains each module's completion percent and **Still to do** components. The earned view retains certificate search, secure email and download actions; when the learner has none, it explains how to earn one.
+- This is a frontend-only progressive-disclosure change in `CertificateDashboardPanel.tsx`. It uses the existing `module-certificate` dashboard call and does not change certificate rules, tables, functions or Supabase configuration.
+
+UAT deployed from `824abac6030d486a18e61cba60d552f34ab3f505`, snapshot `~/banking-sb/snapshots/20261213T100243Z`, entry bundle `index-HrbsUwzH.js`. The deployed bundle contains the compact certificate status labels and no foreign environment host; the public Candidate Journey modules route returned HTTP 200. Focused component and version tests passed (4 checks), as did focused ESLint.
+
 ## Separate Trainer and Academic Curriculum workspaces (UAT + PROD **V1.1.138**, 13 December 2026)
 
 **Live on UAT and PROD.** The staff navigation now treats the two curriculum models as distinct workspaces:
