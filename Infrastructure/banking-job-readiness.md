@@ -13,6 +13,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Separate Trainer and Academic Curriculum workspaces (UAT **V1.1.138** `fa440ac16`, 13 December 2026)
+
+**Live on UAT; PROD release pending.** The staff navigation now treats the two curriculum models as distinct workspaces:
+
+- **Trainer Curriculum** is its own sidebar section for job-readiness courses, module groups, modules and trainer-authored content. Its source and manual builders state that they create candidate job-readiness courses.
+- **Academic Curriculum** is its own college-only sidebar section, labelled **Programme Curriculum**. It builds programme and semester subjects from approved syllabi and prescribed textbooks.
+- A trainer role alone cannot open the academic workspace. It is available only to a HOD, principal, academic admin, or platform admin; this also blocks mixed trainer/college accounts that lack an academic-leadership role.
+- The data boundary remains separate: trainer views exclude `trainer_curricula.audience_type = 'college_academic'`; academic preparation uses the programme-scoped `curriculum_sources` and `curriculum_builds` flow. No migration, function or Supabase configuration changed.
+
+UAT deployed from `fa440ac16915e85713905faca2dcb62eb8a19855`, snapshot `~/banking-sb/snapshots/20261213T045432Z`, entry bundle `index-C2DCeZtc.js`. The deployed bundle contains `V1.1.138`, the separate Trainer/Academic labels, and no foreign environment host. `/`, `/journey/trainer` and `/academic-curriculum` each returned HTTP 200. Focused version, sidebar and curriculum-separation tests passed (22 checks across five files before the release).
+
 ## Source-grounded trainer curricula (UAT `744456384` / `2bfcea40e`, PROD `v1.1.137` `d6d405881`; 13 December 2026)
 
 **Live on UAT and PROD.** Trainers and admins can create a source library, review a versioned topic-map

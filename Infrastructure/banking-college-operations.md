@@ -468,7 +468,9 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
 - **Faculty Portal console:** header "Faculty Portal" with no plan/track badges or Domain/Tech banner; "Student" wording;
   new **Marking** menu. Hidden for college faculty: Completion Funnel, Curriculum Insights, Coding Insights, module Question
   Bank, Assessment Mapping (it rendered the same report as Assessment Reports). Foreign Language Practice only if they teach
-  a language course; Academic curriculum only for HOD / principal / academic admin.
+  a language course. Since UAT V1.1.138, **Academic Curriculum** is a separate college-only sidebar section (Programme
+  Curriculum) and only HODs, principals, academic admins and platform admins can open it; trainer access alone is not enough.
+  **Trainer Curriculum** remains a separate job-readiness workspace and excludes college-academic curriculum rows.
 - **Own students only:** `my_college_student_ids()` = sections they teach + departments they head + mentees (leaders: whole
   college). Scopes Candidate Progress/Engagement, Practice Analytics, usage report and Manage Students (Reema: 25, was 251;
   usage report ~1 s, was 12–23 s). Trigger `students_college_faculty_guard` refuses direct client edits of other students (403).
