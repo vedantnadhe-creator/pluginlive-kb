@@ -18,7 +18,7 @@ tags: [service, frontend, uat, supabase, lovable]
 > Public PROD API origin: `https://lms.pluginlive.com/sb`. Do not deploy this app to the general K8s production server
 > or the old hosted project `kbwjokmmzkgjwiqelrdc`. Preserve each environment's own secrets and rebuild on its VM.
 
-## Staff build-version footer (UAT **V1.1.136** `2bfcea40e`, 13 December 2026; PROD **v1.1.135** pending promotion)
+## Staff build-version footer (UAT **V1.1.136** `2bfcea40e`, PROD **v1.1.136** `97a357840`, 13 December 2026)
 
 The left footer of the **Admin** and **Trainer** journeys shows a human-readable release label, for example
 `Version V1.1.136`. It is deliberately absent from candidate menus. `src/lib/releaseVersion.ts` is the single
@@ -29,9 +29,15 @@ hide or change it.
 
 UAT was deployed from `2bfcea40e` (snapshot `~/banking-sb/snapshots/20261213T032652Z`, bundle
 `index-E_oshUEM.js`). `https://banking.uat.pluginlive.com/journey/trainer` returned HTTP 200 and its deployed
-`SidebarVersion-CTu6_SZS.js` chunk contained `V1.1.136`, not `598c2ec39634`. PROD remains **v1.1.135**
-(`3f141b1d6`) until the scoped v1.1.136 promotion completes. Tests: `src/test/appVersion.test.ts`,
-`src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`.
+`SidebarVersion-CTu6_SZS.js` chunk contained `V1.1.136`, not `598c2ec39634`.
+
+PROD is the scoped cherry-pick `97a357840` on `release/prod-v1.1`, tagged **`v1.1.136`**. It changed only the
+four runtime files for the footer, took the full recovery snapshot
+`/data/backups/prod-v1136-20261213T033357Z`, and atomically swapped the frontend bundle
+`index-D_5HpskQ.js`. `https://lms.pluginlive.com/journey/trainer` returned HTTP 200; its deployed
+`SidebarVersion-BoYwygpv.js` contains `V1.1.136` and not the old revision. Tests:
+`src/test/appVersion.test.ts`, `src/test/sidebarNavigation.test.tsx`, `src/test/trainerSidebarVersion.test.tsx`
+(14 checks on the PROD release branch).
 
 ## Quiz answer-key protection and simpler learner navigation (UAT `598c2ec39`, 12 December 2026)
 
