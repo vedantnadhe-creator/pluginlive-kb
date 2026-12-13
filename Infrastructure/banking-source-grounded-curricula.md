@@ -5,13 +5,24 @@ tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 
 # LMS v1 — Source-grounded trainer curricula
 
-**Status:** live on UAT and PROD from 13 December 2026. The UAT head is `2bfcea40e`, which includes
-`744456384` (`feat(lms): add source-grounded course authoring`). PROD is the scoped release
-[`v1.1.137`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.137), commit `d6d405881` on
-`release/prod-v1.1`.
+**Status:** source-grounded authoring is live on UAT as **V1.1.141**, commit `82e01eee7`; it includes
+`744456384` (`feat(lms): add source-grounded course authoring`) and the clarified menu wiring below.
+PROD is currently **V1.1.140**, commit `5c35cb8f7`, pending promotion of V1.1.141.
 
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
+
+## Menu wiring (UAT V1.1.141)
+
+- **Trainer:** `Trainer Curriculum → Curriculum Builder` is the upload-to-course path.
+- **Admin:** both `Curriculum Builder` and `Upload Curriculum` open the same source-library builder. The old
+  attachment-only upload screen is no longer used from the Admin Journey.
+- **Candidate:** the sidebar item is **Trainer Curriculum**. It contains only a published, assigned trainer/admin
+  curriculum from `MyTrainerCurricula`, so candidates receive the reviewed chapter/topic, Read/Board/Listen and
+  practice flow—not a list of raw downloads.
+- Raw files added through **Module Content Builder** remain reference material in their original module. They are not
+  silently converted into a candidate course or sent to AI; a trainer/admin must use the course builder, review,
+  publish and assign the derivative deliberately.
 
 ## Staff flow
 
