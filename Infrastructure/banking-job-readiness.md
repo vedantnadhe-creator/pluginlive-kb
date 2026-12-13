@@ -13,6 +13,19 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Assigned trainer curricula stay discoverable for mapped candidates (UAT **V1.1.140**, 13 December 2026)
+
+**Live on UAT.** In Candidate Journey → Learn → My learning, **Courses** is now shown as an unlocked link whenever the signed-in candidate has at least one published, non-academic trainer/admin curriculum assignment. This is an earned entitlement: an assignment cannot be hidden by the generic candidate-menu allow-list, selected Domain/Tech track, or plan-menu setting.
+
+- `AppSidebar` calls the existing authenticated `my_assigned_curricula()` RPC and treats a non-empty result as the entitlement. The RPC is based on `student_has_curriculum`, so it covers direct student, cohort and institute assignments without duplicating authorization in the browser.
+- The normal policy remains the safe fallback if the lookup fails or returns no rows. Unassigned candidates do not gain a menu item from this override.
+- The course page continues to make its own server-side authorization check; this is discoverability only, not a new content-access grant.
+- No database migration, edge function, Supabase configuration or curriculum data changed.
+
+UAT deployed from `37f5e08a78f2916a8f1b9a35a328d58f35f6bae9`, snapshot `~/banking-sb/snapshots/20261213T101619Z`, entry bundle `index-BDy6wlCh.js` (with `AppSidebar-Bwd0GhtN.js`). The live bundle contains the `my_assigned_curricula` lookup, has no foreign environment host, and `/journey/student/tech?tab=trainer_curricula` returned HTTP 200.
+
+Candidate verification used the established UAT QA candidate with a temporary published-curriculum assignment and a temporary candidate-menu rule that deliberately omitted `trainer_curricula`. Before assignment, **Courses** was absent; after assignment it appeared unlocked, opened the Courses route and produced no page or API errors. The exact assignment and original menu rule were restored after the check.
+
 ## Candidate Modules: on-demand certificate status (UAT + PROD **V1.1.139**, 13 December 2026)
 
 **Live on UAT and PROD.** In Candidate Journey → Curriculum & Modules → Modules, the certificate-status panel is now compact by default so assigned module cards, filters and status controls remain visible without scrolling past a long list.
