@@ -159,3 +159,12 @@
   basis instead (for example, "Based on 3 results").
 - **Release verification:** the focused `studentToday` and curriculum-detail tests pass (16/16). The Today test supplies
   the same React Query context the application uses, because its Indian-language entry component queries data on render.
+
+## Chat simulation feedback and report (UAT `7cdd1182`, 2026-12-13)
+
+- A student still enters assigned chat simulations from **Skills & Labs → Simulations** (or the direct route
+  `/student/simulations`). After completing an attempt, **Feedback** shows only that student's debrief and the existing
+  teacher-review request control.
+- Feedback now includes **Print / save PDF**. It opens a separate escaped report document containing the simulation
+  context, score/review state, strengths, growth areas, rubric feedback and next step; it does not expose the hidden
+  pack specification or any other student's information.

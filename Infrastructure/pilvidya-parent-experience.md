@@ -43,6 +43,10 @@ attention state is a positive “You’re all caught up” state.
 - Plan access controls parent tabs. A disabled feature opens the existing upgrade prompt instead of rendering an empty
   or misleading page.
 - Admin View as Parent uses the same shell in read-only preview mode; it does not create a parent login session.
+- **Simulation learning** appears in Report Cards only after a teacher verifies a completed chat simulation. It gives
+  the parent a small, factual summary (score, Strengths, Growth areas and next step), not the child's transcript,
+  rubric evidence quotes or another student's information. `parent-dashboard` validates both the parent session and a
+  verified parent-child link before returning it.
 
 ## Transport
 

@@ -7,6 +7,7 @@ This release contains `f0bce7de` (reports and duplicate-data fixes) and `51c6020
 
 - Client CSV exports use `frontend/src/lib/csvExport.ts`: UTF-8 BOM for Excel, CRLF row endings, quoting for commas/quotes/newlines, empty cells for missing values, and a guard against spreadsheet formulas in text. Numeric values and phone numbers remain data. The subscription-report function uses equivalent CSV handling.
 - **Simulation analytics:** CSV columns align with the headers, missing attempts do not crash export, and exports respect the date filter.
+- **Chat simulation reports:** teachers open **Simulations → Reports** for real `sim_attempts` whose status is `scored`, scoped by existing simulation RLS and their selected school. The report joins the assigned learner and `sim_packs` once (no per-row reads), and filters by learner/topic, subject, class and teacher-verification state. It shows score, rubric skills, submitted date, verification state, and an individual report with the feedback and conversation record. CSV contains the report fields and learning guidance but intentionally omits the conversation transcript. **Print / save PDF** opens an isolated, escaped HTML document so the browser can save only that learner's report.
 - **Subscription reports:** switching tabs clears the previous report before loading the next one; PDF table widths are calculated correctly. Server CSV/XLSX filenames start with `PilVidya_`.
 - **Gradebook:** CSV includes the filtered rows rather than just the current page; student filtering is applied. Admin audit-log exports respect the selected date range.
 - **Report cards and answer sheets:** corrected report-card fields, PDF page breaks and answer-sheet header spacing. Certificates can only be downloaded when earned.
@@ -14,6 +15,13 @@ This release contains `f0bce7de` (reports and duplicate-data fixes) and `51c6020
 - **Invoices and receipts:** print styling and rupee/paise handling corrected; generated receipt HTML declares its charset and escapes user text. Admin-generated print content is escaped.
 - **Other exports:** compliance export errors are surfaced, LMS question exports include options and answer text, and evidence-trend exports use the corrected rows.
 - **Database dump:** pages order by `id` where that column exists, falling back when it does not; SQL export handles JSONB/array values correctly. This does not guarantee stable pagination for a table without `id`.
+
+## Chat simulation reports and family visibility (UAT `7cdd1182`, 2026-12-13)
+
+- Students can print or save the feedback from their own completed chat simulation. The printable report contains their feedback, score and teacher-review state; a student never receives the hidden simulation version or another learner's report.
+- The parent **Report Cards** view now has **Simulation learning**. It calls `parent-dashboard` action `simulation_summary`; the server first validates the stored parent session and a verified `parent_student_links` relationship.
+- Parent responses are deliberately narrower than a teacher report: only `scored` attempts with `verified_at` set are returned, with title/class/subject/topic, submitted/reviewed timestamps, score, summary, Strengths, Growth areas and next step. The server does **not** return raw debrief JSON, rubric evidence quotes, skill criterion detail or `sim_events` conversation messages.
+- `simulation_summary` validates a UUID child id, returns an empty report list when no teacher-verified work exists, and rejects an unauthenticated request with the normal `401 Missing parent session` envelope. No database migration was required.
 
 ## Dropdowns and duplicate records
 
