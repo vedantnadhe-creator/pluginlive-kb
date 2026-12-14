@@ -506,7 +506,7 @@ froze the old profile (`capture_source = 'apply'`); corporate-node reads snapsho
 drawer fell back to raw answers. PROD before the switch: 24,885 existing-student normalization applications since
 2025-09-24, 23 with no UG degree in the snapshot, 89 with a different one.
 
-Fix: `v2_release.py env-set student-node APPLIED_SNAPSHOT_PAYLOAD_CAPTURE=true --yes` (Vault `pl-v2-svc-student-node` v12 +
+Fix: `v2_release.py env-set student-node APPLIED_SNAPSHOT_PAYLOAD_CAPTURE=true --yes` (Vault `pl-v2-svc-student-node` +
 `pl-v2-svc-student-node-worker`, backup `~/pl-v2-setup/vault-backup-20261214T060924Z-agent-student-node`), rollout of 2 pods + worker
 recreated. Gotcha: env-set's in-pod check reports `<unset>` because the value lives in the mounted `/app/.env`, which
 `app/config/index.js` loads with dotenv after start; verify with
