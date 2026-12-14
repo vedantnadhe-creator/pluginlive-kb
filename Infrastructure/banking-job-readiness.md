@@ -6840,3 +6840,21 @@ Every module with topics opens as an outline: topics on the left and **Content, 
 - **Certificate (`_shared/module-completion.ts`):** reading or watching completes the content part, the topic quiz must be passed, and videos and video quizzes are not asked for separately. Simulations still count where the module's certificate settings ask for them.
 
 Tests: `supabase/tests/guided-module-quick-check.sql`, `src/test/guidedModule.test.tsx`, `src/test/moduleCompletion.test.ts`. UAT browser check: `~/banking-checks/guided-module/live.cjs`.
+
+### LMS Sprint 2 To Do bugs: engagement, usage time, Module Analytics, my-data Excel, profile step, AI Diagnostic (2026-12-14, UAT `d245b71ef`; DEV and PROD not deployed)
+
+UI only, no migration. Commit pushed straight onto `UAT` (on `649bea39d`); `Development` does not have it yet.
+
+- **Trainer → Candidate Engagement, Progress column** now shows the same figure as Candidate Progress: the average over all the candidate's assigned modules, with unstarted ones counted as 0 (`useTrainerData` → `PlatformUsageReport` prop `progressByStudent`; when a module is selected, that module's %). Before, it averaged only the `student_module_progress` rows touched inside the date range, so a candidate who finished 2 of 3 modules showed 100%. The admin dashboards still use the old date-range average.
+- **Candidate Engagement → All Features** filter (`LEARNING_SEGMENTS` / `segmentOf`): filters the daily-usage rows and keeps only candidates who used that feature.
+- **Usage time (`PlatformUsageTracker`)**: when a tab becomes visible again, its time is not counted until the learner clicks, types, scrolls or touches the page, or a `<video>`/`<audio>` is playing. Focus moving into an embedded player iframe (YouTube) also counts. Before, a tab left open overnight logged usage each time it was briefly on screen (UAT 12-10: 10 heartbeats over 2.5 h with no sign-in). A route change still starts counting straight away. Rows logged before this change are unchanged.
+- **Trainer → Module Analytics, "Module Enrollment vs Completion"** uses the trainer's mapped modules (`trainerModuleRows`, the same as the heatmap). Before, it used `useTrainerData.moduleStats` = every module any group assigned to the roster; most of those are hidden from the trainer by RLS and showed as "Assigned module".
+- **My Profile → Download my data** downloads an Excel file (`my-data-<date>.xlsx`, one sheet per table, nested values as JSON text, cells capped at 32,000 chars; `myDataWorkbook` in `MyDataCard.tsx`) instead of a raw `.json` file.
+- **Candidate home → "Complete your profile"**: Course is not required for corporate learners (`useCollegeContext().organization.organizationType === "corporate"`), because My Profile hides Course for them and the step could never complete.
+- **AI Diagnostic Scan (My Profile)**:
+  - Uses theme colours; in dark mode the role buttons were white text on white.
+  - Roles come from active `job_roles`. When there are none (UAT has 0), it uses a built-in list of 10.
+  - 12 questions, 4 each for Quant, Reasoning and Domain. The old Domain question's answers did not fit it.
+  - The latest `student_diagnostics` row is shown when the learner comes back, instead of restarting the scan.
+  - Results list up to 6 modules mapped to the role (`loadSavedRoleModules`) and a **Build my learning path** button to `/learning-path?role=<role>`, which prefills the role. A result is saved as a new row (`insert`).
+- Tests: `src/test/lmsSprint2Todo20261214.test.ts`, `src/test/platformUsageIntegration.test.ts`. Read-only UAT view kit: `~/banking-checks/lms-todo-20261214/asview.cjs <uid> <path> [menu label …]` (`DARK=1` for dark mode; writes and usage heartbeats are blocked).

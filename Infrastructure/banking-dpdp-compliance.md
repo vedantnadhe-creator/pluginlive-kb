@@ -52,7 +52,7 @@ go through the LiteLLM gateway with task attribution.
   `PRIVACY_NOTICE_VERSION` in `src/lib/privacy.ts`; bump it to re-ask everyone.
 - **Consent:** `PrivacyConsentGate` (App level, all roles incl. admins) blocks until the user agrees; stored in `privacy_consents`
   (purpose platform/proctoring/recording, notice version, user agent, withdrawn_at).
-- **Rights:** My Profile and Trainer profile → "Privacy & my data": download my data (JSON, own rows via RLS, ~40 tables),
+- **Rights:** My Profile and Trainer profile → "Privacy & my data": download my data (Excel, one sheet per table since 2026-12-14; own rows via RLS, ~40 tables),
   requests (correction, erasure, full copy, nominee, grievance) in `data_requests` with 30-day `due_at`, withdraw consent
   (signs out; gate blocks until re-agreed). Admin console → Users → **Privacy Requests** queue; **Erase account** runs edge fn
   `privacy-requests` (admin only): user's storage objects (owner) → `erase_user_data` (nullable refs unlinked, required ones
