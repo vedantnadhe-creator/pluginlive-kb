@@ -6,9 +6,9 @@ tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 # LMS v1 — Source-grounded trainer curricula
 
 **Status:** source-grounded authoring and the clarified menu wiring are live on **UAT and PROD** as
-**V1.1.141**. UAT also has the Foreign Language routing correction as **V1.1.142**, commit `5f7a29e2d`;
-the matching PROD promotion is pending. The source-grounded work includes `744456384`
-(`feat(lms): add source-grounded course authoring`).
+**V1.1.141**. The Foreign Language routing correction is live on **UAT and PROD** as **V1.1.142**
+(UAT commit `5f7a29e2d`; PROD release commit/tag `9df65be9e` / `v1.1.142`). The source-grounded work
+includes `744456384` (`feat(lms): add source-grounded course authoring`).
 
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
@@ -25,7 +25,7 @@ map is the learner interface.
   silently converted into a candidate course or sent to AI; a trainer/admin must use the course builder, review,
   publish and assign the derivative deliberately.
 
-### Foreign Language boundary (UAT V1.1.142; PROD pending)
+### Foreign Language boundary (UAT and PROD V1.1.142)
 
 An individual or demo foreign-language offering is identified by its linked `course_offerings.code`
 (`PL-PRACTICE-*` or `PL-DEMO-LANG-*`). It is returned only through the Foreign Language Practice course path,
@@ -99,6 +99,17 @@ and privacy-consent gates were completed as part of that journey. AI topic gener
 were intentionally not invoked during this verification because they consume configured quota.
 
 ## PROD release and verification
+
+### Foreign-language routing promotion — V1.1.142
+
+The routing migration replaces only the two learner-read functions; no table, data, edge-function or environment
+change was made. It was rehearsed in `BEGIN` / `ROLLBACK` against `banking_prod`, then applied in the release after
+a database/frontend snapshot: `/data/backups/prod-v1142-20261214T025919Z`.
+
+- For candidate `9820065335`, `my_assigned_curricula()` and `my_trainer_curriculum_content_v1()` now both return
+  zero courses, while `my_academic_subjects()` returns `PL-PRACTICE-DE` / **German I**.
+- The Trainer Curriculum and Foreign Language routes both return HTTP 200, and the production bundle serves V1.1.142.
+- `banking-sb-db`, `banking-sb-rest` and `banking-sb-functions` remained healthy after the release.
 
 ### Menu-wiring promotion — V1.1.141
 
