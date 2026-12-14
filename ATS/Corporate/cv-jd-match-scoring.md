@@ -42,8 +42,8 @@ candidates → evaluation
   candidates that already have a score.
 - **Manual/batch:** `POST /corporates/drive/:driveId/role/:roleId/ai-match/trigger`
   (enqueues; `?forceRefresh=true` re-scores; also resets any dead-letter marker).
-  Status: `GET .../ai-match/status` → `{ total, scored, failed, pending, queue:{...} }`
-  (`pending` excludes terminally-`failed` candidates).
+  Status: `GET .../ai-match/status` → `{ total, scored, failed, noResume, pending, queue:{...} }`
+  (`pending` excludes terminally-`failed` and `no_resume` candidates).
 
 ## Resume formats — PDF, DOC, DOCX
 
@@ -81,7 +81,8 @@ runtime so no candidate PII lives in the repo). Note `.dockerignore` excludes
   Match Retry Cap/001`):
   - `ai_match_attempts` (int, default 0) — attempts made on the last job.
   - `ai_match_status` (text) — `NULL` = pending, `'failed'` = retry budget
-    exhausted (do not auto-retry).
+    exhausted (do not auto-retry), `'no_resume'` = nothing to judge, not scored
+    (see *No resume / empty profile* below).
   - `ai_match_last_error` (text) — last failure message (truncated 500 chars).
 - Queue + recovery lock live in **Redis**, not Postgres.
 
@@ -180,6 +181,33 @@ triggered a match. Adding a Screening stage later: `screenRole` triggers the
 match for the candidates in Screening as usual. Applicants of a no-screening role
 wait in Applied for the recruiter to move them (`screenRole` already returned
 early for these roles).
+
+## No resume / empty profile — not scored
+
+Since 2026-12-14 (corporate-node DEV `78b0ff39`, UAT `c17bae70`; PROD pending).
+A candidate a recruiter adds with only **name + email** gets a placeholder
+profile: `isSystemResume=true`, no CV file, `current_course.education_level='ug'`
+and everything else empty. Before this, `evaluateCandidate` still sent that
+blank profile to `/resume-match/evaluate` (`evidence_source: SYSTEM_PROFILE`)
+and the LLM read the `ug` default as "pursuing a bachelor's", so the row showed
+**12%** with a ✓ on the degree criterion (1/8 met, `overall_score` 0.6).
+
+Now `evaluateCandidate` skips the engine call when there is **no resume URL**,
+`hasProfileEvidence(profile)` is false (no work experience, skills, degree /
+department / specialisation / university / course skills, education history or
+resume sections — the education level alone does not count) **and** there are
+no apply-form answers. It sets `ai_match_status='no_resume'` and leaves
+`ai_match_score` NULL, so:
+- the applicants list shows **Not screened**;
+- `advanceScreening` holds the candidate with *"No resume on file — held for the
+  recruiter."* (same as `hasResume === false`);
+- the recovery sweep excludes `no_resume` rows; the worker logs `skipped (no_resume)`;
+- attaching a resume and re-triggering (`triggerAiMatchForCandidates` resets the
+  status to NULL) scores normally.
+
+Rows scored **before** the fix keep their old score until cleared/re-scored
+(e.g. UAT role `6f076f3c…` Process Expert, two "Jershini Yesudhas" test rows at 12%).
+Unit test: `test/aiMatchNoEvidence.spec.js`.
 
 ## Known gotchas / recent issues
 
