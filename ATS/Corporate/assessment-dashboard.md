@@ -774,7 +774,7 @@ Sources, all nullable so the UI shows a dash rather than an invention:
 | location | `corr_city` + `corr_state` |
 | qualification | `current_course.degree` + `department` |
 | graduationYear | `current_course.ended_on` |
-| proctoring | `assessment.proctoring_reports` (summary, timeline, per-part bands) + verdict band/score from `assessment.proctoring_assessment_reports` on multi-part floats — one verdict for the whole assessment, same as the roster column — only when the request covers every part; one part alone (a role round) shows its own verdict (see [Proctoring → Whole-assessment verdict](../../Assessment/proctoring.md)) |
+| proctoring | `assessment.proctoring_reports` (summary, timeline, per-part bands) + verdict band/score from `assessment.proctoring_assessment_reports` on multi-part floats — one verdict for the whole assessment, same as the roster column; when only one part is requested (a role round) the same grade comes back with `wholeAssessment.partOnly` + `issueParts` so the role view shows it once above the parts (see [Proctoring → Whole-assessment verdict](../../Assessment/proctoring.md)) |
 | proctoring.snapshots / snapshotStats / snapshotsPending | every `proctoring_snapshots` row of every attempted part, via student-node `POST /students/assessments/proctoring/snapshots` (see below) |
 
 **Coverage is genuinely sparse and that is the honest picture** — UAT: mobile
