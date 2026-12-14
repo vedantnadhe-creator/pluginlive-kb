@@ -382,3 +382,14 @@ from chat chains). Voice (Sarvam/ElevenLabs), STT (Deepgram), YouTube and Google
 UAT backup: `~/lmsv2-sb/snapshots/llm-gateway-only-20261207T063758Z`; DEV backup: `/data/backups/lmsv2-dev-llm-gateway-only-20261207T064727Z`; gateway policy backup
 `~/litellm/policy-backups/tasks-20261207T063731Z.json`. PROD backup (gateway move):
 `/data/backups/lmsv2-prod-llm-gateway-v2-20261207T060531Z` on the LMS VM.
+
+## Reading read-aloud skips link lists (since 2026-12-14)
+
+The course reading's Listen player (`student-lms/ListenButton`, text from `ReadingText.speakable` then
+`linkify.withoutUrls`) leaves out list items that are links ("- MCA Services — https://…", "1. [SEBI](https://…)") and a
+links heading ("Quick links", "Useful links", "Links", "References", "Further reading", "Useful/Helpful resources",
+with or without `#`/bold/colon). A bare "Resources" heading is still read. Prose that mentions a link is read minus the
+address (unchanged since 2026-11-23). Before, a "Quick links" block was spoken as a run of site names and dashes.
+lmsv2 DEV `729d89c7c` / UAT `043248662`; PROD pending. LMS v1 (bankingjobreadiness) has the same code and is not
+changed (src/student-lms hold).
+

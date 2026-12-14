@@ -166,6 +166,8 @@ Backend for corporate-react-v2 db19326 / 07eeaf6 / 0dc9d88. corporate-node DEV `
 
 ## Pay: CTC on conversion is optional for Internship + PPO (since 2026-11-27, DEV + UAT)
 
+- **CTC above the API ceiling is caught on Compensation** (since 2026-12-14, corporate-react-v2 DEV `52f2897e` / UAT `e4dce843`; PROD pending). corporate-node caps `min/maxCompensation` at ₹100 crore (`vNumber({ max: 1e9 })` rupees). The wizard (`detailsErrors`, `MAX_COMPENSATION_RUPEES`) now raises it on the CTC field — Annual: "That's N lakh a year. LPA is lakhs per annum (e.g. 18 for ₹18 lakh); for a monthly figure like ₹18,000, pick Monthly"; Monthly / stipend: "above ₹100 crore a month". Before, e.g. 18000 typed with Annual (LPA) passed Compensation and the save failed later on the application-form step as a bare "Some fields are not valid".
+
 - **Which types need what.** Internship and Apprenticeship take only a monthly stipend (or **Unpaid**) and have no CTC field. Internship + PPO takes the stipend plus the **CTC on conversion**, which is now tagged *optional* and can be left blank. Many companies set it only at conversion. If it's partly filled, it is still checked (a range needs its max, and max ≥ min). Full-time and the other salaried types still require a CTC. The backend never required it.
 - **Blank = 0, and 0 is never shown.** A blank conversion CTC is saved as `min/max_compensation = 0`. `formatCtc` returns nothing for a 0 band, so the wizard's role preview shows only the stipend (no "0 LPA on conversion"). The invite email's *Compensation* line falls back to the stipend. The roles list and role details already showed "—", because corporate-node's `formatCtc` returns `ctc: null` for 0/0.
 - **Student app (student-react v1).** For an `INTERNSHIP_PPO` / `INTERNSHIP+PPO` role with 0/0 pay, the job list no longer shows "No Stipend", and the job page no longer shows "Annually ₹ 0 (Fixed)". Both hide the pay line. The job page also hides it for any role with 0/0 pay unless `stipend === false`.
@@ -183,7 +185,7 @@ The role wizard's *Educational qualifications* dropdown offers 10th, 12th, **Dip
 
 corporate-node DEV `c6ab73ed..bf1278ce`, UAT `4b20e2ed` (7 cherry-picks); corporate-react-v2 DEV `29bc8e1..4c380ae`, UAT `6fbf739` (12); assessment-react-v2 DEV `4c2297f`, UAT `5c36955`. PROD pending.
 
-- **Create role search** (`components/ui/degreeTreeSelection.filterGroups`, also the applicants' degree filter): a query naming a degree (short form in full, or its whole name / the start of it) plus a department or specialisation finds it under that degree, either order ("MBA marketing", "btech cse with ai", "M.A communication & journalism"). Filler words (and, &, of, in, with) are ignored, typed words match in order, initials match per department / specialisation part, a degree named outright beats one named by the start of its name, and a query that is a degree's whole name isn't split. Checked on the live master: every degree × department (DEV 998, UAT 1,117) and specialisation (DEV 2,641, UAT 2,663) in 6–8 phrasings, 100%.
+- **Create role search** (`components/ui/degreeTreeSelection.filterGroups`, also the applicants' degree filter): a query naming a degree (short form in full, or its whole name / the start of it) plus a department or specialisation finds it under that degree, either order ("MBA marketing", "btech cse with ai", "M.A communication & journalism"). Filler words (and, &, of, in, with) are ignored, typed words match in order, initials match per department / specialisation part, a degree named outright beats one named by the start of its name, and a query that is a degree's whole name isn't split. Checked on the live master: every degree × department (DEV 998, UAT 1,117) and specialisation (DEV 2,641, UAT 2,663) in 6–8 phrasings, 100%. **A degree named outright on its own** ("mba", "bcom") **holds other degrees to options containing the typed text as a phrase** (since 2026-12-14, corporate-react-v2 DEV `9518b5ab` / UAT `707abc39`; PROD pending): before, "mba" also kept any department whose words start M…B…A (initials) in other degrees, so PROD showed Doctor of Philosophy for an MBA search.
 - **Create role**: the close (×) works in the Quick Evaluation flow (its branch now renders the leave dialog); a `?resume=` for a role floated since offers "Create a new role" (full page load) and "Open this role".
 - **Manage role**: a floated role's read-only JD has Show more / less (`LockedJobDescription`, rich text kept).
 - **Roles list**: Duration shows the role's start date → end date (`toListItem` returns `startDate`; publish date only without one).
@@ -1007,6 +1009,14 @@ Design port (corporate-react-v2 `4c4d472` + `18dbf3f`, Abhimanyu) plus the backe
   removed is due on the next pass. Only rows still `scheduled` are touched (`roundsRepository.retimeScheduledDispatch`),
   so a link already sent is never re-sent. Before, an edit left waiting links on the old time (PROD 2026-12-03:
   queued for 21:00, start changed to next day 10:08, link still went at 21:00).
+  **Candidates are told the opening time at once** (since 2026-12-14, corporate-node DEV `d72b4c82` / UAT `a7fb2625`;
+  PROD pending): when a row is written `scheduled`, `evaluation/scheduledNotice.sendScheduledNotices` emails each
+  candidate "Upcoming assessment: <stage> — <role> at <company>" with the IST opening time ("we will email you the link
+  then"); a re-time that moves the start to a new future time sends "New start time: …" only to rows actually re-timed
+  (none when the start is now past/removed — the link itself goes on the next pass). PluginLive sender shown as the
+  company (`fromName`), user-management `/notification/bulkEmail` in chunks of 100, best effort (a mail failure is
+  logged, never fails the move). Email only, no WhatsApp, no link in it. Before, the first mail was the link at the
+  start time, so a future start left candidates hearing nothing.
 - Commits: corporate-node DEV `68c4f36f` / UAT `81f7a284`; corporate-react-v2 DEV `e3d16eb` / UAT `53d64f4`,
   `40edc78`, `46f9615`.
 

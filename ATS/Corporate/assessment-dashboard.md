@@ -962,6 +962,12 @@ seeded from the closed window must be moved before Reopen enables ("Choose a
 start date from today onwards."). corporate-react-v2 ee5441a (UAT d1c28e6).
 The end-in-future check (2eff07a) is unchanged.
 
+**The start is not capped by the end** (since 2026-12-14, corporate-react-v2 DEV `d7a3d413` / UAT `784f2bd8`; PROD
+pending). The shared `AssessmentWindowFields` start picker had `max = end`; Reopen seeds the old, already-past end, so
+every new start date was greyed out until the end was cleared by hand. The start now has only `min`; a start after the
+end clears the end (`assessmentWindowStart.withStart`) so the end picker (min = start) asks again. Same field in the
+Manage drawer, Validity overrun dialog and the role wizard.
+
 ### Mix & Match score and fitness, compact transcript (DEV + UAT, 2026-10-16)
 
 - Each Role-Based and AI Interview part (including Complete AI Interview) shows
