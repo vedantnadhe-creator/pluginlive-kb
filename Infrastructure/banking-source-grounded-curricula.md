@@ -6,8 +6,9 @@ tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 # LMS v1 — Source-grounded trainer curricula
 
 **Status:** source-grounded authoring and the clarified menu wiring are live on **UAT and PROD** as
-**V1.1.141**. UAT commit: `82e01eee7`; PROD release commit/tag: `d3d81902b` / `v1.1.141`.
-They include `744456384` (`feat(lms): add source-grounded course authoring`).
+**V1.1.141**. UAT also has the Foreign Language routing correction as **V1.1.142**, commit `5f7a29e2d`;
+the matching PROD promotion is pending. The source-grounded work includes `744456384`
+(`feat(lms): add source-grounded course authoring`).
 
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
@@ -23,6 +24,14 @@ map is the learner interface.
 - Raw files added through **Module Content Builder** remain reference material in their original module. They are not
   silently converted into a candidate course or sent to AI; a trainer/admin must use the course builder, review,
   publish and assign the derivative deliberately.
+
+### Foreign Language boundary (UAT V1.1.142; PROD pending)
+
+An individual or demo foreign-language offering is identified by its linked `course_offerings.code`
+(`PL-PRACTICE-*` or `PL-DEMO-LANG-*`). It is returned only through the Foreign Language Practice course path,
+not through **Trainer Curriculum**. Both `my_assigned_curricula()` and
+`my_trainer_curriculum_content_v1()` enforce the same exclusion server-side, so a language course cannot appear
+twice merely because it also has a trainer-curriculum record. Other trainer/admin assignments are unaffected.
 
 ## Staff flow
 
