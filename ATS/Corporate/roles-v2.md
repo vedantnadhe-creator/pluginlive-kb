@@ -917,7 +917,42 @@ error still fails the move. `AdminNodeError` carries `.status`. Remove the 404 b
 route with attempt-integrity. corporate-node DEV `082b01b0` / UAT `8967bbac`; PROD branch `release-v1.43-hotfix-7`
 (`f4a7ec61`, local, not pushed).
 
-## Campus invite emails go out from the recruiter's own Gmail (since 2026-11-27, DEV + UAT; PROD pending)
+## Campus invite sender: PluginLive email for corporate users, own Gmail only for PluginLive users (since 2026-12-14, DEV + UAT; PROD pending)
+
+Replaces the Gmail-only rule below for who sends. Every v2 campus mail (Publish, Manage institutes › Invite / Add new
+institute, Send reminder) now picks its sender **on the server** (`helpers/roleInviteEmail.resolveFromAccount`):
+
+- **Normal corporate user** → always the **PluginLive account**: user-management `POST /notification/bulkEmail?wait=true`
+  → Mail-Server, From address `EMAIL_SENDER` (`mandate@pluginlive.com` on DEV + UAT), From name `<First Last> (<Company>)`,
+  Reply-To the recruiter. No Gmail needed. Whatever the client sends (`fromAccount: "own"` included) is ignored.
+- **PluginLive user** (auth profile has `pluginlive_id` or an `@pluginlive.com` email, `helpers/pluginLiveUser`) →
+  their own Gmail by default (the old path below, `GMAIL_NOT_CONNECTED` still applies), or PluginLive when they pick it.
+- Choice: `inviteTemplate.fromAccount = "own" | "pluginlive"` (stored on `job_roles.invite_email_template`, used by Publish
+  and invites; any other value → 422 / dropped); a reminder takes `body.fromAccount`, else the template's. Saving a
+  reviewed template without `fromAccount` resets it to the default.
+- `?wait=true` (user-management `sendBulkEmailNotifications`) waits for the mail server: 200 `{sent, failed}`, **502**
+  when nothing was accepted, **422 "Recipient suppressed …"** when the provider refused every mail as an earlier bounce
+  or complaint. Without `?wait` the endpoint stays fire-and-forget for its other callers (student-node,
+  corporate-node-v2, old_std_node). A refused PluginLive send throws, so the campus is not marked emailed.
+
+**Manage Invites "Invalid email" (`status: "bounced"`).** New column `corporate.job_role_institute_map.email_bounced_at`
+(DB-Scripts `Corporate ATS v2 Roles Integration/20261214T144925Z__roles_v2_invite_email_bounced_at.sql`; DEV + UAT
+applied, PROD pending — run before the corporate-node release, Prisma selects it). Set when an invite / publish /
+reminder mail gets the 422 above (`RecipientSuppressedError`, `RoleInstitutesV2.setEmailBounced`); cleared by the next
+successful send. `toInvite` returns `bounced` only for a still-pending (`invited`) campus. A refused reminder answers
+422 `{ bounced: true }`. Limits: only OCI suppression-list refusals on the PluginLive path, and only when every
+recipient (CC included) is refused; a first-time bad address is accepted and bounces later unseen (Mail-Server has no
+async bounce feed); own-Gmail sends are never marked.
+
+**Invite rows carry `state`** (`ic.state`, Manage Invites State filter / "State · Tier · City").
+
+Frontend: the From choice cards (DESIGN `InviteTemplateModal.tsx`, `feature/unified-ai-interview-rounds`) are **not on
+DEV/UAT yet** — until then PluginLive users always send from their own Gmail and the modal's "connect Gmail" warning
+still shows for everyone. Code: corporate-node DEV `6b77c962` + `9cb329e5` / UAT `bac5b361` + `7249568b`;
+user-management-node DEV `41a69dd` + `0eed0d4` / UAT `d41713b` + `69f0f3d`. Tests `test/roleInviteSender.spec.js`,
+`test/handlers/bulkEmailWait.spec.js`.
+
+## Campus invite emails go out from the recruiter's own Gmail (2026-11-27 – 2026-12-14; now only for PluginLive users, see above)
 
 As v1 Role Links' "Send Email": every v2 campus mail — invites on Publish (campuses picked in the wizard), Manage
 institutes › Invite / Add new institute, and Send reminder — is sent from the signed-in recruiter's Gmail, not from
