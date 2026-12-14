@@ -173,8 +173,9 @@ grain:
   that showed Live up to 11h early while the detail page said Upcoming. Fixed
   in Development `5b02516` / UAT `522ee62`.)
   institute-node Development `81f4c77` / UAT `d85866b` (DEV + UAT, PROD
-  pending). The TPO Dashboard cockpit still lists only open assessments, by
-  design.
+  pending). The TPO Dashboard cockpit also lists not-yet-open sends since
+  2026-12-14 (see "TPO Dashboard: new floats appear without a refresh");
+  their Sent/Taken stay 0 until the window opens.
 - **Taken** is the subset of those Sent rows whose `attempted` flag is true or
   whose status is `INPROGRESS`, `DROPOUT`, or `COMPLETED`.
 - Rates are always `Taken / Sent`; numerator and denominator therefore use the
@@ -631,6 +632,55 @@ Development-only Schedules column layout fixes (`2519f92`, `b6bb95d`, `3d6aa48`)
   - The "Overall Performance" card is now **Performance** and shows the difficulty-based score, not the progress score.
 - **Analytics drawer:** student names link to the student's report page.
 - **Dashboard Active schedules:** in "Recently sent" mode, recurring rows show "Next Scheduled on: <date>".
+
+## TPO Dashboard: new floats appear without a refresh (2026-12-14, DEV + UAT; PROD pending)
+
+**Symptom (before):** after a TPO floated an assessment, it was missing from the
+Dashboard's *Active Assessment Schedules* panel (and the *Active assessments*
+KPI) until the page was reloaded. A float dated for a later day never appeared
+until its start date, even after a reload.
+
+**Cause:** floating is asynchronous. admin-node `assignMixMatchAssessment` saves
+the maps and replies "assignment **queued**"; the assignment worker writes
+`assessment_assigned_students` afterwards (DEV: median 1 s, p90 45 s). Both
+cockpit queries in institute-node `models/DashboardV2.js` (`getAssessmentBlocks`
+active rows and `getSummary` groups) ended with `HAVING assigned > 0` (the
+orphan-diagnosis guard), and `studs` only counts maps whose window has opened.
+The page fetches once on mount and never polled, so an empty first read stuck.
+
+**Now:**
+- `pendingGroupCtes(cohort)` adds `roster` (groups with any non-ERRORED student,
+  whatever the start time) and `sending` (map ids from
+  `assessment.assessment_assignment_jobs` for this institute, `entity_type =
+  'college'`, state not in `completed|completed_with_errors|failed`, created in
+  the last 24 h; ignored while a cohort filter is on). The HAVING keeps a group
+  that has counted students **or** a roster **or** an unfinished job, so empty
+  orphan-diagnosis placeholders are still dropped.
+- Each active row carries `sending: boolean` = its assignment job is still
+  running (counts may still be climbing).
+- institute-react-v2 Dashboard: a row with 0 sent shows **"Sending invites…"**
+  while `sending`, otherwise **"Not started yet"** (future window). While any
+  row is `sending`, `DashboardView` re-fetches the assessment and summary blocks
+  every 5 s (`refreshKey`), stopping when no row is sending.
+- Existing rows, counts and KPIs are unchanged (old vs new compared on 6 DEV
+  and 6 UAT institutes; only additions and tie-order differ). A future-start
+  float now counts in *Active assessments*, matching Manage Assessments.
+
+**Commits:** institute-node Development `cae525a` + `d975dfd`, UAT `220c34a` +
+`02450e4`; institute-react-v2 Development `b980446` + `f997793`, UAT `41357a6` +
+`ec3298c` (cherry-picked: both repos have held `[attempt-integrity]` commits on
+Development). Test kit: `~/wt/dash-refresh` (`api-sending.mjs`, `sending.mjs`,
+`TYPE=aptitude` for entities without Behaviour; spec
+`test/dashboardPendingGroups.spec.js`).
+
+**Gotcha (DEV, found 2026-12-14):** a `zz-release.conf` drop-in left from a
+one-off 2026-11-12 release pinned DEV `institute-react-v2.service` to
+`~/releases/institute-react-v2/DEV-a9cbd5609a3e-20261112T120818`, so every DEV
+`auto_deploy.sh institute-react-v2` since then built code that was never served.
+It was moved to `~/releases/institute-react-v2/zz-release.conf.disabled-20261214`;
+DEV now serves `~/frontend/institute-react-v2` (Development) again. After a v2
+deploy, check `readlink /proc/$(systemctl show -p MainPID --value
+institute-react-v2)/cwd`.
 
 ## Create assessment in the TPO portal (2026-10-08, DEV + UAT; PROD pending)
 
