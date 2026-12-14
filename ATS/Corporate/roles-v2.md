@@ -441,6 +441,17 @@ What a company can use is the live `assessment.subscribed_corporates` rows (Role
 - Add new institute (`POST …/institutes/new`): city and contact phone are optional (a given phone must match `PHONE_RE`); institute-node accepts empty strings.
 - Add new institute creates the college **active** (`institute.institutes.status = 1`; was 0 = shown "InActive" in admin) via institute-node `/institutes/crud/studentcollege` (since 2026-12-14). That route reuses an existing college with the same name (case-insensitive) + city as-is, so an existing inactive one stays inactive. corporate-node DEV 1df113bf / UAT d6021a4c; PROD pending.
 
+## Manage institutes: TPO to master only for PluginLive users (2026-12-14)
+
+Who adds an institute or a missing TPO in Manage institutes decides where the TPO is stored. **PluginLive user** = the caller's auth-service profile (`GET /user/:id` for the JWT `_id`, never the JWT itself) has a `pluginlive_id` (a check-in) or an `@pluginlive.com` email (`corporate-node helpers/pluginLiveUser.js`). A failed profile lookup answers 500 and creates nothing.
+
+- **Add new institute** (`POST …/institutes/new`): the college is created **active** (status 1) for everyone. PluginLive user → the TPO is written as the campus's master contact (`contact_person` / `contact_email` / `contact_number`, role `TPO`). Corporate user → the master contact fields are sent as empty strings (not omitted: the `studentcollege` schema would default them to `xyz@gmail.com`, which invite emails would then reach), and the TPO is kept only under that corporate (`institute.corporate_institute_details.poc_details` + `corporate.campus_placement_contacts`). The campus still appears in that corporate's directory search through its mapped TPO; other corporates don't see it (not onboarded, no master email).
+- **Add missing TPO** (`POST /corporates/:id/institutes/v2/:campusId/contacts`): always saved under the corporate. A PluginLive user also fills the master contact.
+- Master writes go through institute-node `PUT /institutes/instituteCampus/:id/tpoContact` `{ name, email, phone? }` → `{ updated }`. It is **fill-only**: it writes only where the master `contact_email` is blank or the `@plugin.com` placeholder, never overwrites a real contact, and refreshes the campus in Elasticsearch. When an existing college is matched by name + city, a PluginLive user's TPO fills it the same way.
+- Both responses carry `savedTo: "master" | "corporate"` (not shown in the UI yet).
+- Deploy institute-node before corporate-node (the PluginLive path calls the new route).
+- institute-node DEV 1e0cd8b / UAT 9b1be5e; corporate-node DEV 96b5aed6 / UAT 0674071b; test `test/instituteMasterByPluginLive.spec.js`. PROD pending.
+
 ## Role assessments stay off the Assessments surfaces (2026-11-16)
 
 `NOT_ROLE_EVALUATION` (`helpers/corporateAssessmentSql.js`; Assessments list, candidate view, dashboard, calendar) now excludes every id in `ROLE_EVALUATION_IDS`: `workflow_stages.assessment_corporate_map_id`, `config.mixMatch.groupId` + `parts[].mapId`, older per-part `config.assessments[].settings.assessmentCorporateMapId`, and each dispatch row's `external_ref` (`assessmentCorporateMapId`, `mixMatchGroupId`, `parts[].mapId`). Before, a Multiple Assessments (Mix & Match) round and a round's re-built assessment showed on the corporate Assessments page (UAT: "AR caller (experience) — Operations Technical Round"). One uncorrelated array per query, nulls dropped; ~20 ms over 1,471 UAT maps. corporate-node DEV be660d78, UAT 2ba03fee.
