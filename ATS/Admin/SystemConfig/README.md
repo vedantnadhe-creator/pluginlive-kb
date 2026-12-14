@@ -52,6 +52,18 @@ See [../../ElasticSearch/Sync/README.md](../../ElasticSearch/Sync/README.md) for
 
 ---
 
+## Add College — required fields and side effects
+
+Admin → System Config → Institute Settings → College → **Add College** posts to institute-node `POST /institutes/crud/college` (`app/schemas/instituteMaster.js` → `createInstituteSchema`).
+
+- **Required by the API:** `institute.name`, `tier`, `ranking`, `universityId`; campus `campusName`, `campusLocation`, `contactPerson`, `contactPersonRole`, `contactNumber`, `contactEmail` (valid email), `state`. `postalCode` (Zipcode) is NOT NULL in the DB, so the form must send it.
+- **Optional:** Secondary College Number and Secondary Email ID. Their DB columns are NOT NULL, so the schema defaults them to `""`; a blank secondary email is accepted (`anyOf: [format email, maxLength 0]`), on create and on update (`PUT /institutes/crud/college/:campusId`). A non-blank secondary email must still be valid.
+- Until 2026-12-14 both secondary fields were `required` in the API although the form marks them optional, so saving without them failed with `400 body/instituteCampus must have required property 'secondaryContactNumber'` (fix: institute-node Development `7119f7d`, UAT `50fb3ac`; PROD pending).
+- **No email is sent** when a college is created. The handler creates the institute + campus + an empty `instituteSubscription` (accessLevel 0), indexes it in Elasticsearch, writes an `INSTITUTE_CREATED` audit entry (portal ADMIN), and the drawer then maps any crawled courses. The contact emails are stored only.
+- Duplicate check: same institute name (case-insensitive) in the same city → `400 Institute is already exist`.
+
+---
+
 ## Key Features
 
 - **Multi-category settings:** General, Corporate, Institute, Permission, Location, Billing
