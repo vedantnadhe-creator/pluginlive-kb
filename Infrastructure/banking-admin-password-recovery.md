@@ -1,5 +1,17 @@
 # Banking LMS admin sign-in and password recovery
 
+## Trainer-managed candidate password reset — UAT V1.1.143 (2026-12-14)
+
+The Trainer Portal's **Manage Candidates → Reset Password** action is now permitted for a real `trainer` account, but only for a candidate that the server independently verifies is in that trainer's roster. The browser's selected row is never treated as authorization.
+
+- The trainer must have both the `trainer` login role and a `trainers` row.
+- The candidate must be linked by one of the established roster paths: directly onboarded by that trainer (legacy trainer-row or Auth-user reference), explicitly present in `trainer_students`, or assigned to the trainer's mapped institute.
+- Trainers cannot reset a staff account even if it also has a student record. They cannot call `list`, status changes, role changes, or any other `admin-user-actions` operation; those remain admin-only.
+- Successful trainer resets use the same 8-character uppercase/lowercase/number/symbol policy as admin resets. The trainer input is a password field rather than visible text. The audit action is `trainer_reset_candidate_password` with `authorization_scope: trainer_roster`; admin resets retain `admin_reset_user_password`.
+- The optional recovery email now accurately says that a member of the learning team reset the password. Passwords, reset tokens and sessions are not logged.
+
+UAT source is [`649bea39d`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/649bea39d362e6dc69243a5e3bf29ed42f30748f), deployed from snapshot `~/banking-sb/snapshots/20261214T101340Z` as bundle `index-BRx5Q-N1.js`. No database schema/data migration was required. A live disposable-account test passed direct-onboarding, explicit-map and same-institute resets; rejected an unrelated candidate, a staff account and a non-reset admin action; verified three audit records and removed every temporary row and Auth identity. Production promotion is pending at the time of this UAT record.
+
 ## Current behavior
 
 On UAT and PROD, `/login` offers Candidate, Trainer / Institute and Admin. Administrators can go directly to `/login/admin`. Signed-out trainer and institute links open the staff sign-in page and retain the requested destination. An institute administrator can reach the institute workspace with an active institute role and profile even when the account has no trainer roster row.
