@@ -1,6 +1,6 @@
 # Banking LMS admin sign-in and password recovery
 
-## Trainer-managed candidate password reset — UAT V1.1.143 (2026-12-14)
+## Trainer-managed candidate password reset — UAT and PROD V1.1.143 (2026-12-14)
 
 The Trainer Portal's **Manage Candidates → Reset Password** action is now permitted for a real `trainer` account, but only for a candidate that the server independently verifies is in that trainer's roster. The browser's selected row is never treated as authorization.
 
@@ -10,7 +10,7 @@ The Trainer Portal's **Manage Candidates → Reset Password** action is now perm
 - Successful trainer resets use the same 8-character uppercase/lowercase/number/symbol policy as admin resets. The trainer input is a password field rather than visible text. The audit action is `trainer_reset_candidate_password` with `authorization_scope: trainer_roster`; admin resets retain `admin_reset_user_password`.
 - The optional recovery email now accurately says that a member of the learning team reset the password. Passwords, reset tokens and sessions are not logged.
 
-UAT source is [`649bea39d`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/649bea39d362e6dc69243a5e3bf29ed42f30748f), deployed from snapshot `~/banking-sb/snapshots/20261214T101340Z` as bundle `index-BRx5Q-N1.js`. No database schema/data migration was required. A live disposable-account test passed direct-onboarding, explicit-map and same-institute resets; rejected an unrelated candidate, a staff account and a non-reset admin action; verified three audit records and removed every temporary row and Auth identity. Production promotion is pending at the time of this UAT record.
+UAT source is [`649bea39d`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/649bea39d362e6dc69243a5e3bf29ed42f30748f), deployed from snapshot `~/banking-sb/snapshots/20261214T101340Z` as bundle `index-BRx5Q-N1.js`. PROD is [`e288e7830`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/e288e783030414be7c547af7a9b05052edc83cb9), tag [`v1.1.143`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.143), bundle `index-DpaCftGS.js`, with rollback snapshot `/data/backups/prod-v1143-20261214T103047Z`. No database schema/data migration was required. On each environment, a live disposable-account test passed direct-onboarding, explicit-map and same-institute resets; rejected an unrelated candidate, a staff account and a non-reset admin action; verified three audit records and removed every temporary row and Auth identity.
 
 ## Current behavior
 
