@@ -232,7 +232,7 @@ negative.
 | Capture backlog (unresolved) | 0 | 0 | — |
 | Code deployed | yes | yes | no |
 | `APPLIED_SNAPSHOT_READS` | **true** | **true** | unset |
-| `APPLIED_SNAPSHOT_PAYLOAD_CAPTURE` | true (`.env.dev`) | **true** | unset |
+| `APPLIED_SNAPSHOT_PAYLOAD_CAPTURE` | true in `.env.dev` (not deployed 2026-12-14) | **true** | **true since 2026-12-14** |
 | Applied rows to backfill | done | done | **63,347** |
 
 DEV and UAT are both fully deployed with reads enabled. UAT backfill wrote 13,012
@@ -495,6 +495,24 @@ Gender by the ATS form-answer fallback (`ATS/Corporate/roles-v2.md`), not for Ag
 Flag state on 2026-11-17: `APPLIED_SNAPSHOT_READS=true` on DEV + UAT (both services); `APPLIED_SNAPSHOT_PAYLOAD_CAPTURE`
 **true on UAT, unset on DEV** (so DEV still freezes the live profile for existing students). UAT snapshots: 910 apply /
 13,012 backfill / 610 payload, 0 applied rows missing; DEV 109 / 596 / 1 recovered, 0 missing.
+
+### PROD payload capture ON (2026-12-14)
+
+Symptom: Roles v2 drawer on PROD showed raw form answers (`be`, `cse`, `demo college`) for a candidate who already had an
+account, although normalization had matched them (`candidate_job_details.normalized_data`: Bachelor Of Engineering,
+Computer Science Engineering, Demo College). Cause: PROD student-node never had `APPLIED_SNAPSHOT_PAYLOAD_CAPTURE`, so for
+an existing student create-full answered "Student already exists. Job role mapping created successfully." and the trigger
+froze the old profile (`capture_source = 'apply'`); corporate-node reads snapshots (`APPLIED_SNAPSHOT_READS=true`), so the
+drawer fell back to raw answers. PROD before the switch: 24,885 existing-student normalization applications since
+2025-09-24, 23 with no UG degree in the snapshot, 89 with a different one.
+
+Fix: `v2_release.py env-set student-node APPLIED_SNAPSHOT_PAYLOAD_CAPTURE=true --yes` (Vault `pl-v2-svc-student-node` v12 +
+`pl-v2-svc-student-node-worker`, backup `~/pl-v2-setup/vault-backup-20261214T060924Z-agent-student-node`), rollout of 2 pods + worker
+recreated. Gotcha: env-set's in-pod check reports `<unset>` because the value lives in the mounted `/app/.env`, which
+`app/config/index.js` loads with dotenv after start; verify with
+`node -e 'require("dotenv").config(); console.log(require("./app/helpers/payloadSnapshot").isPayloadCaptureEnabled())'`.
+Only new applications are affected; already-frozen rows need a separate refresh. Proof of a live capture: a
+`role_application_student` row with `capture_source = 'payload'`.
 
 ## Two defects found during UAT validation (2026-08-11)
 
