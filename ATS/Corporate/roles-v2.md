@@ -859,8 +859,21 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   and 67 applied snapshots with invalid DOBs; UAT: 0. Needs Postgres 16+ (DEV 17, UAT 16.14, PROD 16.15).
 - `institute_location` falls back to the current course's `city, state` when the candidate has no campus link
   (form/bulk candidates); normalization now stamps that from the matched campus.
-- The Skills filter (`s.skill_ids` names) only matches once normalization/create-full fill `skill_ids` (see
-  `Infrastructure/form-data-normalization.md`, 2026-11-25); applicants normalized before that have none.
+- **Skills filter** (since 2026-12-15, DEV + UAT; PROD pending — ISS-mwfue08w395687): an applicant's skills =
+  profile `s.skill_ids` names **∪** `job_role_student_map.ai_match_score.skills_found` (the role's own skills the AI
+  resume match found in the CV / profile / form answers). Profile skills alone were almost always empty (UAT: ~5% of
+  applicants since Nov; role 0b9c6f58 had 0/10), so every option showed 0. Flow: `aiMatchHandler.evaluateCandidate`
+  sends the role's skill names (`roleSkillNames`) as `skills` to fastapi `/resume-match/evaluate`; the same LLM call
+  returns `skills_found`, filtered server-side to the role's names in the role's spelling (`pick_role_skills`); it is
+  stored in `ai_match_score`, and `RoleApplicantsV2.baseCte` unions it into `skills`, so the list, the filter clause,
+  the option counts and the drawer all see it. **Only candidates scored after the deploy** have `skills_found`; older
+  ones need a re-score (paid AI call; worker skips anyone whose `ai_match_score` is set). Profile skills still come
+  from normalization/create-full (`Infrastructure/form-data-normalization.md`, 2026-11-25). When every count is 0 the
+  pane shows "No candidate shows this role's skills yet…" instead of greyed zeros (corporate-react-v2
+  `RoleCandidateFilters.tsx`). Commits: fastapi DEV 68cec95 / UAT f96fa54; corporate-node DEV da594a18 / UAT 436de6bf;
+  corporate-react-v2 DEV 1cfa1e1b / UAT 22bc9c44. Deploy the engine with or before corporate-node (an old engine
+  ignores `skills`). Verified by API 2026-12-15: UAT role 0b9c6f58, re-scored candidate c1627848 → 8 role skills,
+  `?skills=BRDs` → 1, `?skills=Data lineage` → 0.
 
 
 ## 2026-11-26 fixes: stage names, JD headings (DEV + UAT; PROD pending)
