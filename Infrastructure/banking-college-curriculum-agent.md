@@ -11,7 +11,7 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
-## Syllabus study guides for college learners (UAT, 15 December 2026)
+## Syllabus study guides for college learners (UAT and PROD, 15 December 2026)
 
 In **Academic Curriculum**, an enrolled student can select **Open study guide** beside a topic in a validated syllabus while the faculty lesson is pending. The same guide opens from the topic’s expanded **Lessons** index or search. **Next topic** follows the syllabus order across units. When the college publishes a mapped faculty lesson, the same topic opens that lesson. [Business Statistics on UAT](https://banking.uat.pluginlive.com/academic-curriculum?browse=9d301772-a59c-452f-8e81-1584fd1a7d5d)
 
@@ -20,6 +20,10 @@ The guide is labelled **Robo Faculty study guide · AI practice**. Read puts the
 The `study_guide` action in `robo-faculty` checks student membership, the course’s language entitlement where applicable, syllabus validation and the exact unit/topic before serving a cached guide. The first request for a topic uses the learner’s AI allowance and an independent accuracy check. A failed check can request one revision. The content bank stores successful guides by offering and syllabus content, and translations by the exact guide text and language. New faculty lesson preparation also requests worked examples and cases when supported by the cited source. [UAT release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/36c9b08bab1404c9e119dae3082e71c2ad7331bd)
 
 The live UAT check used an enrolled college student at desktop and phone widths (1366 and 360 px). All 45 Business Statistics topics showed **Open study guide**. The **Types of variables** guide opened in Read and Board at both widths with no horizontal overflow or page errors. The selector offered 15 languages. On desktop, Hindi text and narration loaded, and playback speed, pause and resume worked. Opening a published faculty lesson in a second subject used the faculty material. All 211 focused automated tests passed. The UAT entry bundle was `index-BEvevs_J.js` and the pre-release snapshot was `20261215T095444Z`.
+
+PROD release **v1.1.145** serves `bc9682b0a` on `release/prod-v1.1`. The release includes the same study-guide changes tested on UAT, built on the LMS v1 production server. The live entry bundle is `index-CZhRho4i.js`. The recovery snapshot at `/data/backups/prod-v1145-20261215T142926Z` contains the database dump, previous frontend, affected application source and edge functions. [Business Statistics on PROD](https://lms.pluginlive.com/academic-curriculum?browse=9d301772-a59c-452f-8e81-1584fd1a7d5d) · [GitHub release tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.145)
+
+On PROD, an enrolled test student saw the guide action on all 45 Business Statistics topics. The **Types of variables** guide displayed all four sections in Read and opened in Board at 1366 and 360 px. The 15-language selector, Hindi translation and Hindi playback with speed, pause and resume were checked. The topic completion count held steady and the browser recorded no page errors or failed requests on either screen size. In a second class, the **types of research** topic opened the published faculty lesson directly on a phone. Both temporary students and their class memberships were removed. All 214 focused tests passed on the production release branch.
 
 ## College subject cards, lessons and multilingual voice (LMS v1 UAT and PROD, 2026-12-03)
 
