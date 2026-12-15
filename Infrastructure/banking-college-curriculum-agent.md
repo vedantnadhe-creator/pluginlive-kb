@@ -1,6 +1,6 @@
 # Banking LMS — College curriculum agent
 
-The LMS v1 Academic Curriculum is live on UAT at `b96dff7e5` and on PROD at `4e3e3966b`. Learners can restart narration after interrupting playback in Read or Board. The subject-first curriculum originally shipped on UAT in `a6711bd2e` and on PROD in v1.1.80. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.81](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.81)
+LMS v1 learners can restart narration after interrupting playback in Read or Board. This narration fix shipped on UAT at `b96dff7e5` and on PROD at `4e3e3966b`. The subject-first curriculum originally shipped on UAT in `a6711bd2e` and on PROD in v1.1.80. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.81](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.81)
 
 SRM Python's 49 approved topic packages and their files are published in both environments.
 Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `supabase/functions/_shared/curriculum-agent-checks.ts`,
@@ -10,6 +10,16 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 **Quality controls** (source provenance, duplicate check, evidence-checked lessons, HOD maker-checker; see the section below) are
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
+
+## Syllabus study guides for college learners (UAT, 15 December 2026)
+
+In **Academic Curriculum**, an enrolled student can select **Open study guide** beside a topic in a validated syllabus while the faculty lesson is pending. The same guide opens from the topic’s expanded **Lessons** index or search. **Next topic** follows the syllabus order across units. When the college publishes a mapped faculty lesson, the same topic opens that lesson. [Business Statistics on UAT](https://banking.uat.pluginlive.com/academic-curriculum?browse=9d301772-a59c-452f-8e81-1584fd1a7d5d)
+
+The guide is labelled **Robo Faculty study guide · AI practice**. Read puts the explanation, worked example, illustrative case and key takeaways on one page. Board highlights the teaching points. The voice player reads the complete guide and supports pause, resume and playback speed. **Lesson and voice language** offers Indian English and 14 Indian languages. Reading a guide is ungraded practice. The published faculty lesson and its assessment govern academic progress.
+
+The `study_guide` action in `robo-faculty` checks student membership, the course’s language entitlement where applicable, syllabus validation and the exact unit/topic before serving a cached guide. The first request for a topic uses the learner’s AI allowance and an independent accuracy check. A failed check can request one revision. The content bank stores successful guides by offering and syllabus content, and translations by the exact guide text and language. New faculty lesson preparation also requests worked examples and cases when supported by the cited source. [UAT release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/36c9b08bab1404c9e119dae3082e71c2ad7331bd)
+
+The live UAT check used an enrolled college student at desktop and phone widths (1366 and 360 px). All 45 Business Statistics topics showed **Open study guide**. The **Types of variables** guide opened in Read and Board at both widths with no horizontal overflow or page errors. The selector offered 15 languages. On desktop, Hindi text and narration loaded, and playback speed, pause and resume worked. Opening a published faculty lesson in a second subject used the faculty material. All 211 focused automated tests passed. The UAT entry bundle was `index-BEvevs_J.js` and the pre-release snapshot was `20261215T095444Z`.
 
 ## College subject cards, lessons and multilingual voice (LMS v1 UAT and PROD, 2026-12-03)
 
@@ -142,7 +152,7 @@ PROD got the topic board (`5e536d73d`) plus these two commits only, not Mari's t
     (`?subject&unit&topic[&lesson][&tab=quiz]`; page header hidden). Reading is saved (`record_academic_learning`, null answers)
     when the learner leaves the Learn parts; the quiz is server-scored at the end (answer key never in the browser), then a
     review with correct answers and explanations. PDF, videos and simulation kept. *Open full subject* and Robo class
-    (`tutor=1`) still use `AcademicSubjectReader`; a topic with no approved lesson falls back to the reader.
+    (`tutor=1`) use `AcademicSubjectReader`. On UAT, a validated topic awaiting a faculty lesson opens the syllabus study guide described above. The subject reader displays the readiness message while validation is pending.
   - **Trainer** (`TrainerTopicFlow.tsx`): topic Start / Continue / Review / Practise and the *Next topic* card open the flow
     (`TrainerTopicOutline` `onStart`). Topic content/description + published lessons are the Learn parts, lesson key points the
     Key points step; the topic's practice quiz is scored in the browser and saved to `curriculum_topic_progress`;
@@ -596,7 +606,7 @@ topic are available through the preparation workflow on both environments.
     topics without lessons show their readiness, e.g. Preparation pending). Actions: **Start/Continue/Review**
     (reader at that topic), **Lessons** (inline list, read state, practice score), **Practise** (reader on the
     quiz tab: `?tab=quiz&lesson=`), **Robo class** (reader with Robo Faculty open: `?tutor=1`; hidden while the
-    syllabus is validation-pending). Topics with no lessons offer *Start Robo class* from the approved syllabus.
+    syllabus is validation-pending). UAT also offers **Open study guide** for a validated topic awaiting a faculty lesson. **Robo Faculty** opens the interactive class.
     Component: `src/components/college/AcademicTopicBoard.tsx` (shares the `academic-content` query cache).
   - *Trainer Curriculum* (`TrainerTopicOutline.tsx`) keeps one card per curriculum (files, assessment,
     submission) but its topics are now rows with **Start/Continue/Review** (full content), **Lessons**
