@@ -90,6 +90,16 @@ are not restored. Going back writes `student.*` from form-data-normalization, a 
 that skips student-node side effects; move it to a student-node endpoint before offering it outside
 the test screens. Deleting a student deletes their history. About 2 KB per version, no retention limit.
 
+**Skills are versioned (since 2026-12-15, DEV + UAT; PROD pending).** Snapshots store `student.skill_ids` (always a
+list, so going back restores it, including back to none); the students trigger also watches `skill_ids`
+(DB-Scripts `Talent Search/20261215T092352Z__talent_version_skill_ids.sql`, run **before** the code); an empty list is
+left out of `snapshot_hash`, so students without skills got no blank version. The journey shows the change as field
+`skills` with names, not ids. Versions taken before this have no `skill_ids` and leave skills untouched on restore.
+CV skills added by the AI resume match arrive via student-node `/students/:studentId/skills/detected` and show as
+System with that route. form-data-normalization DEV 0206d1a + 6ae296c, UAT 29dfa25 + 84a5990. `auto_deploy.sh`
+rebuilds only the API container: recreate `datanormalization-talent-worker`, `-worker`, `-export-worker` and `-cron`
+on the new image (same env from `docker inspect`; DEV also mounts student-node `auth_creds.json`).
+
 `changed_by` shows the person, "Form upload", or nothing. Raw SQL writes (admin-node
 `linkStudentCampus`, `assignmentDb`), background jobs and bulk writes that do not name the student
 are not attributed.

@@ -874,6 +874,17 @@ corporate-node `RoleApplicantsV2.baseCte` (Development `40fc530a`, UAT `4077e149
   corporate-react-v2 DEV 1cfa1e1b / UAT 22bc9c44. Deploy the engine with or before corporate-node (an old engine
   ignores `skills`). Verified by API 2026-12-15: UAT role 0b9c6f58, re-scored candidate c1627848 → 8 role skills,
   `?skills=BRDs` → 1, `?skills=Data lineage` → 0.
+- **CV skills also go to the central student record** (since 2026-12-15, DEV + UAT; PROD pending). The same evaluate
+  call returns `cv_skills` (every skill in the CV, max 40). After a score is stored, corporate-node
+  `saveDetectedSkills` sends `cv_skills ∪ skills_found` to student-node `POST /students/:studentId/skills/detected`
+  (system JWT; add-only into `students.skill_ids`, the student's own skills keep their order; names matched to
+  **active** master skills by the `skills_active_name_key_uq` key, unknown names returned, never created; no write when
+  nothing is new). Best effort: a failure is logged, scoring still succeeds. From there Talent Search and the version
+  history pick them up by trigger (`Infrastructure/talent-search.md`). The Roles v2 list keeps reading the applied
+  snapshot + `skills_found`, so a non-role CV skill (e.g. Jira on a BA role) is searchable in Talent Search but is not
+  a filter option there. Commits: student-node DEV 0ccf8307 / UAT 5c6b192e; fastapi DEV 0de85c1 / UAT d773ece;
+  corporate-node DEV 608320df / UAT ff2a8f95. UAT proof 2026-12-15: Jershini c1627848 → 20 skills added, 6 unmatched,
+  talent row 20 skills, version 2, Talent Search "Jira and Power BI" finds her.
 
 
 ## 2026-11-26 fixes: stage names, JD headings (DEV + UAT; PROD pending)
