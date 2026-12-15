@@ -153,7 +153,7 @@ Two things routinely confuse people comparing two candidates' breakdowns.
 **The tier is not a count of criteria met.** It is the model's holistic 0-100
 match score against the stage's own pass bar, with a fixed 20-point medium band
 below it (`fit.ts`). At `passBar: 75` that means **Strong >= 75, Medium 55-74,
-Weak < 55** — so a candidate on 53 lands in Weak two points short of Medium, and
+Weak < 55** (the default screening bar is 80 since 2026-12-15 → Strong >= 80, Medium 60-79) — so a candidate on 53 lands in Weak two points short of Medium, and
 a candidate meeting *more* criteria can still score lower, because unmet
 REQUIRED criteria pull the score down hard while `(preferred)` ones are not
 gates at all.

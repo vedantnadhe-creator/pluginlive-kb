@@ -209,6 +209,54 @@ Rows scored **before** the fix keep their old score until cleared/re-scored
 (e.g. UAT role `6f076f3c…` Process Expert, two "Jershini Yesudhas" test rows at 12%).
 Unit test: `test/aiMatchNoEvidence.spec.js`.
 
+## Evidence the judge sees (since 2026-12-15)
+
+corporate-node DEV `1da060fe` / UAT `2c8d6033`, fastapi-ai-engine DEV `c41fd31` / UAT `9b88c65`; PROD pending.
+`evaluateCandidate` sends all of these to `/resume-match/evaluate`:
+
+| Evidence | Source | Notes |
+|---|---|---|
+| CV | first found of: this role's `student_role_mapping."cvUrl"` → profile CV `students.cv_url` → latest CV sent to another role → latest uploaded resume with `resume_type <> 'SYSTEM'` | a SYSTEM resume is a PDF of the profile, not a CV |
+| Structured profile | `buildStudentProfile` — **always**, also next to a CV | prompt block "CANDIDATE PROFILE ON FILE"; carries clean marks, year of passing, location CVs often omit |
+| Application-form answers | `student_role_mapping.response_data` (flat `{label: value}` written by create-full, ~100% coverage) via `formAnswersOf` | identity/contact fields (name, email, phone, DOB, gender, address lines, pincode), uploads, URLs and N/A/blank answers are dropped; max 60 answers × 500 chars |
+| In-app questionnaire | `student_questionaire_map` | unchanged; empty on PROD in practice |
+
+Before this, form answers were read only from `student_questionaire_map` (0 rows on PROD for months), and with a CV
+the judge saw the CV only — so ~25% of criteria came back "No evidence found" (scored 0-1) for facts the form had
+(e.g. "willing to travel: Yes", "UG marks 83%").
+
+**Gender** is shown to the judge **only when a criterion mentions gender** (`_criteria_mention_gender`: gender, female,
+male, women, men, girls, boys). Female-/male-only roles (`job_roles.publish_to` FEMALE/MALE) add
+"Open to: Female candidates only" to the JD the criteria are extracted from (`buildEnrichedJobDescription`). Roles whose
+criteria were cached before 2026-12-15 do not have that criterion until `ai_match_criteria` is cleared and re-extracted
+(PROD 2026-12-15: 16 restricted roles, 2 with cached criteria).
+
+**Screening** treats a score with `evidence_source` `RESUME_*` as "has a resume" even when `students.cv_url` is empty
+(the CV was found on another application), so Auto-Pilot may act on it.
+
+Form-only candidates (no CV) are still scored: on PROD (real customers, Sep-Dec 2026) their score ranked
+recruiter-advanced above rejected applicants 77% of the time within a role.
+
+### Measured (DEV A/B, 205 anonymized PROD applicants, 5 real roles)
+- Within-role ranking (advanced above rejected): 0.705 → 0.741 (CV 0.69 → 0.73; form-only n=48 0.84 → 0.78, noisy).
+- "No evidence" criteria 25% → 5-11%; median score 50% → 66%.
+- Prompt tokens +36%, cost per call +13% (~$0.006), LLM latency unchanged (~15 s).
+- Kit: DEV `~/aimtest` (anonymize/seed/harness/analyze/cleanup; dummy emails `ravi.kotadiya+aimNN@pluginlive.com`).
+- PROD stats gotcha: demo/load-test corporates (PIL Demo Corporate, Client Demo Corporate) held ~4.5k of 4.8k form-only
+  scores in Dec 2026 — always exclude `corporates.name ILIKE '%demo%'` when measuring.
+
+## Fit bars: 80 / 60 (since 2026-12-15, was 75 / 55)
+
+`FIT_STRONG_PCT = 80`, `FIT_MEDIUM_PCT = 60` (`app/helpers/rolesV2.js`); the default screening pass bar
+(`DEFAULT_SCREENING_PASS_BAR`) follows `FIT_STRONG_PCT`; Medium is always `passBar − 20` (`MEDIUM_BAND`). Stages with
+their own `config.passBar` keep it. Raised because scores rose ~15 points with the new evidence. On the 205-applicant
+sample with Auto-Pilot on:
+
+| | old score @75/55 | new score @75/55 | new score @80/60 |
+|---|---|---|---|
+| later-advanced auto-advanced / auto-closed | 7% / 47% | 24% / 14% | 12% / 21% |
+| rejected auto-advanced / auto-closed | 0% / 76% | 5% / 20% | 2% / 40% |
+
 ## Known gotchas / recent issues
 
 - **Cached criterion text can outlive a display fix** (UAT, 2026-08-21): role

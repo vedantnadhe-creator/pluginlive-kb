@@ -693,7 +693,7 @@ no jrsm stage, no AI match, no screening verdict, no Auto-Pilot advance/close �
 - **No Screening stage:** applicants wait in Applied (was: straight to stage 1 via `sendToFirstStage`, invites
   included; PROD 2026-11-30 a 1,499-row bulk upload was scheduled into a Communication round).
 - **Screening stage:** only candidates the recruiter **moved into Screening** (an active `stage_dispatches` row on the
-  screening stage) are screened: AI match → verdict against the pass bar (default 75%) → with Screening Auto-Pilot on,
+  screening stage) are screened: AI match → verdict against the pass bar (default 80% since 2026-12-15, was 75%; a stage's own `passBar` wins) → with Screening Auto-Pilot on,
   strong fits advance to the next stage and weak ones close; off, all are held for the recruiter. A move into
   Screening queues the role's screening pass at once (`moveApplicantsAndScreen` in `evaluation/index.js`). Before,
   every applicant was auto-screened and a manual move into Screening made the candidate "settled" — never screened.
