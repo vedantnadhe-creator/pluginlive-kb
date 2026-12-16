@@ -992,6 +992,7 @@ institute, Send reminder) now picks its sender **on the server** (`helpers/roleI
 - Choice: `inviteTemplate.fromAccount = "own" | "pluginlive"` (stored on `job_roles.invite_email_template`, used by Publish
   and invites; any other value → 422 / dropped); a reminder takes `body.fromAccount`, else the template's. Saving a
   reviewed template without `fromAccount` resets it to the default.
+- **The wizard / Manage Invites From cards send it** (since 2026-12-16; corporate-react-v2 DEV `9a17caec` / UAT `87fc9f4d`, corporate-node DEV `49f49264` / UAT `c81975e8`). Before, `InviteTemplateModal` saved only `{ subject, body, cc }` and the role save's `vInviteTemplate` rejected `fromAccount`, so a PluginLive user who picked "PluginLive account" in the wizard still sent from their own Gmail. The dialog now saves `fromAccount` (internal admins only) and reopens on the saved choice. Roles floated before keep their stored template (no `fromAccount` → own Gmail) until it is saved again.
 - `?wait=true` (user-management `sendBulkEmailNotifications`) waits for the mail server: 200 `{sent, failed}`, **502**
   when nothing was accepted, **422 "Recipient suppressed …"** when the provider refused every mail as an earlier bounce
   or complaint. Without `?wait` the endpoint stays fire-and-forget for its other callers (student-node,

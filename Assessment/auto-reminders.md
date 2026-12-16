@@ -241,6 +241,14 @@ alongside the existing `dropped_at` clear. Without this, anyone who had
 exhausted their reminders on the first invite would never be chased on the
 second — the exact candidates a re-invite exists to recover.
 
+### A re-invite's reminders carry the new window (since 2026-12-16)
+
+admin-node DEV `a12f9f7` / UAT `91a397b`. The reset above reuses reminder numbers 1..3, and `email_events` is unique on (assignment, category, reminder_number, channel), so `stage()`'s `createMany(skipDuplicates)` used to keep the FIRST invite's row — with its frozen payload — and send it again (PROD 15 + 16 Dec: a WhatsApp reminder quoting the old window as a bare "26 Nov 2026."). Now:
+- `stage()` re-arms such a row (`completed` / `failed`) with this claim's payload (status `pending`, attempts 0);
+- every payload carries `claimedAt` and the job id is `rem-<eventId>-<claimedAt>`, so a re-armed row is not a no-op `add()` against a job BullMQ still keeps;
+- both workers skip a job whose row is no longer `queued` / `retrying` / `processing` (sent, failed for good, or re-armed);
+- the WhatsApp leg reads the candidate's own window (`resolveAssignmentWindow`: `valid_until` / float validity / map dates) like the email leg, and skips when the deadline has passed instead of sending the bare date.
+
 ## Enabling it
 
 Ships with `cron_config.is_enabled = false`. The job registers with `node-cron`
