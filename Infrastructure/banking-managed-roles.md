@@ -128,5 +128,5 @@ Email / Role / Plan / Institute / Location / Status) filters, all client-side on
   `resolveEffectiveSubscriptionTier`), **Location** (distinct roster values).
 - **Institute or Corporate**: type picker (Institute / Corporate, from `institutes.organization_type` by `institute_id`,
   else by name; non-corporate = institute) + a separate search box on the institute/corporate name.
-- **Status**: Active / Inactive / Invited (no `user_id`, never signed in).
+- **Status**: Active / Inactive / Invited. Invited includes roster-only candidates and candidates whose first password an admin has set who have yet to sign in. Admins can reset passwords in all three statuses. [Password reset behavior](banking-admin-password-recovery.md)
 - "Showing N of total" + **Clear filters (n)**. No database change. Test: `src/test/userSearchByEmail.test.ts`.

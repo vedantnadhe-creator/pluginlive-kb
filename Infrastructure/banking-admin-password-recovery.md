@@ -1,5 +1,13 @@
 # Banking LMS admin sign-in and password recovery
 
+## Admin password reset before first sign-in (V1.1.146)
+
+In **Admin → Users & Roles → User Management → All Users**, **Reset Password** is available for active, inactive and invited rows. An admin can set a candidate’s first password here. The candidate then signs in from **Candidate Login** with their registered email or mobile number. A prepared invitation displays **Invited · not signed in** until the candidate signs in. Resetting an inactive account keeps its access blocked. Pending approval, the candidate UID, batch, subscription and existing assignments are preserved.
+
+For a linked account, the screen uses the existing managed password reset. For a roster-only invitation it sends the selected student record ID to the admin-only `reset_invited_password` action. The server locks that record, prepares its Supabase login and links the existing roster and profile before saving the chosen password. A concurrent reset uses the same login. The server checks for conflicting contact details and prompts the admin to correct them in **Edit**. The existing password policy, audit log and recovery email settings apply.
+
+Verified on UAT and PROD through the admin screen and Candidate Login with disposable accounts. Checks covered a first sign-in, replacement of an active password, continued blocking for an inactive account, pending approval, a registered email without a mobile, and a legacy mobile sign-in address. Concurrent resets also passed on UAT. [UAT change](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/0f7430c6d355d8b752a31aba0f94bae9b22cc06f) · [Production V1.1.146](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.146)
+
 ## Trainer-managed candidate password reset — UAT and PROD V1.1.143 (2026-12-14)
 
 The Trainer Portal's **Manage Candidates → Reset Password** action is now permitted for a real `trainer` account, but only for a candidate that the server independently verifies is in that trainer's roster. The browser's selected row is never treated as authorization.
