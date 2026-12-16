@@ -393,3 +393,8 @@ Gotcha: many UAT commits were already on PROD under other shas (`git cherry` mis
 the PROD-only commits before picking, or the pick conflicts.
 Rollback: `v2_release.py rollback <svc>` (previous `b667567f`, `v2-hotfix-20261204-7d236352`, `c0d4a5f0`, `e33fe48d`, `673f39a3`, `784ac9fa`,
 `a0f74b20`, `63ef08d9`, `04f457f8`, `294835c4`).
+
+## Release 2026-12-16 #2 (Sprint 44.1 hotfix 4, corporate-node only)
+corporate-node `b56b01b5` (`release-v2.44-hotfix-4` = live `866a6e11` + cherry-pick of `fb533861`), image tags `a042f1b`. Whole-degree read-back
+ignores extra spaces in master department names (PROD MBA has 8 spaced names). Verified: role `faa78bd1` apply API returns
+`[Master Of Business Administration, Bachelor Of Arts]`. DB/env: none. Rollback: `v2_release.py rollback corporate-node` (previous `866a6e11`).
