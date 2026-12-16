@@ -200,7 +200,9 @@ no apply-form answers. It sets `ai_match_status='no_resume'` and leaves
 `ai_match_score` NULL, so:
 - the applicants list shows **Not screened**;
 - `advanceScreening` holds the candidate with *"No resume on file — held for the
-  recruiter."* (same as `hasResume === false`);
+  recruiter."* (no score at all). A candidate with **no resume but a form/profile score**
+  (`hasResume === false`) is judged on that score since 2026-12-16: a strong fit advances
+  under Auto-Pilot, a weak one is held (never auto-rejected) — see roles-v2.md;
 - the recovery sweep excludes `no_resume` rows; the worker logs `skipped (no_resume)`;
 - attaching a resume and re-triggering (`triggerAiMatchForCandidates` resets the
   status to NULL) scores normally.

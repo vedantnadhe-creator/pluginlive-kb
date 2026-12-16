@@ -1081,8 +1081,9 @@ symbols. user-management-node DEV `f9e9823` / UAT `737b734`; test `test/helpers/
   user-management `checkGmailAuth` now asks Google for an access token: `invalid_grant` → token cleared, `authorized:false`
   (so the consent popup shows before Publish/Invite); other failures keep the user connected. `sendRoleEmail` clears it too
   and answers 400 "not authorized for Gmail (connection expired…)". corporate-node maps `invalid_grant` to GMAIL_NOT_CONNECTED.
-- **"Not emailed" campuses can be emailed at once.** `reminderBlockReason` skips the 1.5-day wait when `is_email_sent` is
-  false/null; the bell reads "Not emailed yet — send the invite email…", and a successful send marks the campus emailed.
+- **"Not emailed" campuses can be emailed at once.** The bell reads "Not emailed yet — send the invite email…", and a
+  successful send marks the campus emailed. (Since 2026-12-16 there is no 1.5-day wait for any campus — see
+  "Manage Invites, campus directory, AI Suggested and Screening Auto-Pilot (2026-12-16)".)
 - Commits: corporate-react-v2 DEV `cbfba1d` / UAT `1156e95`; corporate-node DEV `59129c66` / UAT `e09ad08e`;
   user-management-node DEV `b3ae625` / UAT `860865e`.
 
@@ -1294,7 +1295,38 @@ corporate-react-v2 DEV `8e409e72..b7145087` / UAT `..713b29cd`; corporate-node D
 
 Open (needs decision): candidate invite email preview before inviting; an "assessment scheduled" email at dispatch time for future-start stages.
 
+## Manage Invites, campus directory, AI Suggested and Screening Auto-Pilot (since 2026-12-16, DEV + UAT; PROD pending)
+
+Kushal's 2026-12-16 asks. corporate-node DEV `f255feb1` + `4d5cbbe8` + `8051d537` / UAT `e5b154ba` + `d3841b9f` + `3e8589d4`;
+corporate-react-v2 DEV `596249e5` + `7708bda4` / UAT `2ec7ba39` + `644cec4b`.
+
+- **Reminders any time.** `RoleInstitutesV2.reminderBlockReason` no longer has a 1.5-day gap (`REMINDER_MIN_GAP_MS`
+  removed): a campus can be reminded right after its invite or its last reminder. Still blocked: a withdrawn campus and
+  one that already has applicants. The drawer (`InstitutesDrawer.reminderState`) follows the same rule.
+- **Placement email = any real contact.** The drawer used to check only the campus's own `contactEmail`, so a contact
+  added with the pencil (corporate contacts / POCs) still read "no placement email". It now checks every contact the
+  reminder goes to (`contactsOf`). The bulk bar says "already have applicants" when that is the block.
+- **Campus directory = every active campus.** `REACHABLE_CAMPUS_SQL` (Other colleges tab + Manage Invites → Add
+  institutes, `GET /corporates/:id/institutes/v2`) is now only `c.deleted IS NOT TRUE AND c.is_active` — no `is_onboard` /
+  `contact_email` gate. ~87k campuses (was ~1.6k); search ~240 ms on DEV; Select all still capped at 5,000 by the client.
+- **Placeholder emails are never mailed.** Most of those campuses' master `contact_email` is a `@plugin.com` placeholder.
+  `recipientsOf` (`helpers/roleInviteEmail.js`, invites + reminders) drops `@plugin.com` addresses, the directory search
+  returns no `contactEmail` instead of the placeholder, and the drawer doesn't count one as a placement email. Inviting
+  such a campus creates the invite row ("Not emailed"); add a contact in Manage Invites, then Send reminder emails it.
+- **AI Suggested matches on the educational qualification** when the role picked no degree. `matchedInstitutes` falls
+  back to `RoleWorkflowsV2.degreeStreamMapIdsForLevels(jr.qualifications)`: UG → `degree_type` UG, PG → PG + PHD,
+  Diploma → DIPLOMA / P.G.DIPLOMA / P_G_DIPLOMA (not ITI), ITI → degree named "ITI". 10th / 12th match nothing.
+  DEV: UG = 464 degree/department pairs, ~13k campuses (one response, see the AI Suggested size note above).
+  A picked degree still wins.
+- **Screening Auto-Pilot advances a strong fit with no CV.** `advanceScreening`: a candidate scored without a resume
+  (form / profile only, `evidence_source` not `RESUME_*`) that is a strong fit now advances like anyone else; the reason
+  adds "(Scored on the application form — no resume on file.)". A weak no-CV fit is **held**, never auto-rejected
+  ("No resume on file — … held for the recruiter."). UAT check: role `70135117` (Inside Sales Executive) — 98/90/90/60%
+  moved to HR Round on the next 5-minute pass, 44% and 38% held.
+
 ## Campus picker lists the corporate's mapped TPO colleges (since 2026-12-08, DEV + UAT; PROD pending)
+
+> Superseded 2026-12-16 for the list itself: the directory no longer requires onboarded / mapped (section above).
 
 Applies to both callers of `GET /corporates/:id/institutes/v2` (BFF `/api/institutes`): the create-role wizard's
 **Other colleges** tab and **Manage Invites → Add institutes**.
@@ -1312,8 +1344,7 @@ Applies to both callers of `GET /corporates/:id/institutes/v2` (BFF `/api/instit
   corporate's own `corporate.campus_placement_contacts` list alone when it has rows; otherwise `poc_details`, then the campus
   `contact_email` (see "Placement contacts and application deadline").
 - **Data gotcha:** the campus master's `contact_email` is a placeholder for ~99% of non-onboarded campuses and ~79% of
-  onboarded ones on PROD (`maskedmaill@plugin.com`, `sample@plugin.com`…). That address is still added to invite
-  recipients (open: drop placeholders from `recipientsOf`). Removing `is_onboard` alone would list ~64k campuses, almost
+  onboarded ones on PROD (`maskedmaill@plugin.com`, `sample@plugin.com`…). Since 2026-12-16 `recipientsOf` drops it. Removing `is_onboard` alone would list ~64k campuses, almost
   all unreachable — rejected; options and counts in
   https://bmv2bqg5gpcd.compat.objectstorage.ap-mumbai-1.oraclecloud.com/pl-uat-public-docs/prds/roles-v2-other-colleges-list-options-20261208.html
 - State search does not alias old names: the master says "Odisha", Anand sheets say "Orissa" (0 results).
