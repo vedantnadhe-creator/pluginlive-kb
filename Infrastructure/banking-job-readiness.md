@@ -6554,6 +6554,16 @@ The 29 focused tests passed. An isolated replay used the original three drafts a
 
 A signed-in Chromium test entered the original 120-minute brief on the UAT Trainer Journey and clicked **Generate Topics with AI**. The live request returned HTTP 200 and displayed four editable topics. The test stopped before saving. Chromium reported zero page errors and zero audio CSP or interrupted-playback warnings on the signed-in UAT routes and the production trainer sign-in pages.
 
+## Trainer module review and edit dialogs (V1.1.148)
+
+In **Trainer Portal → Modules**, **Generate Topics** opens a review panel when the topics arrive. Keyboard focus moves to the review heading, even if the trainer has tabbed to **Unpublish** while waiting. Tab stays in the panel. Closing it returns focus to the control the trainer was using. Each response shows its own topics and selection count. A save from an earlier response leaves a newer review open.
+
+**Edit module** focuses the title field. Saving or cancelling returns focus to the edit button for that module, including after a rename.
+
+On UAT, Chromium passed three checks against the deployed frontend using simulated trainer records and topic responses. These covered the delayed response, overlapping generation and save requests, and editing a module. The UAT snapshot is `~/banking-sb/snapshots/20261216T192227Z`. [UAT release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/61b2206f1f7e3667ecab192b90a2b50181fc6e7b)
+
+PROD serves V1.1.148 from `release/prod-v1.1.148` at `3fcf5c928`. The fix was built on the dedicated LMS v1 host from its active V1.1.146 release. The public entry `index-6Y0tf7ok.js` and the feature assets matched the staged hashes. The same three Chromium checks passed against the public PROD frontend. The rollback snapshot is `/data/backups/prod-v1148-20261216T192644Z`. [PROD release](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.148)
+
 ## Trainer Module & Assessment Mapping (V1.1.147)
 
 On UAT, open **Trainer Portal → Assignments → Module & Assessment Mapping**. **Manage Candidates → Assign modules & assessments** opens the same workspace. On the **Modules** tab, find a published module, choose **Assign to candidates**, select learners and, optionally, set a due date. On the **Assessments** tab, choose a trainer-owned assessment and use **Manage candidates**. **Assign a module group** opens the group assignment screen. The existing assessment mapping link opens the Assessments tab.
@@ -6562,7 +6572,7 @@ Modules and assessments use their existing independent menu permissions. The ser
 
 UAT commit `3435fffa7` was built on the UAT host. With disposable accounts, a trainer used both tabs to assign a module and an assessment. The candidate saw both titles on the corresponding screens. The invitation retained the module and its due date when linked to a login. All fixtures were removed. The release passed 62 focused tests and the migration completed twice on a local schema-only copy of the production database. [UAT mapping screen](https://banking.uat.pluginlive.com/journey/trainer?tab=module-mapping)
 
-The GitHub production release and tag point to `345de4993`. The production host built the release and verified the source and environment. The active production version at staging was V1.1.146. The production operator can run `/opt/banking/staged-v1147-345de4993/activate.sh` on the LMS v1 host to back up the database, apply the reviewed migration and publish the staged application. The same command with `--check` reports the live commit and schema state. [Release V1.1.147](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.147) · [Database migration](https://github.com/PluginLive-Technologies/DB-Scripts/blob/39717a4e87f51727a8bcf7b8dfb70711f4283ebf/Banking%20LMS%20Corporate%20Candidate/20261216T153827Z__trainer_candidate_module_mapping.sql)
+The mapping release was staged at `345de4993` against V1.1.146. Its database migration is still pending on PROD. After V1.1.148 went live, the V1.1.147 activation script detected that its base had changed. The next mapping release must include the deployed focus fix and be restaged against the current PROD release. [Staged mapping release](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.147) · [Database migration](https://github.com/PluginLive-Technologies/DB-Scripts/blob/39717a4e87f51727a8bcf7b8dfb70711f4283ebf/Banking%20LMS%20Corporate%20Candidate/20261216T153827Z__trainer_candidate_module_mapping.sql)
 
 ## Trainer Module Groups save and student visibility (1 December 2026)
 
