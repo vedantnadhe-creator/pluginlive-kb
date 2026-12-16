@@ -377,3 +377,19 @@ Rollback: `v2_release.py rollback <svc>` (previous `bf46a011`, `8c104e40`, `38e5
 values were recovered from the live bundle (backup `~/pl-v2-setup/vault-backup-20261211T152835Z-agent-admin-react`). The bundle host check does not catch
 missing hosts, so compare host counts with the live bundle before the first v2 build of any other copied frontend.
 `ADMIN_V2_CREATE_ASSESSMENT` must stay `1`; it defaults to off without an error.
+
+## Release 2026-12-16 (Sprint 44.1 hotfix)
+All from `v2-release`, 15:06–15:39 UTC, image tags `9b99877`: institute-node `45a3a056`, auth-node `8a04cd4b` (first `v2-release` build;
+was `v2-hotfix-20261204`), student-node `79d2afb3`, form-data-normalization `e3dccb81`, fast-api `9a30e003`, admin-node `4453548c`,
+corporate-node `866a6e11`, admin-react `e4f635d9`, corporate-react-v2 `2b1cc5c9`, institute-react-v2 `a063baef`. Branches
+`release-v2.44-hotfix-N` cut from the live commit with `cherry-pick -x` of the UAT delta; every `v2-release` fast-forwarded.
+LMS v2 `176c71ad4` (`release-v2.44-hotfix-3` = UAT) via `~/pd-lmsv2-20261216/deploy.sh`, backup `/data/backups/lmsv2/prod-20261216T150839Z`.
+DB first (PROD v2 DB): `20261214T144925Z__roles_v2_invite_email_bounced_at`, `20261215T092352Z__talent_version_skill_ids`,
+`20261216T054005Z__placement_contact_position_and_application_deadline`. Env: none.
+Contents: Roles v2 multiple placement contacts + application deadline, bounced invites, reminder fixes, AI match 80/60 + CV skills to profile,
+reading detection (audio-only decision in fast-api, Role-Based video answers checked in student-node), college contact fields optional,
+TPO dashboard float refresh, bulk email `?wait=true`, talent version skill ids. corporate-react-v2, institute-react-v2 and auth-node now equal UAT.
+Gotcha: many UAT commits were already on PROD under other shas (`git cherry` misses them when the pick was adjusted). Match subjects against
+the PROD-only commits before picking, or the pick conflicts.
+Rollback: `v2_release.py rollback <svc>` (previous `b667567f`, `v2-hotfix-20261204-7d236352`, `c0d4a5f0`, `e33fe48d`, `673f39a3`, `784ac9fa`,
+`a0f74b20`, `63ef08d9`, `04f457f8`, `294835c4`).
