@@ -966,6 +966,23 @@ heading after it keeps its bold in `RichJd`. Test in `tests/role-jd-sections.tes
 `760cf064`, UAT `ba42d490`. Stored JDs are not rewritten — other roles with these lines render fine once the release
 reaches PROD.
 
+## 2026-12-16: JD preview shows the JD as written (DEV + UAT; PROD pending)
+
+`components/jobs/jd.ts` `splitJd` / `joinJd` + `JobCard` (Create role preview, Edit JD reorder, public apply page):
+- **Headings are shown as the JD writes them.** `JdSections.titles` keeps each section's heading text
+  ("Responsibilities", "Must have", "About the role"); the card shows those. "Key responsibilities" /
+  "What we're looking for" / "About the role" are only the fallback when the JD has no heading. `joinJd` (Edit JD
+  reorder) writes the JD's own headings back. Before, every JD was re-titled with the app's names.
+- **A second list heading is its own section** ("Requirements" then "Must have" → two sections).
+- **A short line alone between blank lines, over a block of 2+ lines, is a heading** even in an unbulleted list —
+  e.g. "Good to have". Before, "Good to have" became a bullet inside the requirements list and its lines were merged
+  into Must have. Unbulleted short items separated by blank lines ("Python\n\nSQL") still stay items.
+- **Text above an explicit "About the role" heading stays above it** (`JdSections.lead`, e.g. "Location: …" first),
+  shown above the sections; before, it was put under the About the role title.
+- **A line that is only a label ("Location:") renders bold** (`boldLabels`, display only — the JD text is not changed).
+- Tests: `tests/role-jd-sections.test.cjs`, `tests/jd-sections.test.ts` (`npm run test:jd-sections`).
+  corporate-react-v2 DEV `0e96d33c` + `f3b4ca39`, UAT `bddebddb` + `8e20b157`. Stored JDs are not rewritten.
+
 ## Closing a moved-off round's link is best effort (since 2026-11-26, DEV + UAT; PROD hotfix ready)
 
 > Since 2026-12-11 a move to a later round no longer closes the old link — see "Moving a candidate back". This section
