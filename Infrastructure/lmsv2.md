@@ -393,3 +393,24 @@ address (unchanged since 2026-11-23). Before, a "Quick links" block was spoken a
 lmsv2 DEV `729d89c7c` / UAT `043248662`; PROD pending. LMS v1 (bankingjobreadiness) has the same code and is not
 changed (src/student-lms hold).
 
+
+## Student LMS design updates (DEV 2026-12-15, UAT 2026-12-16, PROD pending)
+
+Designer work merged into Development as `1c1734d63` (DEV) and into `UAT` as `176c71ad4` (tree identical to
+Development; UAT snapshot `20261216T053736Z`). Frontend only: no migration, env var or function behaviour change
+(`_shared/lms-progress/types.ts` gained type-only `SimBriefView` / `SimPackRef.view`).
+
+- **Lesson:** finished topics keep an outlined circle (green tick = done); collapsed index keeps the lesson width.
+  "Documents" → **Additional resources** card grid; PDF opens in a `<dialog>` iframe, PPT/Word download only.
+  "Films in this lesson" → **Videos in this topic** thumbnail grid with % watched (from `module_item_progress`;
+  course films have no poster, thumbnail = frame at `#t=start`, so storage must serve range requests — it does).
+  Previous/Next share the row; a locked Next shows a lock, reason in the tooltip.
+- **Tasks (chat, workbook, call):** one **Task brief** card (`src/student-lms/ScenarioBrief.tsx`) on the start screen,
+  folded accordion above a running chat/workbook. It reads `view` from `sim-attempt` `list`/`start`
+  (`publicView(spec)`: `brief.role/goal/context/time_limit_min/untimed`, `persona.name/profile/gender`, `stages`) —
+  packs must fill those (all DEV 197 / UAT 162 current versions do). Workbook or `brief.untimed` packs show
+  "No time limit". Call screen: transcript card removed from the UI only (sim-voice still records and scores it).
+- **Course index page:** each phase its own card, chapters folded accordions ("CH 01 · Title", status chip), index
+  line with the active sub-chapter marked, chapter quiz as a numbered row (only when `quizRequired && !chapter.noQuiz`).
+
+Open upgrades (not blockers): convert Word/PPT resources to PDF so they open in the pop-up; add a poster per course film.
