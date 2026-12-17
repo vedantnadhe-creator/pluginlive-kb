@@ -13,6 +13,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Trainer Modules — recovery during AI topic generation (V1.1.154)
+
+**Generate Topics with AI** and **Add AI Topic** use `generate-topics`. If the AI returns an unreadable outline, the function requests the structured outline once more within the request’s time budget. For an unreadable full lesson, it requests the teaching sections and case studies separately, using the same source, outcomes and learning time. A second unreadable reply returns `502 incomplete_ai_response`. A refusal or provider outage goes straight to the caller.
+
+The lesson writer keeps distinct, substantive worked examples, removes unsupported legal claims and requests each missing example in its own required field. The assembled lesson goes through the duration, example, case-study, practice, tips, takeaway and source checks. A lesson that still fails the content checks can return `422 incomplete_lesson`. Existing drafts remain available in the trainer’s open form.
+
+On 17 December 2026, trainer browser checks in both environments added **Basis of valuation** and **Risk inspection and engineering** as Fire Insurance topics 5 and 6, and **Renewals** as Motor Insurance topic 10. Each returned HTTP 200 with 60 minutes, a matching source passage, two worked examples, three case studies, a practice task, tips and takeaways. QA loaded copies of the preceding drafts. UAT also generated the initial four Fire Insurance topics live. One UAT browser connection closed during the first continuation test. All three continuations passed on a fresh HTTP/1.1 connection. Both environments’ Module Groups and Modules screens opened in extension-free Chromium without the reported receiving-end message.
+
+UAT serves `index-YqqQBOWS.js` from `274c24fbc` with snapshot `20261217T113958Z`. PROD serves `index-yjlAk-FZ.js` from `a671cd054` with snapshot `/data/backups/prod-v1154-20261217T115252Z`. [Production release](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.154)
+
 ## Trainer Modules — lesson depth and learning time (V1.1.153)
 
 In Trainer Portal → Trainer Curriculum → Build & manage → Modules, initial topic generation, **Add AI Topic** and generation from an extracted module resource use the same lesson writer. The generator plans the topics before writing each one separately. A numbered curriculum with substantive teaching under its headings keeps its sequence. The writer uses the individual section, any shared instructions and the authorized extracts. Lesson titles in the section can become subheadings. Unnumbered descriptions use a source-based outline. Continued topics retain source-quote and duplication checks.
