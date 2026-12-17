@@ -1298,6 +1298,22 @@ corporate-react-v2 DEV `8e409e72..b7145087` / UAT `..713b29cd`; corporate-node D
 
 Open (needs decision): candidate invite email preview before inviting; an "assessment scheduled" email at dispatch time for future-start stages.
 
+## Manage Invites reminders: no filters (since 2026-12-17, DEV + UAT; PROD pending)
+
+Kushal 12-17 ("329 invited, Send Reminder showed 256 — do not filter"). corporate-node DEV `8d33c5fd` + `3ffe9607` /
+UAT `65abfb2a` + `63db35e2`; corporate-react-v2 DEV `b63a73e1` + `b011b090` + `694769b4` / UAT `48763c8e` + `d7531a71` + `c2739a5b`.
+Ship corp-node first.
+
+- **No applicants rule.** `RoleInstitutesV2.reminderBlockReason` blocks only a withdrawn campus (status -1); a campus
+  that already sent applicants can be reminded. `InstitutesDrawer.reminderState` matches.
+- **No @plugin.com filter.** `roleInviteEmail.recipientsOf` mails every valid address, including the campus master's
+  placeholders (`sample@plugin.com`, `some.emaill@plugin.com`) — for invites (Publish / Add institute) as well as
+  reminders. plugin.com has no MX record, so those mails are expected to bounce ("Invalid email" on the row). Kushal
+  chose this knowingly. The drawer's POC "Available" and Send Reminder count = every campus with any email.
+- PROD role 78aa1a20 (Industrial Trainee): 329 invited = 256 real-email + 10 with applicants + 63 placeholder-only;
+  after this release Send Reminder shows 329.
+- The 12-16 notes below that a campus with applicants is blocked, and the 12-16 placeholder filter, are superseded.
+
 ## Manage Invites, campus directory, AI Suggested and Screening Auto-Pilot (since 2026-12-16, DEV + UAT; PROD pending)
 
 Kushal's 2026-12-16 asks. corporate-node DEV `f255feb1` + `4d5cbbe8` + `8051d537` / UAT `e5b154ba` + `d3841b9f` + `3e8589d4`;
