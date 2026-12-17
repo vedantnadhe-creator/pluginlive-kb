@@ -403,3 +403,17 @@ Rollback: `v2_release.py rollback <svc>` (previous `b667567f`, `v2-hotfix-202612
 corporate-node `b56b01b5` (`release-v2.44-hotfix-4` = live `866a6e11` + cherry-pick of `fb533861`), image tags `a042f1b`. Whole-degree read-back
 ignores extra spaces in master department names (PROD MBA has 8 spaced names). Verified: role `faa78bd1` apply API returns
 `[Master Of Business Administration, Bachelor Of Arts]`. DB/env: none. Rollback: `v2_release.py rollback corporate-node` (previous `866a6e11`).
+
+## Release 2026-12-17 (Sprint 44.1 hotfix, 5 services)
+Cherry-picks (`-x`) of the 16–17 Dec UAT work onto the live PROD commit; `v2-release` fast-forwarded; image tags `4de5675`.
+- admin-node `f4d872a4` (`release-v2.44-hotfix-3`): one report bundle export can span several floats (ATS role rounds).
+- corporate-node `4d13e16d` (`release-v2.44-hotfix-5`): candidate notes API, stage-move `from`, resend a picked round,
+  report-sources for ATS bulk report, `GET roles/v2/recent-institutes`, reminders not blocked for campuses with applicants,
+  @plugin.com addresses not filtered, Institute fallback skips NIL/NA/-.
+- institute-node `033c1439` (`release-v2.44-hotfix-3`): "have not done PG"-style replies are placeholders, not colleges.
+- form-data-normalization `aa41dd0f` (`release-v2.44-hotfix-3`): NIL college answers not matched; dropped PG keeps UG college.
+- corporate-react-v2 `a9d9bfa8` (`release-v2.44-hotfix-4`): DESIGN 16–17 Dec port (notes, Resend Assessment modal, invite
+  filters, Saved lists two groups, Export Sheet), Report Download via background job, reminder fixes, four-field Reset to default,
+  Only Evaluation path without Assessment subscription.
+DB: `corporate.applicant_notes` (+ `applicant_notes_role_jrsm_idx`) created before the deploy (DB-Scripts `ad19446`). Env: none.
+Rollback: `v2_release.py rollback <svc>` (previous `4453548c` / `b56b01b5` / `45a3a056` / `e3dccb81` / `2b1cc5c9`).
