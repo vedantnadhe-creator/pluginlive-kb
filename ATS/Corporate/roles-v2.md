@@ -385,6 +385,7 @@ Corporate users land on `/v2/signin#token=` and then `/v2/dashboard`, on DEV and
 - Landing: `/roles` without ATS goes to the dashboard gate. That sends an ATS-only company to Roles, a company with neither to Manage Users (or "no access" without User Management).
 - A change takes up to about 90 s: 60 s `FeatureAccessService` cache plus the 30 s `requireAction` cache. The browser reads it on page load.
 - The roles list API has no check of its own; only the page is gated.
+- Create role **Only Evaluation** (Quick Evaluation) path shows for `manageEvaluation` **or** `createAssessment` (`roles/new/page.tsx` `canQuickEvaluate`). Before 2026-12-17 it needed `createAssessment`, so an ATS-only company (Assessment off) lost the path and its resume screening. Assessment stage types the company lacks show disabled ("Not in your plan" / "Not subscribed") in the stage card, so only Screening and human rounds can be used. corporate-react-v2 DEV a6d4558d, UAT e81faf12; PROD pending.
 
 ## Env (corporate-node)
 
