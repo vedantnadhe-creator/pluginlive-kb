@@ -2305,3 +2305,22 @@ FDN DEV `58026f0`, UAT `12da56f`, PROD `e33fe48` (`services/name_dedupe.py`, cal
 - The full name in both fields ("Akash Singh" / "Akash Singh"), or in Last only ("Akash" / "Akash Singh"), becomes Akash / Singh.
 - Uncertain cases stay as typed: the same single word in both ("Ravi" / "Ravi") and partial overlaps.
 It applies to new applications only. The code runs in the worker, so all sibling containers must be on the new image.
+
+### "NIL" / "NA" / "None" college answers are blank, never a college (2026-12-17)
+Ticket ISS-mxn70ppn4b463c. LIVE DEV (FDN + corp-node, 2026-12-16) and UAT (2026-12-17). **PROD pending.**
+- **Normalization worker** (FDN DEV `764ca66`, UAT `479ec4f`): `blank_placeholder_education()` blanks placeholder college
+  answers (NIL, NA, N/A, Null, None, Not applicable, "-") before the matchers run. They are never matched to a master
+  campus (this used to put "NIL" on a Raipur college). `fill_campus_name_from_level()` keeps the UG college name when a
+  placeholder PG level is dropped. Test: `tests/test_placeholder_college_answers.py`.
+- **Roles v2 Institute column/filter** (corp-node DEV `8a19c733`, UAT `eb49685c`): the typed-college fallback
+  (`RoleApplicantsV2.FORM_COLLEGE_SQL`) skips placeholder answers through `helpers/notAvailable.js` `answeredSql()`, so
+  "PG College = NIL" no longer hides the real UG college. The drawer and export already showed these as N/A.
+- **No new institute from a placeholder** (institute-node Development `0da568f`, UAT `8760b48`): every create-from-typed-name
+  path (student-node create-full, corp-node Manage institutes, FDN) goes through `POST /institutes/crud/studentcollege`,
+  guarded by `masterNameGuard.isPlausibleMasterName(name, "college")`. A rejected name returns 200 with no id, and the typed
+  text stays on the student. On 12-17 replies such as "Have not done PG", "haven't", "did not" and "never" were added.
+  The guard itself was already on UAT and PROD.
+- Existing data: UAT has 0 campuses named Na/Nil/Null/None; **PROD has 44** (from May–Jun 2026). They have not been
+  deactivated yet. Students already ingested are not backfilled; only new ingests get the fix.
+- UAT deploy note: `auto_deploy.sh form-data-normalization` recreated only the API container. The worker, cron,
+  export-worker and talent-worker were recreated by hand from their `docker inspect` Env and Cmd on the new `datanormalization:api`.
