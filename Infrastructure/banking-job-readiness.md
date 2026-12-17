@@ -13,6 +13,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Candidate skill growth (V1.1.149)
+
+Released on UAT and PROD on 17 December 2026. Candidates see **My skill growth** on the Candidate Journey dashboard, Candidate Home, Dashboard and the college Today page. It shows gains and improvement over the last 90 days, the graded activities behind each score, and how many required skills meet the candidate’s target role. Comparing two different tasks requires comparable grading and difficulty. An unassessed skill stays unscored. The card suggests an accessible assessment or module when one is mapped.
+
+The authenticated, read-only `public.my_skill_growth()` uses the signed-in learner’s own evidence and existing target-role configuration. Sources include mapped assessments, quizzes, coding challenges, approved simulation rubrics and eligible API labs. At rollout, PROD had a published proficiency benchmark, zero role-to-skill requirements, and zero active job roles with a list of competencies. Role progress becomes measurable as administrators configure the required skills for each role.
+
+- UAT commit `1887b9660`, public entry `index-CI2GSgtP.js`, pre-release snapshot `~/banking-sb/snapshots/20261217T023812Z`. An authenticated candidate with two independent test simulations saw Credit risk rise from 54 to 82 and meet the role target of 80. The database passed 18 checks, including account isolation and inactive-account access.
+- PROD commit `a66592bb8` on `release/prod-v1.1.149`, public entry `index-DDYHp0il.js`, pre-release snapshot `/data/backups/prod-v1149-20261217T024428Z`. The release was cut from the live v1.1.148 production tag. The prior frontend and a readable database dump are in the snapshot. The SQL rollback is `supabase/rollbacks/20261216180000_candidate_skill_growth.down.sql`. [GitHub tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.149)
+- Both environments passed signed-in dashboard checks at 390 and 1280 pixels and returned HTTP 401 for anonymous report requests. PROD showed the new-candidate state. Four additional browser checks on each site used sample scores to exercise all four entry points, evidence expansion and small-screen fit. The release-owned test accounts and their fixtures were removed.
+
 ## Assigned trainer curricula stay discoverable for mapped candidates (UAT + PROD **V1.1.140**, 13 December 2026)
 
 **Live on UAT and PROD.** In Candidate Journey → Learn → My learning, **Courses** is now shown as an unlocked link whenever the signed-in candidate has at least one published, non-academic trainer/admin curriculum assignment. This is an earned entitlement: an assignment cannot be hidden by the generic candidate-menu allow-list, selected Domain/Tech track, or plan-menu setting.
