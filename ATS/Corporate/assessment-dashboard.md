@@ -1833,6 +1833,33 @@ do it.
 | Queue / worker | `report-bundle` (`app/queues/setup.js`), `app/queues/reportBundleWorker.js` |
 | Record | Redis hash `report-export:<exportId>`, 24h TTL |
 
+### Several floats in one export — the ATS (since 2026-12-17)
+
+The same job also serves the **ATS Report Download** (Roles → Applicants → tick
+candidates → Report Download). An ATS role's rounds are separate floats, so the
+start call also takes
+`{corporateId, sources: [{assessmentId, emails[], label}], title}` (1–50
+sources; `label` = round name, `title` = role title → zip `<role> - performance reports.zip`).
+Each source is planned like a single float, then merged (`mergePlans`: one PDF
+per `assessment_assigned_id`, skips de-duplicated). With a label, PDFs are named
+`<candidate> (<email>)/<round> - <type>.pdf` and skip reasons start `<round>: `;
+without one (the Assessments page) names are unchanged. Any source not owned by
+the corporate → 404 for the whole export.
+
+corporate-react-v2: `POST /api/roles/:id/applicants/report/bulk {applicantIds, stageIds}`
+→ corporate-node `POST /corporates/:cid/roles/v2/:roleId/applicants/report-sources`
+(permission `downloadApplicantReports`; batch version of the single round report's
+lookup: v2 stage = dispatch parts, else the stage's map; legacy round = drive cell
+assessments; emails from the applicant rows) → admin-node `POST /assessment/reportBundle`
+with `sources`. Status/events/file: `/api/roles/:id/applicants/report/exports/:exportId[/events|/file]`.
+Both screens share `src/hooks/useReportBundle.ts` and `src/lib/api/reportBundle.ts`,
+and show the same `ReportBundleProgress` panel (download if you wait, email otherwise).
+Custom-assessment rounds are skipped in the zip (listed in `skipped-candidates.csv`) —
+the ATS used to add a per-candidate .xlsx for them. Verdict overrides are not stamped on
+bundled PDFs (same as the Assessments bundle; the single drawer download still stamps them).
+Shipped: admin-node DEV bd39878 / UAT 0530cdc6, corporate-node DEV b26f1c09 / UAT 116a454b,
+corporate-react-v2 DEV f9075c4f / UAT 737d6536. PROD pending.
+
 ### One export is one BullMQ flow
 
 A `render` child per PDF under a single `bundle` parent. BullMQ will not run the
