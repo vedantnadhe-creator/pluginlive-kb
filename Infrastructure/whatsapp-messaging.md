@@ -194,8 +194,16 @@ Env lives in the **box** env file that the deploy bakes (`admin-node/.env` on
 DEV, `.env.uat` on UAT), not in `docker run -e` — a `-e`-only flag is dropped by
 the next rebuild.
 
-**PROD is not switched.** The templates are WABA-scoped so they already exist
-there; only the four env vars are missing.
+**PROD:** all four are set. The two assessment ones (and the Mix & Match pair) went
+in earlier; `WA_AI_INTERVIEW_INVITE_TEMPLATE` + `WA_AI_INTERVIEW_REMINDER_TEMPLATE`
+were added 2026-12-17 (Kushal: AI Interview WhatsApp still said "complete your
+interview by 11 Dec 2026, 11:59 PM IST" from the legacy `aiinterview_access_link`).
+Set via `v2_release.py env-set admin-node …` in Vault `pl-v2-svc-admin-node` +
+`pl-v2-svc-admin-node-worker` (backup `~/pl-v2-setup/vault-backup-20261217T094239Z-agent-admin-node`);
+verified in the pod with `resolveTemplateName`. Not set on PROD: `WA_*_OPEN_TEMPLATE`
+(the "now open" notice falls back to the reminder template). The CTA stays
+"Complete it by tomorrow 12 PM" when the deadline is more than 36 h away
+(`candidateDeadline.js`), the same for every assessment type.
 
 Code: admin-node `242a36a` (UAT) / `c80c79a` (Development), user-management-node
 `3d404a7` (UAT) / `0261107` (Development).
