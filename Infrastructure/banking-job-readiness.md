@@ -13,9 +13,9 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
-## Trainer module-group actions (UAT V1.1.155, 17 December 2026)
+## Trainer module-group actions (UAT + PROD V1.1.155, 17 December 2026)
 
-**Live on UAT.** Trainer Portal → Trainer Curriculum → Build & manage → **Module Groups** now gives each trainer-owned group named actions rather than relying on an unlabeled icon row:
+**Live on UAT and PROD.** Trainer Portal → Trainer Curriculum → Build & manage → **Module Groups** now gives each trainer-owned group named actions rather than relying on an unlabeled icon row:
 
 - **Assign to candidates** opens the trainer's roster and grants the selected candidates access to that group.
 - **Move module** moves a selected owned module into another trainer-owned group, or creates a named destination group and moves it in the same transaction. **Remove module** only removes the module from that group; it does not delete the module itself.
@@ -24,6 +24,8 @@ tags: [service, frontend, uat, supabase, lovable]
 The browser has no authority to decide scope. `assign_owned_module_group_to_candidates`, `change_trainer_group_module` and the updated `delete_module_group` lock the affected group rows, accept both historical trainer owner-id forms, verify the trainer's candidate roster and module scope, and reject a stale/concurrent move. The migration adds or replaces functions only; it does not add a table, column, index or type.
 
 UAT deploy commit `f3fde7005`, snapshot `~/banking-sb/snapshots/20261217T170248Z`, serves `index-BNAVOcFD.js` and `ModuleGroupsManager-Dje8LMmp.js`. A rolled-back database journey exercised direct assignment, delegated-group refusal, cross-roster refusal, move, removal, new-destination creation, candidate access and deletion. Extension-free Chromium loaded the real trainer Module Groups page without a page error and showed the new assignment actions. The deployed code has `V1.1.155` in the staff footer and all five action labels in its Module Groups asset.
+
+PROD is release commit `3245585c5` on `release/prod-v1.1.155`, tagged [`v1.1.155`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.155). It was rebuilt on the Banking PROD VM with its own environment, rehearsed against the live schema in a rolled-back transaction, took recovery snapshot `/data/backups/prod-v1155-20261217T171901Z`, applied the function-only migration, and atomically switched to `index-BrIbp5Wd.js`. The live app and all five required assets match the staged hashes. A second rollback-safe production database journey passed. An isolated release-owned trainer with an isolated group saw all five controls on the real screen with no page or Supabase API errors; the fixture was then removed.
 
 ## Trainer Modules — recovery during AI topic generation (V1.1.154)
 
