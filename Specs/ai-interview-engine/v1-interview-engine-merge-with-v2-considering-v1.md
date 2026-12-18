@@ -1,6 +1,6 @@
 ---
 id: "v1-interview-engine-merge-with-v2-considering-v1"
-title: "v1 interview engine merge with v2, considering v1 is ahead i believe, read well"
+title: "AI Interview: Merge v1 engine into v2"
 area: "ai interview engine"
 stage: "Idea"
 design_required: true
@@ -8,11 +8,11 @@ bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
 source: null
-version: 2
-updated_at: "2026-12-18T21:48:15.950Z"
+version: 3
+updated_at: "2026-12-18T21:54:48.755Z"
 ---
 
-# v1 interview engine merge with v2, considering v1 is ahead i believe, read well
+# AI Interview: Merge v1 engine into v2
 
 ## Why
 
