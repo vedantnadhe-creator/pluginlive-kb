@@ -1192,7 +1192,7 @@ runs the *same* TypeScript rules the browser used to run, so results cannot drif
   Select all; a pod whose copy doesn't cover it rebuilds once. Skew-safe (a rebuild covers `max(now, since)`); a
   `since` more than 5 min ahead of the pod's clock is ignored. Live events (`fresh=live`) don't raise `since`, so
   another recruiter's change can still lag ≤ 15 s on the other pod. (`forgetRole` removed — it was never called.)
-  Since DEV `6e99fd3f` / UAT `a237a031` (2026-12-18); two-pod check `~/scripts/rv2-since-check/check.sh` (DEV box).
+  Since DEV `6e99fd3f` / UAT `a237a031` / PROD `v2-release-bd1323e8` (2026-12-18, infra `b5ffb14`); two-pod check `~/scripts/rv2-since-check/check.sh` (DEV box).
 - Pure rule modules shared by browser and BFF: `roles/[id]/_applicantView.ts` (view context, segment, search+filters,
   sort, keyset cursor `[sortValue, appliedAt, id]`, summary), `_components/applicants/roleFilters.ts` (filter rules +
   `filterFacetsOf`: option counts against the other filters, one pass per filter instead of per option),
