@@ -1,14 +1,14 @@
 ---
 id: "undo-ats-operations-option-if-status-is-change-f"
-title: "undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made"
+title: "Roles v2: Undo status changes"
 area: "ATS  corp"
 stage: "Build"
 design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 64
-updated_at: "2026-12-18T19:58:31.663Z"
+version: 65
+updated_at: "2026-12-18T21:54:45.202Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -16,7 +16,7 @@ design_preview: "https://corporate.design.dev.pluginlive.com/v2"
 design_floor: 389645
 ---
 
-# undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
+# Roles v2: Undo status changes
 
 ## Why
 
