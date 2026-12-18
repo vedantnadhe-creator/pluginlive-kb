@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 57
-updated_at: "2026-12-18T19:47:40.494Z"
+version: 58
+updated_at: "2026-12-18T19:47:44.395Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -48,14 +48,14 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 ## Acceptance criteria
 
 1. **AC-1** Given a recruiter moves one or more candidates to a stage, rejects them, or marks them Offered on the Roles v2 role page, when the action is triggered, then it applies immediately with **no confirm dialog**, and a toast appears at the **bottom-left** of the screen, naming the action and candidate count, with **Undo** and **Dismiss** controls and a **linear, bottom-anchored depleting progress bar** (no circular loader, no numeric seconds text) showing the time left, and the affected rows update to the new status immediately.
-2. **AC-2** Given a pending action (toast visible, dismissed, or the recruiter has navigated elsewhere), when the recruiter triggers Undo at any point within the 20s window — from the toast or from wherever the pending action is still surfaced — then every candidate in that action reverts, in the UI and in the data, to its exact prior stage/status with no confirm dialog, and a reversal entry is written to `role_activity_events`.
-3. **AC-3** Given a status change whose normal flow sends an email or assessment invite (e.g. a stage move that dispatches an assessment, or Mark Offered), when the recruiter clicks Undo inside the window, then that email/invite is never sent.
-4. **AC-4** Given the 20s window expires without Undo, then the status change's side effects (mail, invite) fire exactly as they do today, with no visible change to the row at that point since it already showed the new status.
-5. **AC-5** Given an Offer Accepted/Rejected action is undone via the toast within its 20s window, then the candidate returns to Offered (awaiting answer). Given the window has already closed, the recruiter can still switch the answer directly (Accepted ↔ Rejected), but there is no dedicated control to return the candidate to "awaiting answer" — the old ↻ Undo offer answer hover control is removed.
-6. **AC-6** Given a candidate already has a pending (not-yet-committed) action, when a second status-changing action is made on that same candidate before the first one commits, then the second action does not block, error, or silently discard the pending one on the backend — the row shows the latest status, and Undo (if triggered) reverts to the state immediately before that latest action.
-7. **AC-7** Given the recruiter dismisses the toast (✕) or navigates away from the role page while a 20s window is running, then Undo remains available from elsewhere in the app for the rest of that window — the system does not require the toast to stay mounted to allow Undo.
+2. **AC-2** Given the toast is visible, when the recruiter clicks Undo before it closes (by timeout or dismiss), then every candidate in that action reverts, in the UI and in the data, to its exact prior stage/status with no confirm dialog, and a reversal entry is written to `role_activity_events`.
+3. **AC-3** Given a status change whose normal flow sends an email or assessment invite (e.g. a stage move that dispatches an assessment, or Mark Offered), when the recruiter clicks Undo while the toast is still showing, then that email/invite is never sent.
+4. **AC-4** Given the 20s window expires naturally without Undo or Dismiss, then the status change's side effects (mail, invite) fire exactly as they do today, with no visible change to the row at that point since it already showed the new status.
+5. **AC-5** Given an Offer Accepted/Rejected action is undone via the toast while it's still showing, then the candidate returns to Offered (awaiting answer). Given the toast has already closed (timed out or dismissed), the recruiter can still switch the answer directly (Accepted ↔ Rejected), but there is no dedicated control to return the candidate to "awaiting answer" — the old ↻ Undo offer answer hover control is removed.
+6. **AC-6** Given a candidate already has a pending (not-yet-committed) action, when a second status-changing action is made on that same candidate before the first one commits, then the second action does not block, error, or silently discard the pending one on the backend — the row shows the latest status, and Undo (if triggered from that new action's toast) reverts to the state immediately before that latest action.
+7. **AC-7** Given the recruiter dismisses the toast (✕) or navigates away from the role page while its 20s window is still running, then the action commits immediately (its side-effect mail/invite, if any, fires right away) — there is no pending-action tray or other surface for Undo to remain reachable from.
 8. **AC-8** This applies to Roles v2 (`corporate-react-v2` + `corporate-node`) only — v1 legacy-role status changes are unaffected and keep today's immediate, non-undoable behaviour.
-9. **AC-9** The toast/pending-action bar renders fully within the viewport, anchored bottom-left, on every supported screen size (including smaller/zoomed viewports) — it never extends past the screen edge or becomes partially unreachable, and its time-remaining indicator is a linear depleting bar, never a circular loader or digit-based text.
+9. **AC-9** The toast renders fully within the viewport, anchored bottom-left, on every supported screen size (including smaller/zoomed viewports) — it never extends past the screen edge or becomes partially unreachable, and its time-remaining indicator is a linear depleting bar, never a circular loader or digit-based text (no "Undo available for Xs" anywhere in this feature).
 10. **AC-10** Given Move to a Stage, Reject, Mark Offered, or Offer Accepted/Rejected, then no "are you sure?" confirm dialog appears at any point before the action — the toast + Undo is the only safety net.
 
 ## Out of scope
