@@ -62,3 +62,25 @@ application, campus, university and role rows, is idempotent, and refuses to com
 active rows. Changed values are kept in `admin.state_master_backup`; the rollback is at the end of the file (tested on DEV).
 UAT took 9 s. Not covered: misspelt states in saved records ("Tamilnadu", "Orissa"), and the typed lists in v1
 corporate Mandates and the admin maps.
+
+## Unused junk master rows deleted (2026-12-18, DEV + UAT + PROD)
+Rows that are junk by name (the `masterNameGuard` rules: marks, years, NIL/NA/None, replies, wrong kind, plus demo/test
+college names) **and** used by nothing were hard-deleted. "Used" = the id appears in any of 90 reference columns
+(students, role-application snapshots, role eligibility JSON, courses, links, events, rules, assessments, users, form ingest).
+Every delete re-checks students, snapshots, roles and users in the same transaction; all FKs are RESTRICT.
+
+| Env | Degrees | Departments | Specialisations | Skills | Campuses | Parent institutes |
+|---|---|---|---|---|---|---|
+| DEV | 10 | 6 | 3 | 1 | 12 | 12 |
+| UAT | 36 | 9 | 2 | 3 | 14 | 14 |
+| PROD | 215 | 13 | 20 | 9 | 30 | 26 (3 kept: subscriptions / matcher log) |
+
+- Kit: `~/scripts/master_junk_20261218` on the DEV box (`export.sh <env>` → `analyze.py <env>` → `build_apply.py <env>`;
+  per env `backup.json`, `apply.sql`, `undo.sql`). Writes via `whatsapp-engineer/scripts/cs-query.sh` (role `pl_cs_rw`,
+  cannot read `candidate_ingestion_schema`, cannot create temp tables).
+- **Undo:** `cs-query.sh <env> -f <env>/undo.sql`; tested on DEV (restore 44 → re-delete 44). It needs
+  `SET LOCAL search_path TO institute, …` because the campus insert trigger `institute.update_id_func()` uses an unqualified table name.
+- Dropdowns read the search-service copies (`search_engine.mv_*`), which refresh nightly at 00:30 IST (`nightly-search-refresh`);
+  the deletes show there after that run.
+- Junk that is still **in use** (PROD: degrees 406, departments 74, campuses 131 junk + 38 demo, skills 16) was not touched;
+  it needs re-pointing first.
