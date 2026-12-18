@@ -8,8 +8,8 @@ bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
 source: null
-version: 5
-updated_at: "2026-12-18T22:11:17.071Z"
+version: 6
+updated_at: "2026-12-18T22:11:29.633Z"
 feature: "ai-interview"
 subfeature: "ai-interview/engine"
 ---
@@ -36,10 +36,10 @@ A single shared conversational-interview engine that both `AI_Interview` (v1) an
 
 ## What
 
-1. **Audit** the current fastapi (`routers/ai_interview.py` vs `QuestionGeneration/AIInterviewV2/skeleton.py` + `slot_content.py`) and student-node (`aiInterviewHandler.js`/`aiInterviewPlanner.js` vs the v2 runner) code paths to produce a definitive list of where v1 and v2 behavior diverges — not just the gaps already known from the KB (byWeight slot ordering, opening-note handling), but any others found in code.
-2. **Extract** the common conversational-engine logic (question planning/tiers, language-split handling, role-play scenes, recruiter-question planner incl. twins/drills/probes, listener-based Communication & Language scoring, verdict-band derivation, full-recording build) into shared module(s) that both the v1 router/handler and the v2 voice-block runner call, rather than each maintaining its own copy.
-3. **Close known gaps** found in the audit so v2's voice blocks get the same engine behavior v1 already has (e.g. weight-proportional slot ordering), without changing v1's existing behavior.
-4. **Leave untouched**: v2's non-voice row types (subjective/choice/coding/custom), the Interview Flow planner/skeleton that decides *what kind* of row runs, both types' reports/UI, and both assessment types' existence as distinct, separately floatable products (see open question 1).
+1. **Finish the audit** (partly done already — see Why): enumerate every remaining `isAIInterviewV2`/`v2Of(...)` branch across the student-node AI-interview helpers and any analogous branch in fastapi, beyond the four already found (`aiInterviewHandler.js:1333-1386`, `aiInterviewHandler.js:2244-2325`, `aiInterviewQuestionBudget.js:65-67`). Classify each as (a) "v2 just hasn't gotten a v1 fix yet" — close it, or (b) "deliberately different because v2's paper structure differs" — leave it alone.
+2. **Close the confirmed (a) gaps**: flip `byWeight` to `true` for v2's voice blocks and restore real `counts`/`allowances` tracking in the live question picker (`aiInterviewHandler.js:1342` and `:1385-1386`), so v2 gets the same weight-proportional recruiter-question ordering v1 already has. Validate the same way the KB documents for v1's 2026-10-26 rollout — replay real v2 interviews and compare the per-parameter question split before/after.
+3. **Leave the (b) branches as-is**: v2's wider question-count bounds (`aiInterviewQuestionBudget.js`) and its whole-paper abandoned-session scoring (bypassing v1's voice-turn-minimum dropout gate) are correct for v2's structure, not divergence to eliminate.
+4. **Leave untouched**: fastapi's `AIInterviewV2` planning/non-voice-scoring module (`skeleton.py` and siblings), non-voice row types, both types' reports/UI, and both assessment types' existence as distinct, separately floatable products (see open question 1).
 
 ## Acceptance criteria
 
