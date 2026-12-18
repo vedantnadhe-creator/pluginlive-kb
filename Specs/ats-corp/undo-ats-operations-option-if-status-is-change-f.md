@@ -7,9 +7,9 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 20
-updated_at: "2026-12-18T18:06:33.391Z"
-design_status: "building"
+version: 21
+updated_at: "2026-12-18T18:28:11.174Z"
+design_status: "review"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
 design_preview: "https://corporate.design.dev.pluginlive.com/v2"
@@ -73,6 +73,8 @@ Build this on the **existing shared design-system package** already consumed by 
 - Per-row "Applying…" state on the candidate table (and drawer) for any candidate with a pending action — use the design system's existing status-badge treatment (it already renders committed stage badges) rather than a new visual language, including the stacked case (AC-6) where a second action restarts the window.
 - Bulk-action toast copy ("Moved 12 candidates to Offer") vs single-candidate copy — both sourced from the catalogue, not hardcoded.
 - Confirm there's no visual collision with the existing confirm dialogs already used for Move/Accept/Reject/Undo-offer-answer today — those still fire before the action is taken; the toast/Applying-state only follows the already-confirmed action.
+
+Preview: https://corporate.design.dev.pluginlive.com/v2 · design session WA-mxtav3hh
 
 ## Build notes
 
