@@ -7,15 +7,15 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 1
-updated_at: "2026-12-18T17:35:12.269Z"
+version: 2
+updated_at: "2026-12-18T17:42:10.574Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
 
 ## Why
 
-
+Recruiters change candidate status a lot in Roles v2 — Move to a Stage, Reject (Not selected), Mark Offered, Offer Accepted/Rejected — often on multi-select bulk rows. A wrong row, a mis-click on "Reject" instead of "Move", or a bulk action fired on the wrong filter currently has no quick way back: the recruiter has to manually re-find the candidate and move them again, and by then a side-effect (assessment invite mail, offer mail) may already have gone out. Roles v2 already ships one narrow undo — the confirm-gated ↻ **Undo offer answer** hover control (corporate-react-v2, since 2026-11-27 DEV / 2026-11-30 UAT) — but it only covers reverting an offer *answer*, requires a confirm dialog, and has no time pressure. There is no equivalent for the much more common actions (stage move, reject, mark offered) and no fast, low-friction "I just did that, undo it" path anywhere in the product.
 
 ## Outcome
 
