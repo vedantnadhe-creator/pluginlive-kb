@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 42
-updated_at: "2026-12-18T19:16:25.778Z"
+version: 43
+updated_at: "2026-12-18T19:16:28.481Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -103,4 +103,5 @@ DEV → UAT → PROD, following the same path as the rest of Roles v2 (per `role
 
 ## Open questions
 
-All six open questions from the first pass are answered and folded into What / AC / Design / Build notes above (20s default window with Dismiss, same window for single and bulk, stacking delay + "Applying…" state for concurrent edits, Undo reachable app-wide, Roles v2 only, both undo mechanisms coexist). Nothing outstanding right now; the 20s figure is expected to be revisited once there's real usage data, per the answer to Q1 — not a new open question, just a known future iteration.
+1. **Offer-answer reversal after the 20s window:** with the ↻ Undo offer answer hover control removed, is direct Accepted ↔ Rejected switching enough, or does the product need a replacement way to send a committed offer answer back to "awaiting answer" once the 20s window has passed? Currently out of scope (see Out of scope), but worth a deliberate call rather than an accidental gap.
+2. The 20s window length is expected to be revisited once there's real usage data — not a blocker, just a known future iteration.
