@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 24
-updated_at: "2026-12-18T18:42:29.665Z"
+version: 25
+updated_at: "2026-12-18T18:42:32.378Z"
 design_status: "building"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -67,13 +67,14 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 ## Design
 
 Build this on the **existing shared design-system package** already consumed by `corporate-react-v2` (the `ui` package, versioned — 0.2.6 on UAT per roles-v2.md — also used by the `assessment-creation` wizard) rather than one-off components:
-- Use the design-system's own Toast/Snackbar component if one exists there already (the wizard and Roles v2 both already pull shared components from it — check before adding a new one in `corporate-react-v2` itself). Include an explicit Dismiss (✕) alongside Undo — dismissing must NOT forfeit the 20s undo window.
-- Pull toast and pending-state copy from the design system's **content catalogue** (the same mechanism behind `empty_states` / `negative_actions` labels per roles-v2.md), so wording stays consistent with the rest of the product and so DEV-only strings don't leak the way the catalogue already had to special-case for UAT (host-stripping rule in roles-v2.md) — don't hardcode toast strings in-component.
-- **Z-index:** corporate-react-v2's layering is already tightly tiered (`src/styles/ds/app.css`: `--z-tooltip` 70, `--z-dialog` 80, `--z-popover` 90 — getting this wrong has already caused real bugs, e.g. a drawer at 71 blocking a dropdown at 70). The toast and the persistent pending-action tray need their place in that same token scale, not an ad-hoc z-index — confirm the right tier with design before implementation, since both must sit above normal content but the tray likely needs to coexist with open dialogs/drawers too.
-- A **persistent pending-action surface** independent of the toast: since Undo must work "from anywhere in the app" for the full 20s even after the toast is gone or the recruiter navigated away, design a lightweight always-reachable affordance (e.g. a small pending-actions indicator/tray, built from the design system's existing badge/popover primitives rather than new ones) that lists in-flight "Applying…" actions with their own Undo.
-- Per-row "Applying…" state on the candidate table (and drawer) for any candidate with a pending action — use the design system's existing status-badge treatment (it already renders committed stage badges) rather than a new visual language, including the stacked case (AC-6) where a second action restarts the window.
-- Bulk-action toast copy ("Moved 12 candidates to Offer") vs single-candidate copy — both sourced from the catalogue, not hardcoded.
-- Confirm there's no visual collision with the existing confirm dialogs already used for Move/Accept/Reject/Undo-offer-answer today — those still fire before the action is taken; the toast/Applying-state only follows the already-confirmed action.
+- Use the design-system's own Toast/Snackbar component if one exists there already (check before adding a new one). Include an explicit Dismiss (✕) alongside Undo — dismissing must NOT forfeit the 20s undo window.
+- **Fix: the toast/pending-action bar must be reliably anchored within the viewport** — current preview (`https://corporate.design.dev.pluginlive.com/v2`) has it running off the bottom edge instead of staying fixed and fully visible. Use the design system's standard fixed-position/safe-area handling for bottom-anchored elements rather than a raw `position: fixed` with no bottom-inset accounting.
+- **No per-row "Applying…" state** (removed per PM feedback) — the candidate row shows its new status immediately, same visual treatment as any committed status change today. Simpler: no new status-badge variant needed for this.
+- Pull toast copy from the design system's **content catalogue** (the same mechanism behind `empty_states` / `negative_actions` labels), so wording stays consistent with the rest of the product — don't hardcode toast strings in-component.
+- **Z-index:** fit the toast and the persistent pending-action tray into the existing token scale in `src/styles/ds/app.css` (`--z-tooltip` 70, `--z-dialog` 80, `--z-popover` 90) — confirm the right tier with design, since both must sit above normal content and stay visible even with dialogs/drawers open.
+- A **persistent pending-action surface** independent of the toast, built from the design system's existing badge/popover primitives, so Undo stays reachable app-wide even after the toast is dismissed or the recruiter navigates away.
+- Bulk vs single-candidate toast copy, both from the catalogue.
+- No visual collision with the existing Move/Accept/Reject/Undo-offer-answer confirm dialogs — those still fire before the action is taken.
 
 Preview: https://corporate.design.dev.pluginlive.com/v2 · design session WA-mxtav3hh
 
