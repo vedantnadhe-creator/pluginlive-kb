@@ -7,8 +7,13 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 19
-updated_at: "2026-12-18T17:54:10.755Z"
+version: 20
+updated_at: "2026-12-18T18:06:33.391Z"
+design_status: "building"
+design_session: "WA-mxtav3hh"
+design_app: "corporate-react-v2"
+design_preview: "https://corporate.design.dev.pluginlive.com/v2"
+design_floor: 0
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
