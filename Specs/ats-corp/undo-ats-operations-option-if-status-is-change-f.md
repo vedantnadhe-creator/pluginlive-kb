@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 13
-updated_at: "2026-12-18T17:51:58.368Z"
+version: 14
+updated_at: "2026-12-18T17:52:00.754Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -61,10 +61,11 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 ## Design
 
 Needs a design pass (spec already flags `design_required: true`):
-- Toast/snackbar pattern consistent with any existing toast usage in corporate-react-v2 (check for a shared Toast/Snackbar component before introducing a new one).
+- Toast/snackbar pattern consistent with any existing toast usage in corporate-react-v2 (check for a shared Toast/Snackbar component before introducing a new one); include an explicit Dismiss (✕) alongside Undo — dismissing the toast must NOT forfeit the 20s undo window.
+- A **persistent pending-action surface** independent of the toast: since Undo must work "from anywhere in the app" for the full 20s even after the toast is gone or the recruiter navigated away, design a lightweight always-reachable affordance (e.g. a small pending-actions indicator/tray) that lists in-flight "Applying…" actions with their own Undo, not just a transient snackbar.
+- Per-row "Applying…" state on the candidate table (and drawer) for any candidate with a pending action — needs a visual treatment distinct from the normal committed stage badge, including the stacked case (AC-6) where a second action restarts the window.
 - Bulk-action toast copy ("Moved 12 candidates to Offer") vs single-candidate copy.
-- Visual countdown or plain fixed-duration toast — decide during design, not engineering.
-- Confirm there's no visual collision with the existing confirm dialogs already used for Move/Accept/Reject/Undo-offer-answer today (those stay on the normal, non-undo path; the toast only follows the already-confirmed action).
+- Confirm there's no visual collision with the existing confirm dialogs already used for Move/Accept/Reject/Undo-offer-answer today — those still fire before the action is taken; the toast/Applying-state only follows the already-confirmed action.
 
 ## Build notes
 
