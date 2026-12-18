@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 30
-updated_at: "2026-12-18T19:03:04.802Z"
+version: 31
+updated_at: "2026-12-18T19:03:06.693Z"
 design_status: "building"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -45,7 +45,7 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## Acceptance criteria
 
-1. **AC-1** Given a recruiter moves one or more candidates to a stage, rejects them, or marks them Offered on the Roles v2 role page, when the action completes, then a toast appears naming the action and candidate count with **Undo** and **Dismiss** controls, fully visible on-screen (never clipped or overflowing the viewport), and the affected rows update to the new status immediately.
+1. **AC-1** Given a recruiter moves one or more candidates to a stage, rejects them, or marks them Offered on the Roles v2 role page, when the action completes, then a toast appears at the **bottom-left** of the screen, naming the action and candidate count, with **Undo** and **Dismiss** controls and a **visual reverse loader** (no numeric seconds text) showing the time left, and the affected rows update to the new status immediately.
 2. **AC-2** Given a pending action (toast visible, dismissed, or the recruiter has navigated elsewhere), when the recruiter triggers Undo at any point within the 20s window — from the toast or from wherever the pending action is still surfaced — then every candidate in that action reverts, in the UI and in the data, to its exact prior stage/status with no confirm dialog, and a reversal entry is written to `role_activity_events`.
 3. **AC-3** Given a status change whose normal flow sends an email or assessment invite (e.g. a stage move that dispatches an assessment, or Mark Offered), when the recruiter clicks Undo inside the window, then that email/invite is never sent.
 4. **AC-4** Given the 20s window expires without Undo, then the status change's side effects (mail, invite) fire exactly as they do today, with no visible change to the row at that point since it already showed the new status.
@@ -53,7 +53,7 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 6. **AC-6** Given a candidate already has a pending (not-yet-committed) action, when a second status-changing action is made on that same candidate before the first one commits, then the second action does not block, error, or silently discard the pending one on the backend — the row shows the latest status, and Undo (if triggered) reverts to the state immediately before that latest action.
 7. **AC-7** Given the recruiter dismisses the toast (✕) or navigates away from the role page while a 20s window is running, then Undo remains available from elsewhere in the app for the rest of that window — the system does not require the toast to stay mounted to allow Undo.
 8. **AC-8** This applies to Roles v2 (`corporate-react-v2` + `corporate-node`) only — v1 legacy-role status changes are unaffected and keep today's immediate, non-undoable behaviour.
-9. **AC-9** The toast/pending-action bar renders fully within the viewport on every supported screen size (including smaller/zoomed viewports) — it never extends past the bottom edge or becomes partially unreachable.
+9. **AC-9** The toast/pending-action bar renders fully within the viewport, anchored bottom-left, on every supported screen size (including smaller/zoomed viewports) — it never extends past the screen edge or becomes partially unreachable, and its time-remaining indicator is a depleting visual loader, never digit-based text.
 
 ## Out of scope
 
