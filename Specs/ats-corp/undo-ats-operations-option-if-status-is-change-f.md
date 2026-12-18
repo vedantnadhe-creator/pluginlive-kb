@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 41
-updated_at: "2026-12-18T19:16:23.929Z"
+version: 42
+updated_at: "2026-12-18T19:16:25.778Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -87,13 +87,15 @@ Preview: https://corporate.design.dev.pluginlive.com/v2 · design session WA-mxt
 ## Build notes
 
 - Side-effect holding is the core technical problem: today a stage move or Mark Offered fires its email/invite synchronously (or via immediate BullMQ dispatch) as part of the action. This becomes a **delayed dispatch** — queue the side-effect with a 20s delay keyed by the `role_activity_events` row id, cancel the queued job on Undo. This delay is invisible to the recruiter: the row already shows the new status; only the mail/invite is held back.
-- **Stacking delay (AC-6):** a second action on a candidate with an already-pending (undelivered) dispatch must extend/restart that candidate's delay to a fresh 20s from the new action, not run concurrently with the old one — per-candidate there is at most one pending dispatch job at a time, and a new action cancels the old queued job and enqueues a new one with its own 20s delay and its own revert target (the state immediately before the newest action, per AC-6).
-- **Undo reachable anywhere:** since Undo can't depend on the toast's component still being mounted, the pending action needs to live in shared/global state (e.g. a small store or a lightweight polling/socket-fed "pending actions" list) that any page can read and act on.
+- **Stacking delay (AC-6):** a second action on a candidate with an already-pending (undelivered) dispatch must extend/restart that candidate's delay to a fresh 20s from the new action — per-candidate there is at most one pending dispatch job at a time, and a new action cancels the old queued job and enqueues a new one with its own 20s delay and its own revert target.
+- **Undo reachable anywhere:** since Undo can't depend on the toast's component still being mounted, the pending action needs to live in shared/global state (e.g. a small store or a lightweight polling/socket-fed "pending actions" list).
 - Reuse the existing activity-event model (`role_activity_events`, `stageMove { reason, by, at, from, to }` per roles-v2.md) for both the pending-action record and the revert entry, rather than a new table.
 - `corporate-node`'s existing endpoints (`/final-round/decision`, `/applicants/offers`, the Move/Resend routes) are the natural place to add the delayed-dispatch + cancel/replace-on-new-action logic; `isDecisionApplicable`'s state-transition rules (roles-v2.md) still gate what a revert is allowed to produce.
 - Bulk actions: one toast for the whole batch, but each candidate's delayed dispatch is tracked and cancellable independently.
 - `corporate-node-v2` is not involved (Roles already moved off it per roles-v2.md); build happens against `corporate-node` + `corporate-react-v2` only (AC-8).
-- No "Applying…" row state to build — removing it also removes the need for a new status-badge variant; the optimistic UI update can reuse the existing status-write path, it just needs to be paired with the delayed (not immediate) backend dispatch.
+- **Removing confirm dialogs:** the build guard `tests/offer-marks-confirm.test.cjs` (prebuild, per roles-v2.md) exists specifically to check the confirm-before-action flow; it needs to be rewritten or removed to match the new no-confirm behaviour, not left asserting a flow that no longer exists.
+- **Removing the hover control:** delete the ↻ Undo offer answer UI (component + its call into the `offered` (undo) decision) from the candidate row. Confirm with build whether the backend `isDecisionApplicable` transition path for `offered` (undo) is still reachable from anywhere else before removing it server-side, or whether it becomes fully dead code once the hover control is gone.
+- No "Applying…" row state to build — the optimistic UI update can reuse the existing status-write path, paired with the delayed (not immediate) backend dispatch.
 
 ## Rollout
 
