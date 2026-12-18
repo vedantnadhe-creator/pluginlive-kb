@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 4
-updated_at: "2026-12-18T17:44:38.298Z"
+version: 5
+updated_at: "2026-12-18T17:44:43.280Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -37,7 +37,13 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## Acceptance criteria
 
-
+1. **AC-1** Given a recruiter moves one or more candidates to a stage, rejects them, or marks them Offered on the Roles v2 role page, when the action completes, then a toast appears naming the action and candidate count with an **Undo** control, visible for the configured undo window.
+2. **AC-2** Given the toast is visible, when the recruiter clicks **Undo** before it expires, then every candidate in that action reverts to its exact prior stage/status with no confirm dialog, and a reversal entry is written to `role_activity_events`.
+3. **AC-3** Given a status change whose normal flow sends an email or assessment invite (e.g. a stage move that dispatches an assessment, or Mark Offered), when the recruiter clicks Undo inside the window, then that email/invite is never sent.
+4. **AC-4** Given the undo window expires without the recruiter clicking Undo, then the status change takes effect exactly as it does today, including any side-effect mail, with no extra delay perceptible to the recruiter.
+5. **AC-5** Given an Offer Accepted/Rejected action is undone via the toast, when the undo window later closes for a *different*, un-undone candidate's same action, then the existing ↻ Undo offer answer control is unaffected and still works on committed offer answers.
+6. **AC-6** Given two recruiters act on the same candidate within the undo window (e.g. recruiter A moves a candidate, recruiter B also moves them before A's toast expires), when A clicks Undo, then the system either blocks the undo with a clear message or safely no-ops rather than silently discarding B's change — exact behaviour per Open Questions.
+7. **AC-7** Given a candidate list is filtered or the recruiter navigates off the role page while a toast is showing, then the pending action still resolves correctly (commits or is undoable) without requiring the toast to stay on screen — or, if the toast must stay mounted to allow undo, that constraint is documented and tested.
 
 ## Out of scope
 
