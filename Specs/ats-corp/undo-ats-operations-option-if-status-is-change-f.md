@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 29
-updated_at: "2026-12-18T18:56:02.798Z"
+version: 30
+updated_at: "2026-12-18T19:03:04.802Z"
 design_status: "building"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -32,8 +32,8 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
   - **Move to a Stage** (any round, including Rejected / Not selected)
   - **Mark Offered**
   - **Offer Accepted** / **Offer Rejected** (the manual answer, separate from the existing persistent "Undo offer answer" hover control, which stays as a second, longer-lived way back)
-- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant). The toast/bar is fixed to the viewport and must stay fully on-screen at every supported viewport size — never clipped or pushed off the bottom edge.
-- **The candidate row updates to the new status immediately** (optimistic), the same as any status change today — there is no separate "Applying…" pending visual state on the row. The only visible sign the action is still reversible is the toast/pending-action surface and its Undo control.
+- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, anchored to the **bottom-left** of the viewport, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant). The remaining time is shown only as a **visual reverse/depleting loader** on the toast — no numeric "Xs" countdown text. The toast/bar must stay fully on-screen at every supported viewport size — never clipped or pushed off the screen edge.
+- **The candidate row updates to the new status immediately** (optimistic), the same as any status change today — there is no separate "Applying…" pending visual state on the row. The only visible sign the action is still reversible is the toast/pending-action surface, its reverse loader, and its Undo control.
 - **Undo works from anywhere in the app within the 20s window**, not only while the toast is still on screen — dismissing the toast (✕) or navigating away does not forfeit the ability to undo; the pending action needs a persistent (not toast-bound) representation for this to be reachable (see Design).
 - Clicking **Undo** at any point before the window closes:
   - Reverts the jrsm stage / `stage_dispatches` / offer-status rows — and the row's display — back to their immediately-prior value for every candidate in that action.
