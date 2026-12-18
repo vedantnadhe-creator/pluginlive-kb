@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 14
-updated_at: "2026-12-18T17:52:00.754Z"
+version: 15
+updated_at: "2026-12-18T17:52:09.266Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -69,11 +69,13 @@ Needs a design pass (spec already flags `design_required: true`):
 
 ## Build notes
 
-- Side-effect holding is the core technical problem: today a stage move or Mark Offered fires its email/invite synchronously (or via immediate BullMQ dispatch) as part of the action. This needs to become a **delayed dispatch** — queue the side-effect with a delay equal to the undo window, keyed by the `role_activity_events` row id, and cancel that queued job if Undo is clicked before it fires.
-- Reuse the existing activity-event model (`role_activity_events`, `stageMove { reason, by, at, from, to }` per roles-v2.md) for the revert entry rather than a new table.
-- `corporate-node`'s existing endpoints (`/final-round/decision`, `/applicants/offers`, the Move/Resend routes) are the natural place to add the delayed-dispatch + cancel-on-undo logic; `isDecisionApplicable`'s state-transition rules (roles-v2.md) should also gate what an Undo is allowed to revert to, so Undo can't put a candidate into an invalid state another action created in the meantime (see AC-6).
-- Bulk actions: a single toast for the whole batch, but each candidate's side-effect must be independently delayed/cancellable in case a later action touches one candidate in the batch before Undo is clicked.
-- `corporate-node-v2` is not involved (Roles already moved off it per roles-v2.md); build happens against `corporate-node` + `corporate-react-v2`.
+- Side-effect holding is the core technical problem: today a stage move or Mark Offered fires its email/invite synchronously (or via immediate BullMQ dispatch) as part of the action. This becomes a **delayed dispatch** — queue the side-effect with a 20s delay keyed by the `role_activity_events` row id, cancel the queued job on Undo.
+- **Stacking delay (AC-6):** a second action on a candidate with an already-pending (undelivered) dispatch must extend/restart that candidate's delay to a fresh 20s from the new action, not run concurrently with the old one — effectively, per-candidate there is at most one pending dispatch job at a time, and a new action replaces it (cancels the old queued job, enqueues a new one with its own 20s delay and its own revert target).
+- **Undo reachable anywhere (open Q4):** since Undo can't depend on the toast's component still being mounted, the pending action needs to live in shared/global state (e.g. a small store or a lightweight polling/socket-fed "pending actions" list) that any page can read and act on, not local component state tied to the toast.
+- Reuse the existing activity-event model (`role_activity_events`, `stageMove { reason, by, at, from, to }` per roles-v2.md) for both the pending-action record and the revert entry, rather than a new table — confirm during build whether `role_activity_events` can represent "pending, not yet committed" or whether a thin new pending-state column/table is needed (open to a schema check once build starts).
+- `corporate-node`'s existing endpoints (`/final-round/decision`, `/applicants/offers`, the Move/Resend routes) are the natural place to add the delayed-dispatch + cancel/replace-on-new-action logic; `isDecisionApplicable`'s state-transition rules (roles-v2.md) still gate what a revert is allowed to produce.
+- Bulk actions: one toast for the whole batch, but each candidate's delayed dispatch is tracked and cancellable independently, since AC-6's stacking rule applies per-candidate, not per-batch.
+- `corporate-node-v2` is not involved (Roles already moved off it per roles-v2.md); build happens against `corporate-node` + `corporate-react-v2` only (AC-8).
 
 ## Rollout
 
