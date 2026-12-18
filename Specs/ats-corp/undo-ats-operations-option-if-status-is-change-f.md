@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 10
-updated_at: "2026-12-18T17:45:33.129Z"
+version: 11
+updated_at: "2026-12-18T17:49:51.850Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -77,8 +77,14 @@ DEV → UAT → PROD, following the same path as the rest of Roles v2 (per `role
 ## Open questions
 
 1. What is the undo window length — 8s? 10s? 15s? Does it match any existing convention elsewhere in the product (e.g. Gmail's 5–10s)?
+20s is okay i think, we can iterate later, ideally adding a dismiss action would help considering we are keeping longer timeframe
 2. Does every status-changing action get the *same* window, or does a bulk action (more candidates, more to re-check) get longer?
+ya let's ideally give it to all
 3. Concurrent-edit behavior (AC-6): if another user or Auto-Pilot changes a candidate's state while the undo window is still open, does Undo block, no-op, or force the revert and overwrite the newer change?
+delay of operation is equivalent to the undo seconds, ideally show applying action
 4. Must the toast stay mounted (blocking navigation away from the role page) for Undo to remain available, or can Undo work from anywhere in the app within the window?
+anywhere within the window
 5. Does this extend to v1 legacy roles later, or stay Roles v2-only permanently?
+v2 only
 6. Should the existing ↻ Undo offer answer control be retired once the toast ships, or do both coexist long-term (toast for the first few seconds, hover control after)?
+let's try both
