@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 6
-updated_at: "2026-12-18T17:44:48.184Z"
+version: 7
+updated_at: "2026-12-18T17:45:04.193Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -56,7 +56,11 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## Design
 
-
+Needs a design pass (spec already flags `design_required: true`):
+- Toast/snackbar pattern consistent with any existing toast usage in corporate-react-v2 (check for a shared Toast/Snackbar component before introducing a new one).
+- Bulk-action toast copy ("Moved 12 candidates to Offer") vs single-candidate copy.
+- Visual countdown or plain fixed-duration toast — decide during design, not engineering.
+- Confirm there's no visual collision with the existing confirm dialogs already used for Move/Accept/Reject/Undo-offer-answer today (those stay on the normal, non-undo path; the toast only follows the already-confirmed action).
 
 ## Build notes
 
