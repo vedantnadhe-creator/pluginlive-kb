@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 40
-updated_at: "2026-12-18T19:16:22.094Z"
+version: 41
+updated_at: "2026-12-18T19:16:23.929Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -71,15 +71,16 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 Build this on the **existing shared design-system package** already consumed by `corporate-react-v2` (the `ui` package, versioned — 0.2.6 on UAT per roles-v2.md — also used by the `assessment-creation` wizard) rather than one-off components:
 - Use the design-system's own Toast/Snackbar component if one exists there already (check before adding a new one). Include an explicit Dismiss (✕) alongside Undo — dismissing must NOT forfeit the 20s undo window.
-- **Position: bottom-left of the viewport**, not bottom-right or centered — matches the PM's explicit placement call.
-- **Time remaining is a visual reverse/depleting loader** (e.g. a shrinking progress bar or ring on the toast itself), never a numeric "20s", "19s"... countdown — the loader alone communicates urgency without cluttering the toast with digits.
-- **Fix: the toast/pending-action bar must be reliably anchored within the viewport** — current preview (`https://corporate.design.dev.pluginlive.com/v2`) has had it running off-screen; use the design system's standard fixed-position/safe-area handling for bottom-anchored elements, now specifically bottom-left, rather than a raw `position: fixed` with no inset accounting.
+- **Position: bottom-left of the viewport**, not bottom-right or centered.
+- **Time remaining is a linear, bottom-anchored depleting progress bar on the toast** (not a circular/ring loader, not numeric "20s"/"19s" text).
+- The toast/pending-action bar must be reliably anchored within the viewport at every screen size — never clipped or pushed off-screen.
 - **No per-row "Applying…" state** — the candidate row shows its new status immediately, same visual treatment as any committed status change today.
+- **Remove the pre-action confirm dialogs** on Move to a Stage, Accept, Reject, and Mark Offered — Undo is now the only safety net, so these dialogs (and their copy in the content catalogue) should be removed, not just left unused.
+- **Remove the ↻ Undo offer answer hover control** from the candidate row (the right-side hover affordance) — it's superseded by the toast/pending-action Undo and should not remain as a second, now-redundant path.
 - Pull toast copy from the design system's **content catalogue** (the same mechanism behind `empty_states` / `negative_actions` labels) — don't hardcode toast strings in-component.
 - **Z-index:** fit the toast and the persistent pending-action tray into the existing token scale in `src/styles/ds/app.css` (`--z-tooltip` 70, `--z-dialog` 80, `--z-popover` 90) — confirm the right tier with design.
-- A **persistent pending-action surface** independent of the toast, built from the design system's existing badge/popover primitives, so Undo stays reachable app-wide even after the toast is dismissed or the recruiter navigates away; it should sit at the same bottom-left anchor so multiple pending actions (if any) stack predictably in one place rather than scattering.
+- A **persistent pending-action surface** independent of the toast, built from the design system's existing badge/popover primitives, so Undo stays reachable app-wide even after the toast is dismissed or the recruiter navigates away; it should sit at the same bottom-left anchor so multiple pending actions (if any) stack predictably in one place.
 - Bulk vs single-candidate toast copy, both from the catalogue.
-- No visual collision with the existing Move/Accept/Reject/Undo-offer-answer confirm dialogs — those still fire before the action is taken.
 
 Preview: https://corporate.design.dev.pluginlive.com/v2 · design session WA-mxtav3hh
 
