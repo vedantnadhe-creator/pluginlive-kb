@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 11
-updated_at: "2026-12-18T17:49:51.850Z"
+version: 12
+updated_at: "2026-12-18T17:51:55.787Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -23,17 +23,20 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## What
 
-- A toast/snackbar appears immediately after a status-changing action on the Roles v2 role page (`corporate-react-v2` `/v2/roles/:id`), for both single-candidate and bulk actions:
+- A toast/snackbar appears immediately after a status-changing action on the Roles v2 role page (`corporate-react-v2` `/v2/roles/:id`), for **every** such action, single-candidate and bulk alike (same window for both — no special-casing bulk):
   - **Move to a Stage** (any round, including Rejected / Not selected)
   - **Mark Offered**
-  - **Offer Accepted** / **Offer Rejected** (the manual answer, separate from the existing persistent "Undo offer answer" hover control, which stays as-is for after the toast expires)
-- The toast reads e.g. "Moved 3 candidates to Offer · Undo" and stays visible for a fixed, short window (default 8–10s, exact value an open question below).
-- Clicking **Undo** before the window closes:
+  - **Offer Accepted** / **Offer Rejected** (the manual answer, separate from the existing persistent "Undo offer answer" hover control, which stays as a second, longer-lived way back)
+- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant).
+- The affected candidate rows show an **"Applying…"** pending state for the full 20s, not an instantly-committed look — the row visibly hasn't settled yet, which is what makes Undo trustworthy and also covers navigation (see below).
+- **Undo works from anywhere in the app within the 20s window**, not only while the toast is still on screen — dismissing the toast (✕) or navigating away does not forfeit the ability to undo; the pending action needs a persistent (not toast-bound) representation for this to be reachable (see Design).
+- Clicking **Undo** at any point before the window closes:
   - Reverts the jrsm stage / `stage_dispatches` / offer-status rows to their immediately-prior value for every candidate in that action.
   - Adds a reversal entry to `role_activity_events` (not a silent rewrite) so the audit trail shows "moved then undone" rather than erasing history.
-  - Guarantees no side-effect mail (assessment invite, offer mail, reminder) is sent for the undone action — side-effects tied to the action must be held until the undo window passes, not fired immediately and then also sent on undo.
-- Letting the window expire (or navigating away / refreshing) commits the action normally — side-effects fire then, same as today.
-- Does not replace the existing ↻ Undo offer answer control; that remains the way back after the toast window has closed.
+  - Guarantees no side-effect mail (assessment invite, offer mail, reminder) is sent for the undone action.
+- **A second status-changing action on a candidate that is still inside an earlier action's pending window** does not block or silently clobber the first — it gets its own full 20s "Applying…" window on top, i.e. the effective delay before anything commits stacks with whatever pending window is already running on that candidate. The recruiter sees "Applying…" the whole time, never a false "done".
+- Letting the window expire commits the action normally — side-effects (invite mail, offer mail) fire only then, same timing semantics as today, just delayed by 20s.
+- Coexists with the existing ↻ Undo offer answer control — both are kept; the toast/Undo is the fast first-20-seconds path, the hover control remains for after.
 
 ## Acceptance criteria
 
