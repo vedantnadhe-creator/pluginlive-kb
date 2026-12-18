@@ -2,13 +2,13 @@
 id: "undo-ats-operations-option-if-status-is-change-f"
 title: "undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made"
 area: "ATS  corp"
-stage: "Design"
+stage: "Build"
 design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 63
-updated_at: "2026-12-18T19:58:29.636Z"
+version: 64
+updated_at: "2026-12-18T19:58:31.663Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
