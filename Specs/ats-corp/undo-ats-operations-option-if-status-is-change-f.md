@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 2
-updated_at: "2026-12-18T17:42:10.574Z"
+version: 3
+updated_at: "2026-12-18T17:42:23.159Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -19,7 +19,7 @@ Recruiters change candidate status a lot in Roles v2 — Move to a Stage, Reject
 
 ## Outcome
 
-
+After any candidate status-changing action in Roles v2, the recruiter sees a brief, dismissible confirmation (toast) with an **Undo** action. Clicking Undo within the window reverts the status change exactly, with no confirm dialog and no email/notification ever sent for the undone action. This cuts accidental-action recovery from "find the candidate again and manually move them back" to one click, and prevents candidates receiving a mail for an action the recruiter immediately reversed.
 
 ## What
 
