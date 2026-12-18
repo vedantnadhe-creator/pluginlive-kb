@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 8
-updated_at: "2026-12-18T17:45:16.632Z"
+version: 9
+updated_at: "2026-12-18T17:45:28.573Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -72,7 +72,7 @@ Needs a design pass (spec already flags `design_required: true`):
 
 ## Rollout
 
-
+DEV → UAT → PROD, following the same path as the rest of Roles v2 (per `roles-v2.md`, most Roles v2 features ship DEV+UAT first with PROD pending). No DB migration expected unless the revert needs its own event subtype on `role_activity_events` — confirm during build notes before assuming none.
 
 ## Open questions
 
