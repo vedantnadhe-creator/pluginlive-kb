@@ -1184,14 +1184,23 @@ runs the *same* TypeScript rules the browser used to run, so results cannot drif
   `fresh=1` (recruiter's own action) rebuilds unless a build is running / < 3 s old; `fresh=live` (live SSE event)
   reuses ≤ 15 s — a busy role costs at most one rebuild per 15 s. Concurrent callers share one build. LRU 20 roles per
   Next process, ~1 KB per applicant (ponytail: move to corporate-node SQL / shared cache past tens of thousands).
+  **Several replicas (PROD runs 2 pods) — `since`/`covers`:** each pod keeps its own copy, and a stage move keeps the
+  applicant count, so the pod that didn't serve the post-move refresh used to keep serving its mid-move copy (PROD
+  2026-12-18: 49 moved, list showed 18 / 31 again until a page refresh). Every view reply now carries `covers` (server
+  time the copy is current to: its build start, or the `since` it was rebuilt for). After the tab's own change
+  (`fresh=1`) the browser remembers that `covers` per role and sends it as `since` on every later view read and on
+  Select all; a pod whose copy doesn't cover it rebuilds once. Skew-safe (a rebuild covers `max(now, since)`); a
+  `since` more than 5 min ahead of the pod's clock is ignored. Live events (`fresh=live`) don't raise `since`, so
+  another recruiter's change can still lag ≤ 15 s on the other pod. (`forgetRole` removed — it was never called.)
+  Since DEV `6e99fd3f` / UAT `a237a031` (2026-12-18); two-pod check `~/scripts/rv2-since-check/check.sh` (DEV box).
 - Pure rule modules shared by browser and BFF: `roles/[id]/_applicantView.ts` (view context, segment, search+filters,
   sort, keyset cursor `[sortValue, appliedAt, id]`, summary), `_components/applicants/roleFilters.ts` (filter rules +
   `filterFacetsOf`: option counts against the other filters, one pass per filter instead of per option),
   `_components/roleKpis.ts` (KPI digest).
-- `GET /api/roles/:id/applicants/view?s=<JSON {search, filters, sort}>&cursor&limit(≤1000, default 50)&summary=1&fresh`
-  → `{ total, matching, applicants, nextCursor, summary? }`; summary = `segments` (pipeline bar), `facets` (filter
+- `GET /api/roles/:id/applicants/view?s=<JSON {search, filters, sort}>&cursor&limit(≤1000, default 50)&summary=1&fresh&since`
+  → `{ total, matching, applicants, nextCursor, covers, summary? }`; summary = `segments` (pipeline bar), `facets` (filter
   panel), `kpi` (KPI cards), `institutes` (institutes drawer counts). Bad JSON/filters → 400.
-- `POST /api/roles/:id/applicants/selection {s}` → every matching candidate (answers/profile/rationale stripped) for
+- `POST /api/roles/:id/applicants/selection {s, since}` → every matching candidate (answers/profile/rationale stripped) for
   "Select all N matching"; bulk actions then go through the existing endpoints in 500-id batches; export accepts it
   all. `{only: "emails"}` → emails for Add candidates' duplicate warning (loaded only when that drawer opens).
 - Browser: `useApplicantView(roleId, view)` (page owns search/filters/sort); new view = new first page (250 ms
@@ -1204,7 +1213,7 @@ browser frozen 9.1 s → ≤ 0.5 s; search 2.2 s (frozen) → 1.1 s; cold open 1
 12k rows ≈ 6 s), warm ~2 s; select-all ~1–2 s. Pipeline bar, KPIs and all 12,372 ids in order identical.
 
 **Tests:** `tests/applicant-view-parity.test.ts` (30 filter/search/sort cases, paging, mid-scroll arrivals, counts vs
-the old in-browser code) and `tests/applicant-snapshot.test.ts` (one call, fallback paging, freshness, stale serve)
+the old in-browser code) and `tests/applicant-snapshot.test.ts` (one call, fallback paging, freshness, stale serve, `since` across replicas)
 both run in `prebuild`. Live kit: `~/wt/rv2-list/checks` (DEV box).
 
 **Load-test role (DEV only):** "[LOAD TEST] 12k applicants" `e84cfbb2-05ed-40e4-8f0f-67767eacf26b` under DEV corporate
