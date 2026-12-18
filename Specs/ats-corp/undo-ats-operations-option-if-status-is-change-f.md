@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 50
-updated_at: "2026-12-18T19:41:09.997Z"
+version: 51
+updated_at: "2026-12-18T19:41:15.528Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -103,5 +103,6 @@ DEV → UAT → PROD, following the same path as the rest of Roles v2 (per `role
 
 ## Open questions
 
-1. **Offer-answer reversal after the 20s window:** with the ↻ Undo offer answer hover control removed, is direct Accepted ↔ Rejected switching enough, or does the product need a replacement way to send a committed offer answer back to "awaiting answer" once the 20s window has passed? Currently out of scope (see Out of scope), but worth a deliberate call rather than an accidental gap.
+1. **Offer-answer reversal after the 20s window:** with the ↻ Undo offer answer hover control removed, is direct Accepted ↔ Rejected switching enough, or does the product need a replacement way to send a committed offer answer back to "awaiting answer" once the window has passed? Currently out of scope (see Out of scope).
 2. The 20s window length is expected to be revisited once there's real usage data — not a blocker, just a known future iteration.
+3. **Reversed from an earlier decision:** Undo was originally meant to be reachable "from anywhere in the app" via a persistent pending-action surface (open question #4 in the first pass). That surface is now removed — Undo only works while the toast itself is on screen, and dismissing/navigating away commits the action early. Flagging this explicitly since it's a direct reversal, not a refinement.
