@@ -417,3 +417,12 @@ Cherry-picks (`-x`) of the 16–17 Dec UAT work onto the live PROD commit; `v2-r
   Only Evaluation path without Assessment subscription.
 DB: `corporate.applicant_notes` (+ `applicant_notes_role_jrsm_idx`) created before the deploy (DB-Scripts `ad19446`). Env: none.
 Rollback: `v2_release.py rollback <svc>` (previous `4453548c` / `b56b01b5` / `45a3a056` / `e3dccb81` / `2b1cc5c9`).
+
+## DB admin password `plprodadmin` (2026-12-18)
+
+`plprodadmin` is the OCI-created admin login of `pl-v2-pg16` (CREATEROLE/CREATEDB, member of `oci_admin_role`; not a superuser). No application uses it: apps use `plproduction`. Only our admin tools use it (`~/pl-v2-setup/db-*.sh`, `litellm-db.sh`, golive `v2_psql V2_ADMIN=1`, `tools/rollback/rb.py`, `snapshot_fill_*`).
+
+- Working copy: `~/.pgadmin` (0600) on pl-v2-app `150.230.233.167`.
+- **Backup: OCI Vault secret `pl-v2-db-plprodadmin`** (created 2026-12-18, not yet in `terraform/vault.tf`).
+- 2026-12-18: an agent session ran `rm -f ~/.pgadmin` while querying PROD; there was no other copy. Kushal restored the file by hand (password never pasted into chat), then it was copied to Vault and verified (login + Vault/file hash match).
+- Rule: never `rm` `~/.pgadmin`; pass the password via stdin, not by copying the file to `/tmp`. If the file is lost, restore it from the Vault secret.
