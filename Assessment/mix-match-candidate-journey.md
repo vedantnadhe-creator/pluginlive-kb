@@ -168,6 +168,26 @@ Verified on UAT: floating Behaviour + Aptitude to a corporate, then adding a
 candidate, produces exactly one `mixMatchAssessmentInvite` per candidate and no
 portal reminder.
 
+### An add that adds nobody new invites nobody (2026-12-18)
+
+**Incident (PROD 2026-12-17, Centricity Wealthtech):** 45 candidates got 3,149
+invites (~65 each) in 24 min. The recruiter moved candidates into the "Multiple"
+(Mix & Match) ATS round 1–2 at a time (~212 moves). Each move hits the ATS
+stage-move path (`Assessment.js`, add to float parts with `deferInvite`), and
+most candidates were already on the float, so `addedEmails` was `[]`.
+`sendFloatInvites` treated an empty `emails` list as "everyone on the float" for
+**every** intent, so each move re-invited the whole float.
+
+Current rule:
+- In `sendFloatInvites`, an empty `emails` list means "everyone" **only when
+  `intent === "reminder"`** (Send Reminders with nothing selected). For
+  `invite` / `resend` an empty list sends nothing (`{ invited: 0 }`).
+- Both add paths (`addStudentsToAssessment` handler and the ATS stage-move path
+  in `Assessment.js`) skip the call when `addedEmails` is empty; the resend path
+  already did.
+- Test: `test/floatInviteEmptyList.spec.js`.
+- Live: DEV `df09674` + UAT `8bc0ff3` (2026-12-18). **PROD pending.**
+
 ### The WhatsApp invite names every part (2026-08-20)
 
 The email above listed all the parts from day one; **WhatsApp did not**, and the
