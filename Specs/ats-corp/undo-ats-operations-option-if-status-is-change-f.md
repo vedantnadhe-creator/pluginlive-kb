@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 31
-updated_at: "2026-12-18T19:03:06.693Z"
+version: 32
+updated_at: "2026-12-18T19:03:08.859Z"
 design_status: "building"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -68,11 +68,13 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 Build this on the **existing shared design-system package** already consumed by `corporate-react-v2` (the `ui` package, versioned — 0.2.6 on UAT per roles-v2.md — also used by the `assessment-creation` wizard) rather than one-off components:
 - Use the design-system's own Toast/Snackbar component if one exists there already (check before adding a new one). Include an explicit Dismiss (✕) alongside Undo — dismissing must NOT forfeit the 20s undo window.
-- **Fix: the toast/pending-action bar must be reliably anchored within the viewport** — current preview (`https://corporate.design.dev.pluginlive.com/v2`) has it running off the bottom edge instead of staying fixed and fully visible. Use the design system's standard fixed-position/safe-area handling for bottom-anchored elements rather than a raw `position: fixed` with no bottom-inset accounting.
-- **No per-row "Applying…" state** (removed per PM feedback) — the candidate row shows its new status immediately, same visual treatment as any committed status change today. Simpler: no new status-badge variant needed for this.
-- Pull toast copy from the design system's **content catalogue** (the same mechanism behind `empty_states` / `negative_actions` labels), so wording stays consistent with the rest of the product — don't hardcode toast strings in-component.
-- **Z-index:** fit the toast and the persistent pending-action tray into the existing token scale in `src/styles/ds/app.css` (`--z-tooltip` 70, `--z-dialog` 80, `--z-popover` 90) — confirm the right tier with design, since both must sit above normal content and stay visible even with dialogs/drawers open.
-- A **persistent pending-action surface** independent of the toast, built from the design system's existing badge/popover primitives, so Undo stays reachable app-wide even after the toast is dismissed or the recruiter navigates away.
+- **Position: bottom-left of the viewport**, not bottom-right or centered — matches the PM's explicit placement call.
+- **Time remaining is a visual reverse/depleting loader** (e.g. a shrinking progress bar or ring on the toast itself), never a numeric "20s", "19s"... countdown — the loader alone communicates urgency without cluttering the toast with digits.
+- **Fix: the toast/pending-action bar must be reliably anchored within the viewport** — current preview (`https://corporate.design.dev.pluginlive.com/v2`) has had it running off-screen; use the design system's standard fixed-position/safe-area handling for bottom-anchored elements, now specifically bottom-left, rather than a raw `position: fixed` with no inset accounting.
+- **No per-row "Applying…" state** — the candidate row shows its new status immediately, same visual treatment as any committed status change today.
+- Pull toast copy from the design system's **content catalogue** (the same mechanism behind `empty_states` / `negative_actions` labels) — don't hardcode toast strings in-component.
+- **Z-index:** fit the toast and the persistent pending-action tray into the existing token scale in `src/styles/ds/app.css` (`--z-tooltip` 70, `--z-dialog` 80, `--z-popover` 90) — confirm the right tier with design.
+- A **persistent pending-action surface** independent of the toast, built from the design system's existing badge/popover primitives, so Undo stays reachable app-wide even after the toast is dismissed or the recruiter navigates away; it should sit at the same bottom-left anchor so multiple pending actions (if any) stack predictably in one place rather than scattering.
 - Bulk vs single-candidate toast copy, both from the catalogue.
 - No visual collision with the existing Move/Accept/Reject/Undo-offer-answer confirm dialogs — those still fire before the action is taken.
 
