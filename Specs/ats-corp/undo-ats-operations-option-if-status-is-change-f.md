@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 5
-updated_at: "2026-12-18T17:44:43.280Z"
+version: 6
+updated_at: "2026-12-18T17:44:48.184Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -47,7 +47,12 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## Out of scope
 
-
+- Does not cover undoing assessment scores, retakes, or the existing Resend / Remind actions.
+- Does not cover institute campus-invite accept/reject, or candidate deletion from a role.
+- Does not replace or change the existing ↻ Undo offer answer hover control — that stays for after the toast window closes.
+- Does not apply to Auto-Pilot's automatic advance/reject (engine-driven moves with no recruiter click) — only recruiter-initiated actions get a toast.
+- v1 (legacy, non-engine) roles' `updateStudentStatus` moves are out of scope for v1; this targets Roles v2 (`corporate-react-v2` + `corporate-node`) only, matching where stage-move/offer actions already live per roles-v2.md.
+- PROD rollout is out of scope for the initial build — ships DEV/UAT first, same as the rest of Roles v2 (per `roles-v2.md`, most recent Roles v2 features are "PROD pending").
 
 ## Design
 
