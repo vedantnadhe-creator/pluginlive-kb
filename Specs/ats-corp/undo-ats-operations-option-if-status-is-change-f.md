@@ -7,9 +7,9 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 62
-updated_at: "2026-12-18T19:56:28.470Z"
-design_status: "review"
+version: 63
+updated_at: "2026-12-18T19:58:29.636Z"
+design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
 design_preview: "https://corporate.design.dev.pluginlive.com/v2"
