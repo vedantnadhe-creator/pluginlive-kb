@@ -8,8 +8,8 @@ bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
 source: null
-version: 4
-updated_at: "2026-12-18T22:00:15.890Z"
+version: 5
+updated_at: "2026-12-18T22:11:17.071Z"
 feature: "ai-interview"
 subfeature: "ai-interview/engine"
 ---
@@ -18,7 +18,17 @@ subfeature: "ai-interview/engine"
 
 ## Why
 
-`AI_Interview` (v1) and `AI_Interview_v2` "Complete AI Interview" run on two separate engines — separate fastapi routers (`/ai-interview/*` vs `/ai-interview-v2/*`), separate gateway tasks (`pl/interview-probe`/`pl/interview-must-ask` vs `pl/interview-skeleton`/`pl/interview-slot`/`pl/interview-v2-score`), and separate student-node orchestration. v2 reuses some v1 modules for bank-sourced questions, but several v1 refinements have not been ported: the KB explicitly documents "Slots follow the parameter weights — AI Interview (v1) only... v2 unchanged", and other fixes are inconsistently tagged "v1 / no note" vs "v1 + v2". Every new conversational-engine fix (language-split handling, role-play scenes, recruiter-question planner tiers/twins/drills/probes, listener-based Communication scoring, full recording, verdict bands) currently has to be hand-ported from v1 to v2, or it silently doesn't apply to v2's voice blocks at all. The longer this continues, the more the two engines diverge and the more expensive (and bug-prone) it gets to keep them in sync.
+The live voice-turn engine is already shared between `AI_Interview` (v1) and `AI_Interview_v2` "Complete AI Interview": both go through the same student-node handler, `app/handlers/aiInterviewHandler.js`, which calls the same fastapi v1 endpoints (`/ai-interview/generate-question`, `/score-turn`, `/score-final`, via `FastAPIService.js:522-555`) regardless of type. So v2 voice blocks already inherit v1's planner, language-split handling, role-play scenes, recruiter-question tiers/twins/drills/probes, and listener-based Communication scoring.
+
+The actual "v1 is ahead" gap is narrower than it looks, and lives in a small number of explicit opt-outs inside that shared handler:
+- `aiInterviewHandler.js:1342` — `byWeight: !isAIInterviewV2` keeps v2 on the pre-2026-10-26 strongest-first recruiter-question ranking instead of v1's weight-proportional fix.
+- `aiInterviewHandler.js:1385-1386` — `counts`/`allowances` are forced to `null` for v2, so the live question picker never tracks per-parameter balance for v2 interviews at all.
+
+Two other branches look like gaps but are deliberate and should **not** be touched: `aiInterviewQuestionBudget.js:65-67` gives v2 a wider question-count range (floor 1 / ceiling 50 vs v1's 8/15) because v2 supports much larger mixed papers, and `aiInterviewHandler.js:2244-2325` deliberately skips v1's voice-turn-minimum dropout gate for v2 (code comment: "v2 is scored as a whole paper ... never against the voice-turn minimum") because v2 has its own whole-paper abandoned-session scoring path.
+
+Separately, fastapi-ai-engine's `AIInterviewV2` module (`skeleton.py`, `slot_content.py`, `answer_scoring.py`, `summary.py`, `choice_completion.py`, `question_bank.py` — plans the Interview Flow and scores non-voice rows) is genuinely its own thing, solving a problem v1 never had. It reuses exactly two v1 functions — `tts()` and `transcribe_answer()` — and nothing else; there is no meaningful duplication to remove there.
+
+The risk worth fixing is the two confirmed live-planner opt-outs, plus whatever a fuller audit finds beyond them — not a full engine rebuild.
 
 ## Outcome
 
