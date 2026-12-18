@@ -13,6 +13,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## YouTube daily-quota key failover (UAT + PROD V1.1.156, 18 December 2026)
+
+**Live on UAT and PROD.** YouTube calls now move to the next enabled, configured key when Google confirms that the current key is invalid or has exhausted its **daily** quota (`quotaExceeded`, `dailyLimitExceeded` or `RESOURCE_EXHAUSTED`). A temporary `429`, `rateLimitExceeded` or `userRateLimitExceeded` remains on the same key and follows the existing retry behaviour; it never rotates keys merely because of a burst limit.
+
+- The shared resolver keeps the primary key plus enabled fallback slots in their configured order (maximum five, de-duplicated), without returning a secret to the browser. The change covers discovery search, AI video metadata, trainer-curriculum curation, search, AI Coach, section content, lesson/video quiz metadata and the Admin credential check.
+- The local `youtube_search_quota_daily` guard is now configured for the active capacity rather than being left at the first key's 100-call allowance. At release time UAT has **2 enabled keys / 200 search.list calls per Pacific day** and PROD has **3 enabled keys / 300 calls**. The remaining available slots are not silently enabled; an administrator must save a valid, enabled key in Admin → LLM Config.
+- Admin → LLM Config now explains the policy. Admin → YouTube discovery policy shows the enabled-key count and the maximum combined budget, and permits that bounded budget to be saved. The setting changes no secrets and no schema.
+- Keys belonging to the same Google Cloud project still share that project's quota; failover does not create additional provider quota in that case.
+
+UAT commit `23ba61669`, snapshot `~/banking-sb/snapshots/20261218T055528Z`, rebuilt entry `index-abXaUcyO.js`. PROD is scoped release `dde6d1d71` on `release/prod-v1.1.156`, tagged [`v1.1.156`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.156), snapshot `/data/backups/prod-v1156-20261218T060743Z`, entry `index-DPrcj7C_.js`. Both sites returned HTTP 200; the protected settings endpoint returned 401 without a session; deployed function sources and the staff UI marker were verified. The focused UAT branch tests passed 17/17 and the production-release tests 19/19, including a simulated `quotaExceeded` response moving from the primary to the next key. No live YouTube quota was consumed for verification. No migration was applied.
+
 ## Trainer module-group actions (UAT + PROD V1.1.155, 17 December 2026)
 
 **Live on UAT and PROD.** Trainer Portal → Trainer Curriculum → Build & manage → **Module Groups** now gives each trainer-owned group named actions rather than relying on an unlabeled icon row:
