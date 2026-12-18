@@ -13,6 +13,14 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Add AI Topic source-citation resolver (UAT V1.1.157, PROD V1.1.158, 18 December 2026)
+
+**Live on UAT and PROD.** The repeated **“The selected source passage did not support the new lesson”** `422` was not an LLM gateway or model-fallback failure. `generate-topics` had already received a normal response from the configured `pl/lms-long-form` route; the deterministic evidence guard then rejected it when the planner selected a short heading or narrow sentence and the lesson writer accurately taught the same concept from a different sentence in the supplied trainer source.
+
+The resolver still tries the model-selected passage first. If that passage does not share enough substantive terms with the generated lesson and outcome, it now chooses the strongest literal passage from the **same supplied description / extracted curriculum** that does. It does not search other modules, invent a quote, or relax the evidence rule: an invalid passage id or a lesson with no supporting source sentence still returns the existing `422`. Provider outages remain distinct errors; the deterministic LLM fallback is deliberately not allowed to fabricate trainer curriculum.
+
+UAT is commit `5275559c3` (`V1.1.157`), snapshot `~/banking-sb/snapshots/20261218T061159Z`, entry `index-DLPpyrHT.js`. PROD had advanced to V1.1.156 during release preparation, so the isolated repair was rebuilt on that exact baseline as commit `0c73a9485` on `release/prod-v1.1.158`, tagged [`v1.1.158`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.158). PROD recovery snapshot: `/data/backups/prod-v1158-20261218T062423Z`; entry `index-Bgn6sQa9.js`. No database migration was applied. In both environments the application and edge-runtime copies of `generate-topics/continuation.ts` match the release hash and the function’s CORS endpoint returns HTTP 200. The focused continuation, tool-recovery and topic-generation suites passed **22/22**; the production bundle also built successfully.
+
 ## YouTube daily-quota key failover (UAT `23ba61669`, PROD V1.1.156, 18 December 2026)
 
 **Live on UAT and PROD.** YouTube calls now move to the next enabled, configured key when Google confirms that the current key is invalid or has exhausted its **daily** quota (`quotaExceeded`, `dailyLimitExceeded` or `RESOURCE_EXHAUSTED`). A temporary `429`, `rateLimitExceeded` or `userRateLimitExceeded` remains on the same key and follows the existing retry behaviour; it never rotates keys merely because of a burst limit.
