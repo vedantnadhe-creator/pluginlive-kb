@@ -13,6 +13,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## LMS v1 high-volume data controls (UAT `4b096f35a`, 18 December 2026)
+
+**Live on UAT only.** Large LMS lists and analytics no longer transfer an organisation's raw learner/activity history to a browser and reduce it there. The UAT build is commit `4b096f35a`, snapshot `~/banking-sb/snapshots/20261218T140052Z`, serving `index-MJ4NQ3y5.js`. PROD is unchanged.
+
+- **P0 — candidate directories:** Admin Candidate Management, Trainer Journey's assigned-candidate roster, and Institute Candidate Management call `candidate_directory_report`. It validates the signed-in role and institute/trainer scope in Postgres, applies search/filter/sort before paging, returns at most 100 rows (the UI requests 50), and caps nested module-progress and score detail at 20 items per returned candidate. Search input is debounced; selection and exports explicitly apply only to the current page.
+- **P1 — dashboards and leaderboard:** Institute Dashboard/Analytics use `institute_analytics_report` for chart-ready aggregates. Overall and subject Leaderboards use `leaderboard_report` and page at 20 candidates rather than downloading quiz/assessment activity. The report preserves current-user and podium data without sending the entire ranked population.
+- **P2 — operational analytics:** Duplicate identity audit uses `duplicate_identity_report` (10 groups per page); Error Logs show 50 direct, filtered rows per page; Error Trends, Practice Analytics and Simulation Dashboard use compact server reports. Simulation cards page at 50 packs and include no more than 20 recent attempts per pack.
+- **P3 — learner history:** Assessment, quiz, coding, proctoring and profile history requests are ordered and bounded (normally 100, 200 only where a recent analytics view needs it), preventing a long-lived account from freezing its own dashboard.
+
+The release adds four function-only migrations: `20261218133000_paged_candidate_directory.sql`, `20261218133500_institute_analytics_server_report.sql`, `20261218134000_paged_leaderboard_and_identity_audit.sql`, and `20261218134500_server_admin_analytics_reports.sql`. They use authenticated server-side authorization and bounded payloads; no table, column, enum or index was added. The full UAT migration/build completed successfully. Database smoke checks confirmed the new reports return one bounded candidate/leaderboard/simulation page, and the public UAT root returned HTTP 200. Focused regression coverage passed 22/22 and the production bundle built successfully before deployment.
+
 ## Add AI Topic source-citation resolver (UAT V1.1.157, PROD V1.1.158, 18 December 2026)
 
 **Live on UAT and PROD.** The repeated **“The selected source passage did not support the new lesson”** `422` was not an LLM gateway or model-fallback failure. `generate-topics` had already received a normal response from the configured `pl/lms-long-form` route; the deterministic evidence guard then rejected it when the planner selected a short heading or narrow sentence and the lesson writer accurately taught the same concept from a different sentence in the supplied trainer source.
