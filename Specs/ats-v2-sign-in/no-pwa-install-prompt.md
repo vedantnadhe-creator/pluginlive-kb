@@ -8,8 +8,10 @@ bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
 source: "ATS/auth-react-login-app.md#no-pwa-install-prompt-2026-09-02"
-version: 1
-updated_at: "2026-12-18T18:05:33.022Z"
+version: 2
+updated_at: "2026-12-18T22:00:17.725Z"
+feature: "sign-in"
+subfeature: null
 ---
 
 # No PWA install prompt
