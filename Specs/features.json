@@ -1,0 +1,159 @@
+[
+  {
+    "key": "admin-v2",
+    "name": "Admin v2",
+    "product": "ATS v2",
+    "catalog": "Admin v2"
+  },
+  {
+    "key": "ai-interview",
+    "name": "AI Interview",
+    "product": "Assessment"
+  },
+  {
+    "key": "ai-interview/candidate-flow",
+    "name": "Candidate flow"
+  },
+  {
+    "key": "ai-interview/engine",
+    "name": "Interview engine"
+  },
+  {
+    "key": "ai-interview/reports",
+    "name": "Reports & scoring"
+  },
+  {
+    "key": "assessments",
+    "name": "Assessments",
+    "product": "Assessment"
+  },
+  {
+    "key": "assessments/candidate-flow",
+    "name": "Candidate flow"
+  },
+  {
+    "key": "assessments/creation",
+    "name": "Creation & scheduling"
+  },
+  {
+    "key": "assessments/proctoring",
+    "name": "Proctoring"
+  },
+  {
+    "key": "assessments/reports",
+    "name": "Reports & scoring"
+  },
+  {
+    "key": "audit-log",
+    "name": "Audit log",
+    "product": "ATS v2",
+    "catalog": "Audit log"
+  },
+  {
+    "key": "bulk-upload",
+    "name": "Bulk candidate upload",
+    "product": "ATS v2",
+    "catalog": "Bulk candidate upload"
+  },
+  {
+    "key": "cefr",
+    "name": "CEFR levels",
+    "product": "ATS v2",
+    "catalog": "CEFR levels"
+  },
+  {
+    "key": "corporate-assessments",
+    "name": "Corporate assessment dashboard",
+    "product": "ATS v2",
+    "catalog": "Corporate assessment dashboard"
+  },
+  {
+    "key": "corporate-v2",
+    "name": "Corporate v2 platform",
+    "product": "ATS v2",
+    "catalog": "Corporate v2 platform"
+  },
+  {
+    "key": "cv-jd-match",
+    "name": "CV ↔ JD match",
+    "product": "ATS v2",
+    "catalog": "CV ↔ JD match"
+  },
+  {
+    "key": "institute-v2",
+    "name": "Institute portal v2",
+    "product": "ATS v2",
+    "catalog": "Institute portal v2"
+  },
+  {
+    "key": "lms-v1",
+    "name": "LMS v1",
+    "product": "LMS"
+  },
+  {
+    "key": "lms-v2",
+    "name": "LMS v2",
+    "product": "LMS"
+  },
+  {
+    "key": "oli",
+    "name": "Oli",
+    "product": "Internal"
+  },
+  {
+    "key": "roles-v2",
+    "name": "Roles v2",
+    "product": "ATS v2",
+    "catalog": "Roles v2 — hiring"
+  },
+  {
+    "key": "roles-v2/applicants",
+    "name": "Applicants"
+  },
+  {
+    "key": "roles-v2/application-form",
+    "name": "Application form"
+  },
+  {
+    "key": "roles-v2/dashboard",
+    "name": "Dashboard"
+  },
+  {
+    "key": "roles-v2/evaluation",
+    "name": "Evaluation & stages"
+  },
+  {
+    "key": "roles-v2/invites",
+    "name": "Campus invites"
+  },
+  {
+    "key": "roles-v2/offers",
+    "name": "Offers"
+  },
+  {
+    "key": "roles-v2/role-creation",
+    "name": "Role creation"
+  },
+  {
+    "key": "roles-v2/saved-lists",
+    "name": "Saved lists"
+  },
+  {
+    "key": "sign-in",
+    "name": "Sign-in",
+    "product": "ATS v2",
+    "catalog": "Sign-in"
+  },
+  {
+    "key": "tpo-sourcing",
+    "name": "TPO sourcing",
+    "product": "ATS v2",
+    "catalog": "TPO sourcing"
+  },
+  {
+    "key": "trainings",
+    "name": "Trainings",
+    "product": "ATS v2",
+    "catalog": "Trainings"
+  }
+]
