@@ -8,8 +8,10 @@ bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
 source: null
-version: 3
-updated_at: "2026-12-18T21:54:48.755Z"
+version: 4
+updated_at: "2026-12-18T22:00:15.890Z"
+feature: "ai-interview"
+subfeature: "ai-interview/engine"
 ---
 
 # AI Interview: Merge v1 engine into v2
