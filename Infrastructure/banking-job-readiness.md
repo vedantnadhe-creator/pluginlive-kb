@@ -13,7 +13,7 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
-## YouTube daily-quota key failover (UAT + PROD V1.1.156, 18 December 2026)
+## YouTube daily-quota key failover (UAT `23ba61669`, PROD V1.1.156, 18 December 2026)
 
 **Live on UAT and PROD.** YouTube calls now move to the next enabled, configured key when Google confirms that the current key is invalid or has exhausted its **daily** quota (`quotaExceeded`, `dailyLimitExceeded` or `RESOURCE_EXHAUSTED`). A temporary `429`, `rateLimitExceeded` or `userRateLimitExceeded` remains on the same key and follows the existing retry behaviour; it never rotates keys merely because of a burst limit.
 
