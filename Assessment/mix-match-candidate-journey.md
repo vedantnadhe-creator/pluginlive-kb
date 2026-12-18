@@ -186,7 +186,7 @@ Current rule:
   in `Assessment.js`) skip the call when `addedEmails` is empty; the resend path
   already did.
 - Test: `test/floatInviteEmptyList.spec.js`.
-- Live: DEV `df09674` + UAT `8bc0ff3` (2026-12-18). **PROD pending.**
+- Live: DEV `df09674` + UAT `8bc0ff3` + PROD `5ba8248` (branch `release-v2.44-hotfix-4` → `v2-release`, image `v2-release-5ba8248e`, 2026-12-18).
 
 ### The WhatsApp invite names every part (2026-08-20)
 
