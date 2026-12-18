@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 3
-updated_at: "2026-12-18T17:42:23.159Z"
+version: 4
+updated_at: "2026-12-18T17:44:38.298Z"
 ---
 
 # undo ats operations option - if status is change for a brief time there should be an undo option to reverse the action made
@@ -23,7 +23,17 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 
 ## What
 
-
+- A toast/snackbar appears immediately after a status-changing action on the Roles v2 role page (`corporate-react-v2` `/v2/roles/:id`), for both single-candidate and bulk actions:
+  - **Move to a Stage** (any round, including Rejected / Not selected)
+  - **Mark Offered**
+  - **Offer Accepted** / **Offer Rejected** (the manual answer, separate from the existing persistent "Undo offer answer" hover control, which stays as-is for after the toast expires)
+- The toast reads e.g. "Moved 3 candidates to Offer · Undo" and stays visible for a fixed, short window (default 8–10s, exact value an open question below).
+- Clicking **Undo** before the window closes:
+  - Reverts the jrsm stage / `stage_dispatches` / offer-status rows to their immediately-prior value for every candidate in that action.
+  - Adds a reversal entry to `role_activity_events` (not a silent rewrite) so the audit trail shows "moved then undone" rather than erasing history.
+  - Guarantees no side-effect mail (assessment invite, offer mail, reminder) is sent for the undone action — side-effects tied to the action must be held until the undo window passes, not fired immediately and then also sent on undo.
+- Letting the window expire (or navigating away / refreshing) commits the action normally — side-effects fire then, same as today.
+- Does not replace the existing ↻ Undo offer answer control; that remains the way back after the toast window has closed.
 
 ## Acceptance criteria
 
