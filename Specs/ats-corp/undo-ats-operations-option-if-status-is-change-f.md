@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 37
-updated_at: "2026-12-18T19:16:11.031Z"
+version: 38
+updated_at: "2026-12-18T19:16:17.280Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -31,9 +31,11 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 - A toast/snackbar appears immediately after a status-changing action on the Roles v2 role page (`corporate-react-v2` `/v2/roles/:id`), for **every** such action, single-candidate and bulk alike (same window for both — no special-casing bulk):
   - **Move to a Stage** (any round, including Rejected / Not selected)
   - **Mark Offered**
-  - **Offer Accepted** / **Offer Rejected** (the manual answer, separate from the existing persistent "Undo offer answer" hover control, which stays as a second, longer-lived way back)
-- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, anchored to the **bottom-left** of the viewport, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant). The remaining time is shown only as a **visual reverse/depleting loader** on the toast — no numeric "Xs" countdown text. The toast/bar must stay fully on-screen at every supported viewport size — never clipped or pushed off the screen edge.
-- **The candidate row updates to the new status immediately** (optimistic), the same as any status change today — there is no separate "Applying…" pending visual state on the row. The only visible sign the action is still reversible is the toast/pending-action surface, its reverse loader, and its Undo control.
+  - **Offer Accepted** / **Offer Rejected**
+- **No pre-action confirm dialog** for any of the above — the action applies immediately on click/selection, with the toast + Undo as the only safety net. This replaces today's "are you sure?" confirms on Move/Accept/Reject/Mark Offered.
+- **The existing ↻ Undo offer answer hover control is removed** (it sat on the right side of the candidate row) — the toast/pending-action Undo is now the only way to undo any status change, offer answers included.
+- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, anchored to the **bottom-left** of the viewport, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant). The remaining time is shown as a **linear, bottom-anchored depleting progress bar** on the toast itself (not a circular/ring loader, not numeric "Xs" text). The toast/bar must stay fully on-screen at every supported viewport size — never clipped or pushed off the screen edge.
+- **The candidate row updates to the new status immediately** (optimistic), the same as any status change today — there is no separate "Applying…" pending visual state on the row. The only visible sign the action is still reversible is the toast/pending-action surface, its depleting bar, and its Undo control.
 - **Undo works from anywhere in the app within the 20s window**, not only while the toast is still on screen — dismissing the toast (✕) or navigating away does not forfeit the ability to undo; the pending action needs a persistent (not toast-bound) representation for this to be reachable (see Design).
 - Clicking **Undo** at any point before the window closes:
   - Reverts the jrsm stage / `stage_dispatches` / offer-status rows — and the row's display — back to their immediately-prior value for every candidate in that action.
@@ -41,7 +43,7 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
   - Guarantees no side-effect mail (assessment invite, offer mail, reminder) is sent for the undone action.
 - **A second status-changing action on a candidate that is still inside an earlier action's pending window** does not block or silently clobber the first — the row simply updates to reflect the newest action, and the effective delay before anything actually commits (invisibly, on the backend) stacks with whatever pending window was already running on that candidate.
 - Letting the window expire commits the action for real — side-effects (invite mail, offer mail) fire only then, same timing semantics as today, just delayed by 20s, with no visible change to the row at that point since it already looked committed.
-- Coexists with the existing ↻ Undo offer answer control — both are kept; the toast/Undo is the fast first-20-seconds path, the hover control remains for after.
+- **After the 20s window closes, an offer answer can still be switched directly** (Accepted ↔ Rejected, per the existing state-transition rules), but there is no dedicated control to send it back to "awaiting answer" anymore, since the old hover control is gone — flagged in Open questions.
 
 ## Acceptance criteria
 
