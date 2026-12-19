@@ -449,3 +449,16 @@ topic each, no per-day quiz, one chapter quiz; chapter 11 = final assessment, Pa
 - Learners are enrolled by a `module_group_assignments` row for the group. Before creating an account, look the email up
   in `profiles.email` (sign-in matches the profile email; `enforce_registered_email_identity_v1` blocks a second
   account for the same email).
+
+## Every candidate gets the Enterprise plan (DEV + UAT 2026-12-19, PROD pending)
+
+Plans (`menu_access_controls` free/beginner/advanced/premium/enterprise columns, role `student`) decide which course
+steps a candidate sees: Videos/Quiz/Live need Beginner+, practice (`module_simulation`) Advanced+, voice calls
+(`robo_assistant`) Premium/Enterprise. Since 2026-12-19 every LMS v2 candidate is read as **Enterprise** whatever is stored
+(was "at least Advanced" since 2026-12-08), in the three places that apply plans and must agree: the learner app
+(`src/student-lms/lmsApi.ts` loadAccess), the simulation server (`_shared/sim-core.ts` entitlement) and the progress server
+(`_shared/lms-progress/server.ts`). Stored plans are not rewritten. Plans are due to be removed from LMS v2 altogether;
+LMS v1 is a separate app and unaffected. The new learner screens only use the voice-call gate; AI Tutor, AI Chat and
+Video Interview exist only on the old classic pages (`/modules/:id`, `/practice/interview`), which nothing links to.
+Commits: Development `f07b10e80`, UAT `bf1492be9`. Test `src/test/lmsCandidateEnterpriseFloor.test.ts`.
+To change a stored plan by hand, use the service role (`prevent_client_identity_control_mutation` blocks other writers).
