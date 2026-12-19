@@ -9,7 +9,7 @@ DNS or TLS of its own.
 |---|---|---|---|
 | DEV | admins https://admin.dev.pluginlive.com/lms/, candidates https://student.dev.pluginlive.com/lms/candidate/ | `Development` | DEV box |
 | UAT | admins https://admin.uat.pluginlive.com/lms/, candidates https://student.uat.pluginlive.com/lms/candidate/ (since 2026-11-18; `banking.uat/v2/*` redirects) | `UAT` | UAT box |
-| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release-v2.44-hotfix-1` = `f9398574d` (2026-12-09; before: `03468ae32`, 2026-12-04; before that: `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
+| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release-lms-20261219` = `6f0db7c5e` (2026-12-19; before: `176c71ad4`, 2026-12-16; `release-v2.44-hotfix-1` = `f9398574d`, 2026-12-09; `03468ae32`, 2026-12-04; `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
 
 The lmsv2 student UI was explicitly approved for PROD on 2026-11-19 and deployed as `39aec4b78`, based on
 `a650680df`. Its existing video-watch progress rule is included. Uncommitted designer work and the separate
@@ -467,3 +467,26 @@ LMS v1 is a separate app and unaffected. The new learner screens only use the vo
 Video Interview exist only on the old classic pages (`/modules/:id`, `/practice/interview`), which nothing links to.
 Commits: Development `f07b10e80`, UAT `bf1492be9`. Test `src/test/lmsCandidateEnterpriseFloor.test.ts`.
 To change a stored plan by hand, use the service role (`prevent_client_identity_control_mutation` blocks other writers).
+
+
+## PROD release 2026-12-19 (CRA course release)
+
+`release-lms-20261219` = `6f0db7c5e` = UAT `6f0db7c5e` = PROD `176c71ad4` + 4 commits. No migrations. Deployed with
+`~/pd-lmsv2-20261219/deploy.sh` (copy of the 12-16 script). Backup `/data/backups/lmsv2/prod-20261219T170806Z` (DB, www,
+functions). The local ssh session died after both builds; the remaining steps (functions sync, publish, symlink, DEPLOYED)
+were finished on the VM with `/tmp/lmsv2-finish-6f0db7c5e.sh` (log `/tmp/lmsv2-finish-6f0db7c5e.log`). Bundles checked:
+right backend, no DEV/UAT/local URLs. Lesson: run long PROD deploy steps detached on the VM (nohup + log), not over one ssh.
+
+### Changelog
+
+| # | Change | Commit (Development / UAT=PROD) | Who sees it |
+|---|---|---|---|
+| 1 | **Open navigation per course** (`metadata.lms.open_navigation`): every chapter, step, chapter quiz and the Next button open from the start; progress, the 95 % watch rule and quizzes still count | `36000b5fc` / `7ed0d9c6b` | Courses with the setting on (CRA only) |
+| 2 | **Every LMS v2 candidate gets the Enterprise plan** (was at least Advanced; PROD had no floor before): voice calls and every plan-gated step open to all candidates; stored plans unchanged | `f07b10e80` / `bf1492be9` | All LMS v2 candidates, all courses |
+| 3 | **No week plan on open-navigation courses**: no chapter/phase date ranges, pace chart, On track / Behind badge or "Estimated end time" (index, index sheet, dashboard card) | `945f7b1f5` / `49bab05ce` | Open-navigation courses (CRA) |
+| 4 | Course index header says "Chapter N of M" instead of "Week N of M" on open-navigation courses | `cf4a53834` / `6f0db7c5e` | Open-navigation courses (CRA) |
+
+Data on PROD the same day: Client Relationship Associate course copied from DEV (`~/lmsv2-setup/cra/promote/cra-copy.sql`),
+`open_navigation = true` on it, Jershini enrolled (learner account `bc114f47` and her admin-side account `96823b8f`, where a
+PluginLive admin's sign-in lands). Checked on PROD as both accounts: index without dates ("Chapter 1 of 11"), Chapter 4, the
+Chapter 7 voice call and Final Part D open directly, no page errors.
