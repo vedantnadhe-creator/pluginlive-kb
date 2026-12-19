@@ -428,6 +428,11 @@ gate (95% to count as watched), quizzes and completion still count exactly as be
   `src/student-lms/LmsCourseDetail.tsx` (`unlocked`, `chapterLocked`, `isOpen`, chapter `quizReady`, Next button) and
   the course index's chapter-quiz state. Test `src/test/lmsOpenNavigation.test.ts`.
 - Commits: Development `36000b5fc`, UAT `7ed0d9c6b` (cherry-pick on top of `176c71ad4`).
+- No schedule either (Development `945f7b1f5` + `cf4a53834`, UAT `49bab05ce` + `6f0db7c5e`, 2026-12-19): week-plan
+  courses date every chapter one week apart from the Monday of the week the course was assigned (course index,
+  course-index sheet, pace chart, On track / Behind badge, "Estimated end time" on the index and the dashboard card).
+  A course with `open_navigation` shows none of that (the badge still says Completed when done) and its header reads
+  "Chapter N of M" instead of "Week N of M". The dates were display-only; they never locked anything.
 - Plans still apply: a step the learner's plan does not include (e.g. a voice call without the voice plan) stays out
   of the course for that learner, open navigation or not.
 - Turned on for: **Client Relationship Associate** (`4a0458ef-6d11-5982-87d0-43a1b8e00fc7`) on DEV and UAT. To turn it
