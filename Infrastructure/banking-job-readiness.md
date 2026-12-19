@@ -13,6 +13,14 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Trainer assessment lists on desktop and mobile (19 December 2026)
+
+In the Trainer Portal, open **Assessments & Mapping → Assessments**. The published list shows the assessment title, mapped modules, publication date and publisher. Long descriptions have a short preview. **Full description** expands the text in place. On narrower screens the date, publisher and module move beneath the title with labels. Search, filters, Assessment Overview and the trainer toolbar adapt to the space left by the sidebar.
+
+A Chromium regression with controlled trainer data on both deployed sites checked nine viewport widths from 320 to 2,208 px, including long assessment, module and publisher text, a filter with no matches, sorting and expanding a description. On UAT a temporary Beginner trainer published an unassigned test assessment, loaded it through the signed-in portal and verified the displayed count against the trainer’s API. All fields fit at five widths from 320 to 1,440 px. The temporary records were removed.
+
+UAT runs commit `9d9c1ca6b` with entry `index-BhYZFZQV.js`. Its recovery snapshot is `~/banking-sb/snapshots/20261219T165641Z`. PROD runs tag `v1.1.163` at `23df29a63` with entry `index-Dke0Rs0a.js`. The live entry and release assets matched the production build. The pre-release snapshot is `/data/backups/prod-v1163-20261219T165919Z` on the LMS v1 VM.
+
 ## UAT first sign-in and staff screens on phones (19 December 2026)
 
 On a first visit, **Preparing your account** stays visible while the LMS loads the signed-in user's role. New learners then see **Welcome to PluginLive**, followed by the privacy notice. Trainers and admins go straight to the notice. Once the user agrees, the LMS remembers the agreement on reload. A live UAT browser check delayed the role lookup and verified the sequence for a college learner, trainer and admin.
