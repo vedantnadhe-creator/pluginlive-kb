@@ -472,7 +472,8 @@ To change a stored plan by hand, use the service role (`prevent_client_identity_
 ## PROD release 2026-12-19 (CRA course release)
 
 `release-lms-20261219` = `6f0db7c5e` = UAT `6f0db7c5e` = PROD `176c71ad4` + 4 commits. No migrations. GitHub Release / tag `lms-v2-20261219`:
-https://github.com/PluginLive-Technologies/lmsv2/releases/tag/lms-v2-20261219. Deployed with
+https://github.com/PluginLive-Technologies/lmsv2/releases/tag/lms-v2-20261219. Changelog page:
+https://bmv2bqg5gpcd.compat.objectstorage.ap-mumbai-1.oraclecloud.com/pl-uat-public-docs/changelogs/lmsv2/lmsv2-prod-changelog-20261219.html Deployed with
 `~/pd-lmsv2-20261219/deploy.sh` (copy of the 12-16 script). Backup `/data/backups/lmsv2/prod-20261219T170806Z` (DB, www,
 functions). The local ssh session died after both builds; the remaining steps (functions sync, publish, symlink, DEPLOYED)
 were finished on the VM with `/tmp/lmsv2-finish-6f0db7c5e.sh` (log `/tmp/lmsv2-finish-6f0db7c5e.log`). Bundles checked:
