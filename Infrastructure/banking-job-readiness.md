@@ -13,6 +13,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## UAT first sign-in and staff screens on phones (19 December 2026)
+
+On a first visit, **Preparing your account** stays visible while the LMS loads the signed-in user's role. New learners then see **Welcome to PluginLive**, followed by the privacy notice. Trainers and admins go straight to the notice. Once the user agrees, the LMS remembers the agreement on reload. A live UAT browser check delayed the role lookup and verified the sequence for a college learner, trainer and admin.
+
+On phones, the assessment creation and reporting screens fit the available width for trainers and admins. Admin **Modules**, **Trainer Assignments** and **Module Certificates** also fit. Tabs, filter buttons and long module category names wrap. Wide trainer assignment tables scroll within the table area. In **Assessment Analytics**, the assessment and group charts show the full name and score when a user taps or points at a bar. Long names wrap within the chart.
+
+On the deployed build, all 34 screens across the corporate learner, college learner, trainer and admin journeys passed in Chromium at 390 px and 1,440 px. The assessment chart also passed touch and mouse checks at 320, 390, 844 and 1,440 px. A learner completed a trainer-assigned lesson and scored 1/1 on its quiz. The result persisted after reload and appeared in both staff reports. A separate project passed through submission, return for revision and approval, with the student and admin both seeing 84/100.
+
+GitHub branch `UAT` and the UAT server use commit `689166be3`. The public entry bundle is `index-ClqwrYHW.js`. The release took recovery snapshots in `~/banking-sb/snapshots/20261219T074757Z` before the sign-in and layout changes and `~/banking-sb/snapshots/20261219T075911Z` before the chart fix. The staff-visible version is `V1.1.161`. [Sign-in and layout changes](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/633bbd884da2432221414e5a14ad1de96df3a0bf) · [Chart fix](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/689166be363c2462f304be69b870c7a402658fdf)
+
 ## Full-roster trainer reports and candidate assessment history (19 December 2026)
 
 Trainer → Module Groups → **Assign to candidates** searches the trainer’s eligible roster on the server, 50 names at a time. The selection survives search and page changes. Delegated groups use the trainer’s linked institute. Module Analytics and Assessment Overview use the same per-module aggregates across the roster, including progress stored against legacy learner and module IDs.
