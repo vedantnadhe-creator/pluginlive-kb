@@ -13,6 +13,18 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Full-roster trainer reports and candidate assessment history (19 December 2026)
+
+Trainer → Module Groups → **Assign to candidates** searches the trainer’s eligible roster on the server, 50 names at a time. The selection survives search and page changes. Delegated groups use the trainer’s linked institute. Module Analytics and Assessment Overview use the same per-module aggregates across the roster, including progress stored against legacy learner and module IDs.
+
+Candidate → **My Assessment Analytics** shows lifetime attempts, completions, average, best score and category totals. History has 25 attempts per page. The trend and per-assessment charts show the latest 100 graded attempts. All three report functions require an authenticated caller.
+
+UAT commit `972234759` serves `index-BK9FHAWJ.js`; recovery snapshot `~/banking-sb/snapshots/20261219T063025Z`. The deployed SQL regression reached and assigned candidate 51, counted each enrolled candidate once and retrieved the oldest of 125 attempts with correct lifetime scores. Its fixtures were rolled back.
+
+PROD release `v1.1.161` at `dae4594b9` serves `index-DSd_QWM7.js`. The recovery snapshot is `/data/backups/prod-v1161-20261219T063529Z` on the LMS v1 VM. The three report routes served the release bundle and sent signed-out sessions to the appropriate sign-in screen on both environments. Production asset hashes and report function privileges were verified after the switch.
+
+GitHub `Development` commit `5b7fdd312` includes the P0–P3 pagination backport. The scoped suites passed 77 tests on Development and 71 on the production source. Signed-in UAT browser checks covered Admin candidate search, Trainer group selection and module analytics, Candidate assessment history and the return to sign-in after logout for all three roles.
+
 ## Candidate assessment list access + load settings (UAT `c86f959f0`, 19 December 2026; PROD pending)
 
 **Live on UAT only.** Load tests on PROD copies (17–19 Dec, proctored "Cluster 5" assessment, made-up candidates) showed the candidate `assessments` list cost ~430 ms of DB CPU per request: the `Candidates can view mapped assessments` policy called `user_can_access_assessment(auth.uid(), id)` for every row, re-resolving the candidate's institute and module access each time. That capped the 2 OCPU PROD VM at ~300 concurrent candidates.
