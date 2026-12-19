@@ -1,5 +1,7 @@
 # aividya — Platform admin (aividya team running many schools) (UAT, feat/chat-simulations 51c60207)
 
+The UAT release on 19 December 2026 added server-side paging to registries, oversight reports and operational histories. [Admin pagination and migration details](pilvidya-portal-pagination.md)
+
 Migration `20261118250000_admin_platform.sql`. Every new function checks the caller's **admin area** (internal role).
 
 ## Admin menu (rebuilt 2026-11-14)
