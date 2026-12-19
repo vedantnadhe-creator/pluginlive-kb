@@ -9,6 +9,13 @@ it or returns it for a redo. Students also see their own periods for the day and
 - **Student → Timetable & Attendance** (`/student/timetable`, `student.timetable`): Today with **Now** / **Next**, the week grid, and attendance: this month %, present/late/absent/excused, warning below 75%, last 30 days, last-90-days line.
 - **Student dashboard → Due today & next 7 days**: homework not yet submitted (or returned) appears as kind "Homework" (Start → `/student/homework`).
 
+## Homework history and family visibility on 19 December 2026
+
+- Students can search homework by title or subject across their class and section. The To do, Submitted and Marked counts cover all matching work. Each page returns 25 summaries. Opening an assignment loads its instructions and the student's own submission.
+- Teachers can search their assignments and the marking roster. The submitted, marked and late counts cover the class across all roster pages. Opening a student loads that answer. Returning work sends it back to To do with the teacher's feedback. Marking a resubmission makes the score and final feedback available to the student.
+- Parents can open **Class homework** on Today or This Week for the selected, verified child. The open and overdue counts include returned assignments. Submitted counts work awaiting marking. Marked work shows the teacher's score. Each list previews up to five assignments. **Refresh homework** updates these figures independently of the daily AI digest. [Family home on UAT](https://pilvidya.uat.pluginlive.com/parent)
+- The live parent query is restricted to the parent dashboard service. It checks the verified family link and uses the child's school, class and section to find assignments. Its response contains summaries and marks. The student's answers, attachments and written teacher feedback stay in the student and teacher journeys. [Application release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/441f4e5d2680fe45d87a9b3052eaa44f4cba31f5)
+
 ## Teacher timetable validation (2026-11-18)
 - `/teacher/ops#timetable` keeps each period's mapped subject teacher rather than stamping the saving teacher on every period.
 - UI and `teacher_replace_timetable_slots(uuid,jsonb)` reject assigning the same teacher to another class at the same day/period in that school. Duplicate day/period slots and invalid periods are rejected; selected teachers must belong to the school.
