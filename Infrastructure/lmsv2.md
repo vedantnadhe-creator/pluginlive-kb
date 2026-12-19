@@ -414,3 +414,38 @@ Development; UAT snapshot `20261216T053736Z`). Frontend only: no migration, env 
   line with the active sub-chapter marked, chapter quiz as a numbered row (only when `quizRequired && !chapter.noQuiz`).
 
 Open upgrades (not blockers): convert Word/PPT resources to PDF so they open in the pop-up; add a poster per course film.
+
+## Open navigation per course (DEV 2026-12-19, UAT 2026-12-19, PROD pending)
+
+By default the candidate course page unlocks strictly by progress: a step opens when the steps before it are
+done, a chapter when the previous chapter's days are done and its chapter quiz is passed, and the chapter quiz when
+every day of the chapter is done. A course can switch all of that off with **`admin_modules.metadata.lms.open_navigation = true`**:
+every chapter, day, step, the chapter quiz and the Next button are open from the start. Progress, the video watch
+gate (95% to count as watched), quizzes and completion still count exactly as before, so the progress ring and
+"Course complete" stay real. Courses without the key behave as before.
+
+- Code: `CourseDef.openAll` (from the metadata key, `_shared/lms-progress/lmsData.ts`) → `useProgress.openAll` in
+  `src/student-lms/LmsCourseDetail.tsx` (`unlocked`, `chapterLocked`, `isOpen`, chapter `quizReady`, Next button) and
+  the course index's chapter-quiz state. Test `src/test/lmsOpenNavigation.test.ts`.
+- Commits: Development `36000b5fc`, UAT `7ed0d9c6b` (cherry-pick on top of `176c71ad4`).
+- Plans still apply: a step the learner's plan does not include (e.g. a voice call without the voice plan) stays out
+  of the course for that learner, open navigation or not.
+- Turned on for: **Client Relationship Associate** (`4a0458ef-6d11-5982-87d0-43a1b8e00fc7`) on DEV and UAT. To turn it
+  on elsewhere: `UPDATE admin_modules SET metadata = jsonb_set(metadata, '{lms,open_navigation}', 'true') WHERE id = '<module>';`
+
+## Client Relationship Associate course (DEV, UAT, PROD data 2026-12-19)
+
+24-hour CRA job-readiness course (YES Securities role-aligned), module `4a0458ef-6d11-5982-87d0-43a1b8e00fc7`, course group
+`0844aeee-c8ee-55e3-bed3-6152ecfea51f` "Client Relationship Associate (DEV)", domain Capital Markets. 11 chapters (one
+topic each, no per-day quiz, one chapter quiz; chapter 11 = final assessment, Part A replaces the quiz).
+- Steps per chapter: "About This Chapter" film → lessons (own lesson film + ~150-word quick summary where a film exists,
+  else a Markdown reading with "Go deeper" and Azure Aarti narration, or a YouTube video + summary) → practice
+  (AI-reviewed upload, chat role play, voice call preceded by a "Model Call" film) → "Chapter Recap" film → chapter quiz.
+  Chapter 1 starts with "Welcome to the Course"; Final Part D is preceded by an Excel method film. 50 own films in
+  `pl-uat-public-docs/cra-videos/v1/` (shared by all envs).
+- Source of truth is DEV, built by `~/lmsv2-setup/cra/import.py` (content.py, formatted/, short/, videos/own_videos.json).
+  UAT and PROD get an exact data copy with the same ids: `~/lmsv2-setup/cra/promote/cra-copy.sql` (rebuild from DEV,
+  then dry-run and apply on `lmsv2_uat` / `lmsv2_prod`). No code deploy is needed for content.
+- Learners are enrolled by a `module_group_assignments` row for the group. Before creating an account, look the email up
+  in `profiles.email` (sign-in matches the profile email; `enforce_registered_email_identity_v1` blocks a second
+  account for the same email).
