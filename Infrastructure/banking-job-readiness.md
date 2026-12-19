@@ -13,6 +13,26 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Candidate assessment list access + load settings (UAT `c86f959f0`, 19 December 2026; PROD pending)
+
+**Live on UAT only.** Load tests on PROD copies (17–19 Dec, proctored "Cluster 5" assessment, made-up candidates) showed the candidate `assessments` list cost ~430 ms of DB CPU per request: the `Candidates can view mapped assessments` policy called `user_can_access_assessment(auth.uid(), id)` for every row, re-resolving the candidate's institute and module access each time. That capped the 2 OCPU PROD VM at ~300 concurrent candidates.
+
+- **Migration `20261219100000_assessments_list_rls_set_based`:** new `private.my_accessible_assessment_ids()` (SECURITY DEFINER, EXECUTE `authenticated`/`service_role` only) computes the same rule set-wise once per statement — published, institute-open (no `assessment_institute_mapping` and no `institute_ids`, or the caller's institute matches), and a candidate override or `module_id`/`selected_modules` in `private.my_accessible_module_ids()`. Its CTEs are `materialized` (without that the module lookup re-ran per row: 145 ms instead of 11 ms). The policy now uses `(select …)` init-plans for `has_role`/trainer lookups and `id = any(my_accessible_assessment_ids())` for non-trainers; `Admins (assessments tab) can manage assessments` is wrapped the same way. `private.user_can_access_assessment()` is unchanged and still used by other tables. Test `supabase/tests/assessments-list-rls.sql` (rolled back; part B checks every candidate/student user, ~2 min on UAT); rollback `supabase/rollbacks/20261219100000_assessments_list_rls_set_based.down.sql`.
+- **Verified:** PROD copy, all 447 users — identical visible assessments before/after; candidate list 429 ms → 5 ms. UAT: test passed for every user; site, auth and REST 200.
+- **Stack settings (UAT `~/banking-sb/docker-compose.yml`, backup `.bak-loadfix`):** `PGRST_DB_POOL` 20 → 60; `GOTRUE_DB_MAX_POOL_SIZE: "40"` (a login rush exhausted Postgres `max_connections` 200); functions `ulimits.nofile` 65536 ("Too many open files" at ~1,000 submits). Applied with `docker compose up -d --no-deps rest auth functions` **then `docker restart banking-sb-gateway`** — without the gateway restart every request through it returns 502 (stale upstream addresses). Script: `~/banking-prod-plan/loadtest/lt3/patch_compose.py` (idempotent).
+
+**Capacity with the fixes** (PROD copy, candidate saves an answer every 15 s, webcam snapshot every 20 s, two 3 MB videos):
+
+| Server | Before fixes | With fixes |
+|---|---|---|
+| 2 OCPU / 12 GB (PROD today) | ~300 at once; 370 → 30% errors | **~400 sustained** (0% errors, pages < 0.35 s); 500 → no errors but pages 5–11 s |
+| 4 OCPU / 24 GB | 1,000 in 60 s → 16–29% errors | **1,000 in 60 s passes** (0.1% errors, pages < 0.65 s; logins 6–10 s during the rush); gradual fast to ~1,000, slow from ~1,240 |
+| 8 OCPU / 48 GB | — | **2,000 in 2 min fails** (6–8% errors at only 42% CPU) |
+
+**Next limit — storage API.** The Supabase storage container (one Node process, ~1 core) receives every proctoring snapshot; above ~1,000–1,200 proctored candidates the gateway times out connecting to it, regardless of VM size. 2,000 at once needs snapshot uploads to go straight to object storage (signed upload URLs), storage replicas, or a longer snapshot interval. Turning LMS v2 off gave no extra capacity (it is idle; CPU is LMS v1's own work). Not done: single-request answer save (needs a unique `(attempt_id, question_id)` index and a duplicate clean-up first).
+
+**PROD:** nothing changed. Release = cherry-pick `c86f959f0` onto `release/prod-v1.1` + `patch_compose.py` on `/opt/banking-sb` + gateway restart.
+
 ## LMS v1 high-volume data controls (UAT `2cf7e7061`, PROD V1.1.160, 18 December 2026)
 
 **Live on UAT and PROD.** Large LMS lists and analytics no longer transfer an organisation's raw learner/activity history to a browser and reduce it there. The UAT checkout is `2cf7e7061` (a test-only follow-up to runtime commit `4b096f35a`), snapshot `~/banking-sb/snapshots/20261218T184559Z`, serving `index-MJ4NQ3y5.js`. The follow-up aligns regression assertions with the server-paged report implementation; it does not change runtime behaviour. PROD is scoped release [`v1.1.160`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.160), commit `7f70acb93` on `release/prod-v1.1.160`, with recovery snapshot `/data/backups/prod-v1160-20261218T190129Z` and entry `index-Y8QH0Scu.js`.
