@@ -1,5 +1,10 @@
 # lmsv2 — the separate v2 LMS app at `/v2` (DEV, UAT, PROD — 2026-11-16)
 
+> **Backend changed 2026-12-21:** LMS v2 no longer uses the Supabase services on DEV and UAT. The API is
+> `lmsv2-node` (see [lmsv2-node.md](lmsv2-node.md)); on DEV the Supabase containers are stopped, on UAT they still run
+> as a fallback. `~/lmsv2-sb/deploy.sh` still builds the frontend and applies migrations. PROD is unchanged.
+
+
 `lmsv2` is a **separate application**: its own repo, its own self-hosted Supabase stack, its own database and
 its own file prefix. It started on 2026-11-16 as a full copy of Banking Job Readiness (code, data and files), and
 the two now evolve independently. It is served under `/v2/` on the same host as the banking app, so it needs no
