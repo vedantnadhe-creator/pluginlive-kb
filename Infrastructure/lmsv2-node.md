@@ -1,4 +1,4 @@
-# lmsv2-node — LMS v2 backend without Supabase (DEV + UAT, 2026-12-21)
+# lmsv2-node — LMS v2 backend without Supabase (DEV + UAT, Supabase services stopped on both 2026-12-21)
 
 `lmsv2-node` (repo `PluginLive-Technologies/lmsv2-node`, Fastify 5 + Prisma 6.19, CommonJS) replaces the self-hosted
 Supabase services LMS v2 used (PostgREST, GoTrue, Storage, Deno edge functions, Realtime). The database is unchanged:
@@ -62,8 +62,10 @@ integrations; no Gemini key in the service env.
   metabase, cert-renderer run). Host nginx `sites-enabled/lmsv2-node-compat.conf` owns the old gateway addresses
   172.17.0.1:8240 and 127.0.0.1:8220 → lmsv2-node, so user-management-node (`LMS_PROVIDER_URL`) and corporate-node
   (`LMS_ATS_URL`) work unchanged. `~/lmsv2-sb/deploy.sh` no longer restarts rest or syncs edge functions.
-- **UAT (2026-12-21):** everything above is live, but the Supabase containers still run as a fallback; the gateway
-  (172.17.0.1:8240) still serves server-to-server callers (user-management-node, corporate-node) from the Deno functions.
+- **UAT (2026-12-21):** same as DEV. Supabase services stopped (rest, auth, storage, functions, realtime, gateway; db and
+  cert-renderer run — Metabase was not running on UAT before either). Host nginx `sites-enabled/lmsv2-node-compat.conf` owns
+  172.17.0.1:8240 + 127.0.0.1:8220 → lmsv2-node, so user-management-node and corporate-node work unchanged.
+  `~/lmsv2-sb/deploy.sh` no longer restarts rest or syncs edge functions.
 - cert-renderer is published on 127.0.0.1:8250 (`CERT_RENDERER_URL`) on DEV and UAT.
 - JWT secret not rotated: the anon key it signs is baked into corporate-node, user-management-node and the lmsv2 frontend.
 
@@ -76,6 +78,6 @@ integrations; no Gemini key in the service env.
 
 ## Rollback
 
-- DEV step 5: `sudo rm /etc/nginx/sites-enabled/lmsv2-node-compat.conf && sudo systemctl reload nginx && cd ~/lmsv2-sb && docker compose start rest auth storage functions realtime gateway`.
+- DEV or UAT step 5: `sudo rm /etc/nginx/sites-enabled/lmsv2-node-compat.conf && sudo systemctl reload nginx && cd ~/lmsv2-sb && docker compose start rest auth storage functions realtime gateway`.
 - Routes (DEV/UAT): restore `/etc/nginx/snippets/*.bak-*-pre-lmsv2-node` / `*-pre-p6-block`, reload nginx; then redeploy the
   frontend from a pre-exit commit (`lmsv2` `92ad4d303` on DEV is the last version with the Supabase fallback inside it).

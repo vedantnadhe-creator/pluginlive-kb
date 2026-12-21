@@ -1,8 +1,7 @@
 # lmsv2 — the separate v2 LMS app at `/v2` (DEV, UAT, PROD — 2026-11-16)
 
 > **Backend changed 2026-12-21:** LMS v2 no longer uses the Supabase services on DEV and UAT. The API is
-> `lmsv2-node` (see [lmsv2-node.md](lmsv2-node.md)); on DEV the Supabase containers are stopped, on UAT they still run
-> as a fallback. `~/lmsv2-sb/deploy.sh` still builds the frontend and applies migrations. PROD is unchanged.
+> `lmsv2-node` (see [lmsv2-node.md](lmsv2-node.md)); the Supabase services are stopped on DEV and UAT (2026-12-21). `~/lmsv2-sb/deploy.sh` still builds the frontend and applies migrations. PROD is unchanged.
 
 
 `lmsv2` is a **separate application**: its own repo, its own self-hosted Supabase stack, its own database and
