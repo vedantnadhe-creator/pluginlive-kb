@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 66
-updated_at: "2026-12-18T22:00:12.033Z"
+version: 67
+updated_at: "2026-12-21T05:43:58.200Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -105,7 +105,7 @@ DEV → UAT → PROD, following the same path as the rest of Roles v2 (per `role
 
 ## Open questions
 
-1. **Offer-answer reversal after the 20s window:** with the ↻ Undo offer answer hover control removed, is direct Accepted ↔ Rejected switching enough, or does the product need a replacement way to send a committed offer answer back to "awaiting answer" once the window has passed? Currently out of scope (see Out of scope).
-2. The 20s window length is expected to be revisited once there's real usage data — not a blocker, just a known future iteration.
+1. **Offer-answer reversal after the 3s window:** with the ↻ Undo offer answer hover control removed, is direct Accepted ↔ Rejected switching enough, or does the product need a replacement way to send a committed offer answer back to "awaiting answer" once the window has passed? Currently out of scope (see Out of scope). A 3s window makes this more likely to matter in practice than the original 20s did, since recruiters have far less time to catch a mistake.
+2. The window length has moved twice already (20s → briefly discussed 2.5s → settled at 3s). Worth confirming 3s is deliberate and not a typo for "30s", given how much shorter it is than every value considered so far, and given usability concerns about reacting within 3 seconds, especially for bulk actions where the recruiter has multiple names to read in the toast.
 3. **Reversed from an earlier decision:** Undo was originally meant to be reachable "from anywhere in the app" via a persistent pending-action surface (open question #4 in the first pass). That surface is now removed — Undo only works while the toast itself is on screen, and dismissing/navigating away commits the action early. Flagging this explicitly since it's a direct reversal, not a refinement.
    - **Answer (Kushal Siddesh  PM, 2026-12-18):** reverse this please
