@@ -25,9 +25,22 @@ students `prabha+0001tsudnetu9@pluginlive.com` and `sailesh+0222201@pluginlive.c
 the DEV box in `/data/jrj-app/logins-c06a2239.txt` (owner-only). Enrol with
 `enrol_campus.py <campus_id> <tpo_email> --only <email1,email2>` so other people's students are never added.
 
-Known gap: `sailesh+0222201` has mobile 9080814197, which already belongs to Sailesh's own LMS V1 learner
-`sailesh@pluginlive.com`; the bridge (correctly) refuses to link a second account to that mobile, so his LMS V1
-learning link needs a decision (another test student or mobile).
+Sailesh's journey candidate uses the DEV test mobile **9820000222** (his real 9080814197 belongs to his own LMS V1
+learner `sailesh@pluginlive.com`, and the bridge correctly refuses to link two accounts to one mobile); his LMS V1
+learner was created by the bridge on 2026-12-21. Use the `98200002xx` series for further test mobiles.
+
+## Learning catalogue (DEV)
+
+Plans are blocked (`insufficient_catalogue_hours`) when a role's pool is below the target (Track A up to 60 h,
+pool = `BOTH` modules; Track B up to 80 h, pool = `BOTH` + `B`). Each pilot role therefore has, besides its LMS V1
+course modules:
+
+- **Mock interviews – <role>** (30 h, Track B, `metadata.jr_mock_interview_sessions=20`): progress = finished
+  Practice Hub AI interviews since the plan start.
+- **Practice tests – <role>** (30 h, `BOTH`, `metadata.jr_practice_test_sessions=20`): progress = finished
+  Practice Hub AI MCQ tests since the plan start (bridge commit 637be43bd).
+
+Pools on 2026-12-21: Track A 62–67.5 h, Track B 92–97.5 h. Topic completion and topic quizzes also count.
 
 ## DEV map
 
@@ -37,5 +50,11 @@ learning link needs a decision (another test student or mobile).
 | Institute menu | `institute-react` side menu **Job Readiness** → `/journey/` |
 | Adapter | `admin-node` scheduler job `job_readiness_sync` (`assessment.cron_config`; `settings.campusIds` = test college) |
 | College ATS | `student.job_readiness` (+ role map), Job Ready badge/filter, Rule Engine criterion, recommendations |
-| LMS V1 | edge function `jr-lms-bridge` (link learner, assign plan modules, one-time sign-in, progress incl. mock interviews) |
+| LMS V1 | edge function `jr-lms-bridge` in `bankingjobreadiness` `Development` (link learner, assign plan modules, one-time sign-in, progress incl. mock interviews and practice tests); `deploy.sh` syncs it from `~/banking-dev-app` |
 | AI | LiteLLM tasks `pl/jr-*`, key alias `job-readiness-journey-dev` |
+
+## Interview scoring note
+
+AI Interview v2 areas marked *not assessed* are not scored 0: the adapter (`admin-node`
+`app/helpers/jobReadinessScores.js`) gives them the weighted average of the assessed areas, which equals
+re-spreading the BRD weights over the assessed areas. An interview with nothing assessed scores 0.
