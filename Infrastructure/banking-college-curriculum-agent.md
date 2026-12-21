@@ -11,6 +11,12 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Robo Faculty source-safe class continuation (UAT V1.1.166, 21 December 2026)
+
+Robo Faculty still sends generated class turns through the independent source checker. When every generated teaching claim is removed because the approved course source has too little usable evidence, the class now continues instead of returning HTTP 422. It saves the learner's message and returns a deterministic, source-safe practice question in the selected class language. The prompt names the validated syllabus topic, or the unit title when a free-text topic is not in that syllabus. It makes no unsupported factual claim, adds no diagram, leaves the class in its current stage and does not score the learner's response. The normal reviewed reply, scoring and stage progression are unchanged. A checker or network outage remains a 503 and saves no partial turn.
+
+The UAT release is [commit `52b7b848c`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/52b7b848c8904d040dec821e72e09a462d3b00ea); snapshot `~/banking-sb/snapshots/20261221T153549Z`. The deployed `robo-faculty` handler and shared review source matched that release. Its public V1.1.166 bundle loaded, the function answered preflight with HTTP 200 and correctly rejected an unauthenticated class request with HTTP 401. Ten focused suites passed 132 tests. No database migration is required.
+
 ## MMS semester progress and faculty preparation, 21 December 2026
 
 LMS v1 UAT **V1.1.164** serves the RGCMS semester journey from [the UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/5e99c7d06543bdf14c121e1d9ac3c50bd28a3853).
