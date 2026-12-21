@@ -277,15 +277,19 @@ A published module's topics get their quiz bank filled in the background, so lea
   check after 2 min (`refill`). Edits and refills only follow modules already prepared by a publish or Prepare now.
 - **Existing courses are not queued automatically.** Queue chosen ones with
   `select quiz_pregen_enqueue_module_v1('<module id>', 'manual');` or the module's Prepare now.
-- **Worker:** `app/jobs/quiz-pregen.js` in every lmsv2-node process, every 30 s, up to 5 jobs (SKIP LOCKED);
+- **Worker:** `app/jobs/quiz-pregen.js` in every lmsv2-node process, **event-driven**: `quiz_pregen_enqueue_v1` sends
+  `NOTIFY quiz_pregen`; the worker `LISTEN`s on its own connection (`application_name` `lmsv2-node-quiz-pregen`) and runs at
+  once; a job due later (edit +10 min, refill +2 min, retry back-off) gets a timer for its `not_before`; a 10-minute safety
+  check and a run on every (re)connect cover missed notifications. Up to 5 jobs per run (SKIP LOCKED);
   `QUIZ_PREGEN_WORKER=off` keeps it out of a process. Generation = `ai-quiz` `pregenerateTopic`: same prompt, generator
   and evidence/context checks as a learner's quiz; target 30 valid questions per topic and ≥ 20 unseen for the learner who
   has seen the most; 10 per pass, max 4 passes; published unclaimed. Gateway feature `quiz-pregen` (task pl/lms-general),
-  150 s deadline. A failure retries after 10 / 20 min, then `failed`.
+  150 s deadline. A failure retries after 10 / 20 min, then `failed`. Check: `npm run test:db` → `test/quiz-pregen.db.test.js`
+  (a queued job is handled within seconds).
 - **app_settings:** `quiz_pregen_enabled` ('false' stops the worker), `quiz_pregen_daily_llm_calls` (default 300 per UTC
   day; DEV 50), `quiz_pregen_backfill` (only for jobs with reason `backfill`; none are queued).
 - **Cost:** ~3 model calls (~$0.06) per topic. Filling every existing topic ≈ 50k questions ≈ $100 per environment.
-- Code: lmsv2-node Development `6cf5c53…ff679e3`; UAT deployed from branch `uat-quiz-pregen-20261221` (`4117ade`) because
+- Code: lmsv2-node Development `6cf5c53…6657926`; UAT deployed from branch `uat-quiz-pregen-20261221` (`26ca466`) because
   `origin/UAT` also carries the scoring commits (`0517ac4`) whose DB script is not on UAT yet; the same commits are on
   `origin/UAT` too. Frontend lmsv2 Development `efde7b371`, `1c829c08c`; UAT `ad58e9e81`, `8490f235b`.
   DB: lmsv2-node `db/070_quiz_pregen.sql` = DB-Scripts `LMS v2 Learning Reuse/*__quiz_pregen_jobs.sql`.
