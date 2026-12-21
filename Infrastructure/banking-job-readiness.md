@@ -13,9 +13,9 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
-## Group-owned taxonomy mapping (UAT v1.1.166, 21 December 2026)
+## Group-owned taxonomy mapping (UAT + PROD v1.1.166, 21 December 2026)
 
-**Live on UAT.** In Admin → Curriculum Setup → Domains & Taxonomy, a module that belongs to a
+**Live on UAT and PROD.** In Admin → Curriculum Setup → Domains & Taxonomy, a module that belongs to a
 module group inherits its domain and subject from that group's canonical `modules.module_group_id`.
 Administrators map the group once from **Unmapped Module Groups** or the group edit flow; the
 screen shows its affected children and does not offer a misleading individual mapping control for
@@ -31,9 +31,15 @@ write from bypassing the group owner. It adds no table, column, index or enum.
 
 UAT runs commit [`4a15145c9`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/4a15145c9e4a45a610dfec15283f1e98288a0298), snapshot
 `~/banking-sb/snapshots/20261221T152809Z`, entry `index-BIEO8rKp.js`; the group taxonomy function
-and admin-catalog inheritance trigger are present. The focused mapping and version suites passed
-24/24 and TypeScript completed without diagnostics. No existing business taxonomy was changed:
-the administrator must choose the appropriate domain for each unclassified group.
+and admin-catalog inheritance trigger are present. PROD runs tagged
+[`v1.1.166`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.166), commit
+`d35b0d0ddb`, entry `index-BrrFv09h.js`, with snapshot
+`/data/backups/prod-v1166-20261221T153511Z`. The existing PROD canonical-group cascade is present,
+so source modules inherit the selected group taxonomy. The migration's additional admin-catalog
+trigger remains pending a separately authorized production database change; it only covers an
+admin-catalog-only child edge case. The focused mapping and version suites passed 24/24 and
+TypeScript completed without diagnostics. No existing business taxonomy was changed: the
+administrator must choose the appropriate domain for each unclassified group.
 
 ## Oracle playback for candidate lesson videos (21 December 2026)
 
