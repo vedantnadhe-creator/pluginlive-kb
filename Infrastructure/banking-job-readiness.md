@@ -13,6 +13,28 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Group-owned taxonomy mapping (UAT v1.1.166, 21 December 2026)
+
+**Live on UAT.** In Admin → Curriculum Setup → Domains & Taxonomy, a module that belongs to a
+module group inherits its domain and subject from that group's canonical `modules.module_group_id`.
+Administrators map the group once from **Unmapped Module Groups** or the group edit flow; the
+screen shows its affected children and does not offer a misleading individual mapping control for
+them. Standalone modules continue to be mapped individually. Secondary
+`module_group_items` memberships grant access only and do not decide taxonomy ownership.
+
+This fixes the prior false-success path: an individual child `PATCH` returned `204`, then the
+existing ownership trigger restored the parent group's empty taxonomy on reload. The new UI waits
+for the returned saved group row before confirming success, reports failed/concurrent saves, and
+loads taxonomy data in bounded pages. A function-only UAT migration additionally reconciles
+`admin_modules` children when a group is mapped and prevents an older direct admin-catalog child
+write from bypassing the group owner. It adds no table, column, index or enum.
+
+UAT runs commit [`4a15145c9`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/4a15145c9e4a45a610dfec15283f1e98288a0298), snapshot
+`~/banking-sb/snapshots/20261221T152809Z`, entry `index-BIEO8rKp.js`; the group taxonomy function
+and admin-catalog inheritance trigger are present. The focused mapping and version suites passed
+24/24 and TypeScript completed without diagnostics. No existing business taxonomy was changed:
+the administrator must choose the appropriate domain for each unclassified group.
+
 ## Oracle playback for candidate lesson videos (21 December 2026)
 
 LMS v1.1.165 serves an approved Oracle MP4 for the exact YouTube recording already linked to a learner's topic. The native player preserves the original lesson item for watched time and completion. A link with no published copy continues to use YouTube.
