@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 67
-updated_at: "2026-12-21T05:43:58.200Z"
+version: 68
+updated_at: "2026-12-21T05:44:02.377Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -88,16 +88,17 @@ Preview: https://corporate.design.dev.pluginlive.com/v2 · design session WA-mxt
 
 ## Build notes
 
-- Side-effect holding is the core technical problem: today a stage move or Mark Offered fires its email/invite synchronously (or via immediate BullMQ dispatch) as part of the action. This becomes a **delayed dispatch** — queue the side-effect with a 20s delay keyed by the `role_activity_events` row id, cancel the queued job on Undo. This delay is invisible to the recruiter: the row already shows the new status; only the mail/invite is held back.
+- Side-effect holding is the core technical problem: today a stage move or Mark Offered fires its email/invite synchronously (or via immediate BullMQ dispatch) as part of the action. This becomes a **delayed dispatch** — queue the side-effect with a **3s** delay keyed by the `role_activity_events` row id, cancel the queued job on Undo. This delay is invisible to the recruiter: the row already shows the new status; only the mail/invite is held back.
 - **Dismiss / navigate-away fires the delayed job immediately** (AC-7): since there's no tray or other surface to offer Undo once the toast is gone, the client needs to tell the backend to run the held dispatch right away rather than waiting out the remaining delay — a "commit now" call on unmount/dismiss, not a silent background timer.
-- **Stacking delay (AC-6):** a second action on a candidate with an already-pending (undelivered) dispatch must extend/restart that candidate's delay to a fresh 20s from the new action — per-candidate there is at most one pending dispatch job at a time, and a new action cancels the old queued job and enqueues a new one with its own 20s delay and its own revert target.
+- **Stacking delay (AC-6):** a second action on a candidate with an already-pending (undelivered) dispatch must extend/restart that candidate's delay to a fresh 3s from the new action — per-candidate there is at most one pending dispatch job at a time, and a new action cancels the old queued job and enqueues a new one with its own 3s delay and its own revert target.
+- `PENDING_WINDOW_MS` in `src/lib/pendingActions.ts` (design preview) needs to change from 20000 to 3000 to match; the toast's `--undo-dur` CSS variable in `undoToast.ts` is already driven off `action.durationMs`, so it follows automatically once the constant changes.
 - Reuse the existing activity-event model (`role_activity_events`, `stageMove { reason, by, at, from, to }` per roles-v2.md) for both the pending-action record and the revert entry, rather than a new table.
 - `corporate-node`'s existing endpoints (`/final-round/decision`, `/applicants/offers`, the Move/Resend routes) are the natural place to add the delayed-dispatch + cancel/commit-now logic; `isDecisionApplicable`'s state-transition rules (roles-v2.md) still gate what a revert is allowed to produce.
 - Bulk actions: one toast for the whole batch, but each candidate's delayed dispatch is tracked and cancellable independently.
 - `corporate-node-v2` is not involved (Roles already moved off it per roles-v2.md); build happens against `corporate-node` + `corporate-react-v2` only (AC-8).
 - **Removing confirm dialogs:** the build guard `tests/offer-marks-confirm.test.cjs` (prebuild, per roles-v2.md) exists specifically to check the confirm-before-action flow; it needs to be rewritten or removed to match the new no-confirm behaviour.
 - **Removing the hover control:** delete the ↻ Undo offer answer UI (component + its call into the `offered` (undo) decision) from the candidate row. Confirm whether the backend `isDecisionApplicable` transition path for `offered` (undo) is still reachable from anywhere else before removing it server-side.
-- No "Applying…" row state to build, and no shared/global pending-action store either — Undo is scoped entirely to the toast component's own lifetime. **Remove the already-built pending-action tray/popover** (the "N actions · undo" pill and its expanded list) if any of that was implemented in the live preview — it's now fully out of scope, not just its countdown styling.
+- No "Applying…" row state to build, and no shared/global pending-action store either — Undo is scoped entirely to the toast component's own lifetime. There is no pending-action tray/popover to build or remove — the design preview's toast-only implementation (`pendingActions.ts` / `undoToast.ts` / `atsUndoWindowMock.ts`) already reflects this; only the window-length constant needs updating.
 
 ## Rollout
 
