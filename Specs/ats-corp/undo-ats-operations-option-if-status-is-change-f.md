@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 69
-updated_at: "2026-12-21T05:44:04.208Z"
+version: 70
+updated_at: "2026-12-21T05:44:06.090Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -67,7 +67,7 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 - Does not apply to Auto-Pilot's automatic advance/reject (engine-driven moves with no recruiter click) — only recruiter-initiated actions get a toast.
 - v1 (legacy, non-engine) roles' `updateStudentStatus` moves are out of scope for v1; this targets Roles v2 (`corporate-react-v2` + `corporate-node`) only, matching where stage-move/offer actions already live per roles-v2.md.
 - PROD rollout is out of scope for the initial build — ships DEV/UAT first, same as the rest of Roles v2 (per `roles-v2.md`, most recent Roles v2 features are "PROD pending").
-- A replacement way to send an already-committed offer answer back to "awaiting answer" (beyond the 20s window) is out of scope for this build — the old hover control that did this is removed, and nothing replaces that specific capability here (see AC-5, Open questions).
+- A replacement way to send an already-committed offer answer back to "awaiting answer" (beyond the 3s window) is out of scope for this build — the old hover control that did this is removed, and nothing replaces that specific capability here (see AC-5, Open questions).
 
 ## Design
 
