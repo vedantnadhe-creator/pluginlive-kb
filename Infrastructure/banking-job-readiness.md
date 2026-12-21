@@ -13,6 +13,18 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Oracle playback for candidate lesson videos (21 December 2026)
+
+LMS v1.1.165 serves an approved Oracle MP4 for the exact YouTube recording already linked to a learner's topic. The native player preserves the original lesson item for watched time and completion. A link with no published copy continues to use YouTube.
+
+For ordinary modules, publish the reference on the assigned topic in `admin_module_topics` or `topics`. The learner already reads this record when opening the module. Its `metadata.hosted_youtube_videos` array accepts an entry with the existing `youtube_id`, `media_type` set to `upload`, an object-read `media_url`, approval and publication timestamps, and `verification_status` set to `approved`. The entry's own `metadata` holds an opaque `rights_reference` and the permitted audience `all-lms-candidates`. Use the existing signed LMS upload flow when a licence covers a narrower audience. Trainer-uploaded curricula retain their own assignment and publication rules.
+
+The archive importer validates the original file and records the publisher permission before storing it privately under `originals/<youtube_id>.mp4`. Topic publication is a separate step. At rollout the PROD catalogue had 1,200 distinct YouTube IDs and zero matching original MP4s. This included **Depositories and depository participants** (`85ln5UhKFRw`). [Archive importer](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/v1.1.165/scripts/release/import-licensed-lesson-originals.py)
+
+UAT serves commit `89f11df18` and entry `index-DclKm_89.js`. Its recovery snapshot is `~/banking-sb/snapshots/20261221T143357Z`. PROD serves commit `3bc4b1b22` and entry `index-DsFQmeTw.js` from the dedicated LMS v1 VM. Its recovery snapshot is `/data/backups/prod-v1165-20261221T143826Z`. The release contains no database migrations. It follows the live v1.1.163 baseline. The separately staged college release needs to include v1.1.165 when promoted. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/89f11df186e9e1b333de5dd48857833d512ced5e) · [PROD release](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.165)
+
+A temporary Advanced candidate on UAT opened a genuinely assigned module through normal learner access and played the four-second Oracle QA clip with YouTube blocked. The original item's watched time persisted in the database. The temporary accounts, mappings and file were removed. The production browser check used controlled candidate data against the public build at 1,366 px and 390 px. Both sizes streamed the Oracle MP4 with HTTP 206 and zero YouTube requests. With the approved mapping removed, the blocked external video showed Retry and earned no completion. The focused suites passed 71 tests on the UAT branch and 69 on the production branch.
+
 ## Trainer assessment lists on desktop and mobile (19 December 2026)
 
 In the Trainer Portal, open **Assessments & Mapping → Assessments**. The published list shows the assessment title, mapped modules, publication date and publisher. Long descriptions have a short preview. **Full description** expands the text in place. On narrower screens the date, publisher and module move beneath the title with labels. Search, filters, Assessment Overview and the trainer toolbar adapt to the space left by the sidebar.
