@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 71
-updated_at: "2026-12-21T05:44:08.057Z"
+version: 72
+updated_at: "2026-12-21T05:44:10.940Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -36,16 +36,16 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
   - **Offer Accepted** / **Offer Rejected**
 - **No pre-action confirm dialog** for any of the above — the action applies immediately on click/selection, with the toast + Undo as the only safety net. This replaces today's "are you sure?" confirms on Move/Accept/Reject/Mark Offered.
 - **The existing ↻ Undo offer answer hover control is removed** (it sat on the right side of the candidate row) — the toast's Undo is now the only way to undo any status change, offer answers included.
-- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, anchored to the **bottom-left** of the viewport, and stays visible for **20 seconds** (initial default; expected to be tuned after real usage, not a hard constant). The remaining time is shown as a **linear, bottom-anchored depleting progress bar** on the toast itself (not a circular/ring loader, not numeric "Xs" text). The toast must stay fully on-screen at every supported viewport size — never clipped or pushed off the screen edge.
+- The toast reads e.g. "Moved 3 candidates to Offer" with an **Undo** control and an explicit **Dismiss** (✕) control, anchored to the **bottom-left** of the viewport, and stays visible for **3 seconds**. The remaining time is shown as a **linear, bottom-anchored depleting progress bar** on the toast itself (not a circular/ring loader, not numeric "Xs" text). The toast must stay fully on-screen at every supported viewport size — never clipped or pushed off the screen edge.
 - **The candidate row updates to the new status immediately** (optimistic), the same as any status change today — there is no separate "Applying…" pending visual state on the row. The only sign the action is still reversible is the toast itself and its depleting bar.
-- **There is no persistent pending-action tray or popover.** Undo is only available through the toast itself, while it's visible. Dismissing the toast (✕) or navigating away from the role page ends the toast's undo window early: the action commits immediately (its side-effect mail/invite, if any, fires right away rather than waiting out the rest of the 20s), since there is no other place left to trigger Undo from.
+- **There is no persistent pending-action tray or popover.** Undo is only available through the toast itself, while it's visible. Dismissing the toast (✕) or navigating away from the role page ends the toast's undo window early: the action commits immediately (its side-effect mail/invite, if any, fires right away rather than waiting out the rest of the 3s), since there is no other place left to trigger Undo from.
 - Clicking **Undo** at any point while the toast is still showing:
   - Reverts the jrsm stage / `stage_dispatches` / offer-status rows — and the row's display — back to their immediately-prior value for every candidate in that action.
   - Adds a reversal entry to `role_activity_events` (not a silent rewrite) so the audit trail shows "moved then undone" rather than erasing history.
   - Guarantees no side-effect mail (assessment invite, offer mail, reminder) is sent for the undone action.
 - **A second status-changing action on a candidate that is still inside an earlier action's pending window** does not block or silently clobber the first — the row simply updates to reflect the newest action, and the effective delay before anything actually commits (invisibly, on the backend) stacks with whatever pending window was already running on that candidate.
-- Letting the window expire (toast times out naturally) commits the action for real — side-effects (invite mail, offer mail) fire only then, same timing semantics as today, just delayed by 20s, with no visible change to the row at that point since it already looked committed.
-- **After the 20s window closes, an offer answer can still be switched directly** (Accepted ↔ Rejected, per the existing state-transition rules), but there is no dedicated control to send it back to "awaiting answer" anymore, since the old hover control is gone — flagged in Open questions.
+- Letting the window expire (toast times out naturally) commits the action for real — side-effects (invite mail, offer mail) fire only then, same timing semantics as today, just delayed by 3s, with no visible change to the row at that point since it already looked committed.
+- **After the 3s window closes, an offer answer can still be switched directly** (Accepted ↔ Rejected, per the existing state-transition rules), but there is no dedicated control to send it back to "awaiting answer" anymore, since the old hover control is gone — flagged in Open questions.
 
 ## Acceptance criteria
 
