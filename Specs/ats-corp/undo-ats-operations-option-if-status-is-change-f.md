@@ -7,13 +7,13 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 74
-updated_at: "2026-12-21T05:50:54.441Z"
-design_status: "review"
+version: 75
+updated_at: "2026-12-21T05:53:05.428Z"
+design_status: "building"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
 design_preview: "https://corporate.design.dev.pluginlive.com/v2"
-design_floor: 389663
+design_floor: 389858
 feature: "roles-v2"
 subfeature: "roles-v2/applicants"
 ---
