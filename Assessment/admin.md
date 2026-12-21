@@ -323,6 +323,13 @@ OFF hides only the **Manage assessment** gear and prevents its settings drawer f
 
 **Scheduler quota-exhausted alerts** — when the nightly scheduler hits an exhausted quota it emails the schedule creator **plus** all active rows in `assessment.quota_alert_recipients` (`email`, `is_active`) — editable in DB, no code deploy needed. The loader never throws (returns `[]` on error) so alerting can't break a run.
 
+**Daily credits / contract warning email** (admin-node `app/service/QuotaContractAlertService.js`, cron `quota_contract_alert`, 09:00 IST, toggle in Question Manager → Manage Cron). One summary email to the active `assessment.quota_alert_recipients` (internal list only):
+- **Credits** — each limited, non-unlimited `subscribed_institutes` / `subscribed_corporates` row at **50%**, **10%** and **0%** left (only the lowest mark if usage jumps past several). Corporate rows outside their start/end window are skipped.
+- **Ending** — `entity_contracts.end_date` (locks everything) and `subscribed_corporates.end_date` (locks that type in Roles v2, corporate-node `evaluation/subscribedStages.js`) **2 days** and **1 day** before, in IST calendar days. `subscribed_institutes.end_date` is not checked because nothing enforces it.
+- Each warning is sent once: `assessment.quota_alert_log` unique `(alert_kind, ref_id, tier, period_key)`. The period key holds the limit + end date (credits) or the end date (ending), so a top-up or renewal re-arms the warnings. A failed send deletes its claims, so the next day retries. No email when nothing is due.
+- Dry run (no claim, no mail): `docker exec admin node -e 'require("./app/service/QuotaContractAlertService").sweep({dryRun:true}).then(r=>console.log(r.alerts.length))'`.
+- DB script: DB-Scripts `Assessment Subscription Quota/20261221T102741Z__quota_contract_alert_log.sql`. **State 2026-12-21:** UAT live + job ON; DEV table only (code not merged to Development, job off); PROD not done.
+
 ---
 
 ## Geographic Filters (for Admin UI Dropdowns)
