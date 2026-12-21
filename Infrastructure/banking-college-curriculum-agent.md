@@ -11,6 +11,18 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## MMS semester progress and faculty preparation, 21 December 2026
+
+LMS v1 UAT **V1.1.164** serves the RGCMS semester journey from [the UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/5e99c7d06543bdf14c121e1d9ac3c50bd28a3853).
+
+- Students open **Today → My semester progress** to switch between the current term and earlier semesters. Each subject shows completed lessons, accuracy on the latest lesson quiz attempts, recorded time on topic screens, published individual or eligible group assignments, overdue work after the grace period, faculty marks and feedback, exams, simulations and Robo Faculty classes. Missing evidence has its own label. A graded zero stays visible. The weekly hours in a subject study plan are a target.
+- A subject links to its next lesson, assignments, exam preparation, Robo Faculty and an AI Coach prompt. An available academic simulation links back to its lesson. Results load for eight subjects at a time and follow the signed-in student's enrolments.
+- In **Academic Setup → Sections → Readiness**, authorised staff can see linked logins, repeated contact aliases, access ending before the term ends, faculty allocation and gaps in approved lessons or published coursework. The view reports counts without displaying students' email addresses.
+- In the **Curriculum Agent**, a contributor can open a published programme and prepare corrections from the faculty syllabus JSON. The draft retains the whole programme and its existing approved topic references. The normal independent publication review applies. In a course's **Work → Assignments**, faculty can preview selected individual assignments and rubrics from the campus pack. Re-importing preserves existing work. Faculty choose what to publish.
+- The RGCMS 2026 review pack contains Semester 1 revision, a case for each of 95 mapped Semester 2 units and two IIM Bangalore lectures. The faculty archive contains marking notes. The student archive holds the casebooks and student workbook.
+
+The UAT release restored and checked the execution permissions on all five semester functions. Its public entry is `index-FJ76LARw.js` and the rollback snapshot is `~/banking-sb/snapshots/20261221T093644Z`. The five-department regression exercised enrolment scope, draft review and grading on UAT and rolled its temporary records back.
+
 ## Syllabus study guides for college learners (UAT and PROD, 15 December 2026)
 
 In **Academic Curriculum**, an enrolled student can select **Open study guide** beside a topic in a validated syllabus while the faculty lesson is pending. The same guide opens from the topic’s expanded **Lessons** index or search. **Next topic** follows the syllabus order across units. When the college publishes a mapped faculty lesson, the same topic opens that lesson. [Business Statistics on UAT](https://banking.uat.pluginlive.com/academic-curriculum?browse=9d301772-a59c-452f-8e81-1584fd1a7d5d)
