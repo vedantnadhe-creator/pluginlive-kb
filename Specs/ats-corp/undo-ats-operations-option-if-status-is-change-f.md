@@ -7,8 +7,8 @@ design_required: true
 bypass_reason: ""
 owners: {"pm":"d7f9490f-1c46-48f0-a0df-25ca5de6cf25","design":null,"dev":null,"qa":null}
 created_by: "d7f9490f-1c46-48f0-a0df-25ca5de6cf25"
-version: 68
-updated_at: "2026-12-21T05:44:02.377Z"
+version: 69
+updated_at: "2026-12-21T05:44:04.208Z"
 design_status: "approved"
 design_session: "WA-mxtav3hh"
 design_app: "corporate-react-v2"
@@ -74,7 +74,8 @@ After any candidate status-changing action in Roles v2, the recruiter sees a bri
 Build this on the **existing shared design-system package** already consumed by `corporate-react-v2` (the `ui` package, versioned — 0.2.6 on UAT per roles-v2.md — also used by the `assessment-creation` wizard) rather than one-off components:
 - Use the design-system's own Toast/Snackbar component if one exists there already (check before adding a new one). The toast is the **only** surface for Undo — no separate pending-action tray, popover, or badge of any kind.
 - **Position: bottom-left of the viewport**, not bottom-right or centered.
-- **Time remaining is a linear, bottom-anchored depleting progress bar on the toast** (not a circular/ring loader, not numeric "20s"/"19s" text).
+- **Window length: 3 seconds** (was 20s, then briefly discussed at 2.5s — settled at 3s). This is tight: the depleting bar's animation duration, the toast's mount time, and the undo-click hit target all need to read clearly in 3s — test this explicitly, since 3s is much less forgiving than the original 20s default.
+- **Time remaining is a linear, bottom-anchored depleting progress bar on the toast** (not a circular/ring loader, not numeric "3s"/"2s" text).
 - The toast must be reliably anchored within the viewport at every screen size — never clipped or pushed off-screen.
 - **No per-row "Applying…" state** — the candidate row shows its new status immediately, same visual treatment as any committed status change today.
 - **Remove the pre-action confirm dialogs** on Move to a Stage, Accept, Reject, and Mark Offered — Undo is now the only safety net, so these dialogs (and their copy in the content catalogue) should be removed, not just left unused.
