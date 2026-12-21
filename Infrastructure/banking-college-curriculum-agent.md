@@ -17,6 +17,8 @@ Robo Faculty still sends generated class turns through the independent source ch
 
 The UAT release is [commit `52b7b848c`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/52b7b848c8904d040dec821e72e09a462d3b00ea); snapshot `~/banking-sb/snapshots/20261221T153549Z`. The deployed `robo-faculty` handler and shared review source matched that release. Its public V1.1.166 bundle loaded, the function answered preflight with HTTP 200 and correctly rejected an unauthenticated class request with HTTP 401. Ten focused suites passed 132 tests. No database migration is required.
 
+PROD is [release `c6231da29`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/c6231da299d5d0b71e54f9696830615822b39ea2), branch `release/prod-v1.1.168`, tag [`v1.1.168`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.168). The activation took a recovery snapshot at `/data/backups/prod-v1168-20261221T154820Z`, including the database, prior frontend, application source, release driver and Edge Function tree. The live function sources match the staged release; its V1.1.168 public bundle and three referenced public assets match their staged hashes. The unauthenticated endpoint checks remain HTTP 200 for preflight and HTTP 401 for a class request.
+
 ## MMS semester progress and faculty preparation, 21 December 2026
 
 LMS v1 UAT **V1.1.164** serves the RGCMS semester journey from [the UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/5e99c7d06543bdf14c121e1d9ac3c50bd28a3853).
