@@ -2062,7 +2062,13 @@ drawer it opens from. `.acct-menu` (the container it reuses) sits at
 `.drawer-sheet` uses a **raw** `z-index: 69` and its panel is opaque, so the
 menu first shipped rendering at the correct coordinates *underneath* the drawer
 and clicking Download looked like nothing happened. `--z-tooltip` (70) is the
-only token above that raw 69. Anything else portaled out of a drawer has the
+only token above that raw 69 — **but not enough on the role page**: the Roles v2
+candidate drawer is a level-2 drawer (`role-page.css`: `.drawer-sheet[data-level="2"]`
+= `--z-tooltip + 1` = 71), so on a Multiple Assessments round (e.g. Communication +
+Aptitude, shown as one Mix N Match report) the menu again opened *under* the
+drawer and "Download report" looked dead (PROD 2026-12-21, role 761a44d8 — no
+download request ever reached corporate-node). Since 2026-12-21 `.rdl-menu` is on
+`--z-popover` (90): DEV b9813e23, UAT 35c312bd; PROD pending. Anything else portaled out of a drawer has the
 same trap — `.batch-pop` (ValuePopover) is still at 50 and would be invisible
 if it were ever used inside one.
 
