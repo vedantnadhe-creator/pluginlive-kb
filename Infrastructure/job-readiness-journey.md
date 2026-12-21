@@ -58,3 +58,4 @@ Pools on 2026-12-21: Track A 62–67.5 h, Track B 92–97.5 h. Topic completion 
 AI Interview v2 areas marked *not assessed* are not scored 0: the adapter (`admin-node`
 `app/helpers/jobReadinessScores.js`) gives them the weighted average of the assessed areas, which equals
 re-spreading the BRD weights over the assessed areas. An interview with nothing assessed scores 0.
+(admin-node commit d17f729, committed 2026-12-21, not yet pushed/deployed to DEV.)
