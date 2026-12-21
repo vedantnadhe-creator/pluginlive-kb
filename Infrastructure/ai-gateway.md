@@ -23,7 +23,7 @@ Self-hosted **LiteLLM** proxy that fronts all LLM calls for the platform: one Op
 - **LLM / chat calls** — Gemini, OpenAI, Groq. Routing is by **model name**; the calling service authenticates with a **virtual key** (per service: `fastapi-ai-engine`, `form-data-normalization`, …), and the real provider keys live on the gateway.
 - **Image generation** — **`gemini-2.5-flash-image`** (registered `gemini/gemini-2.5-flash-image`), **~$0.0387/image**. Called via the OpenAI-schema `/v1/images/generations` endpoint; tracked in `LiteLLM_SpendLogs` as `aimage_generation` and in `ai_usage.ai_usage_ledger` as `modality='image'`. Used by Assessment communication/hinglish "Question Based Response" question generation. **Replaced Imagen on 2026-08-17** — see below.
 - **Embeddings — `gemini-embedding-001` is registered on DEV + UAT (2026-08-18), but nothing calls it through the gateway yet.** See *Embeddings* below. The other embedding models (`text-embedding-004`, `text-embedding-3-small`, Chroma) are still native.
-- **Excluded — STT/TTS** (Deepgram, ElevenLabs, Azure Speech): not routable through this gateway.
+- **STT/TTS and media (DEV + UAT 2026-12-21, PROD pending)** — Deepgram, ElevenLabs, Sarvam, Azure Speech, Gemini TTS, Veo and Runway go through the gateway's own relays (`pl_speech.py`, `pl_speech_stream.py`), not LiteLLM's built-in speech routes. See `centralized-llm-routing.md` → *Speech and media providers through the gateway*.
 
 Migrated DEV/UAT services require `LITELLM_PROXY_URL` + `LITELLM_VIRTUAL_KEY`; unset fails explicitly. Earlier default-off native behavior remains only in unmigrated deployments.
 
@@ -156,7 +156,7 @@ PostHog `$ai_generation` analytics continue in parallel (the gateway integration
 
 1. Spend is keyed by **virtual key = service**, so it reports that `fastapi-ai-engine` spent $X, never that it was AI Interview.
 2. `LiteLLM_SpendLogs` retention is short, so historical averages are not retrievable from it.
-3. **STT/TTS never traverse the gateway** — Deepgram, ElevenLabs, Sarvam, Azure and Google TTS spend is invisible to it.
+3. **STT/TTS through the gateway since 2026-12-21 (DEV + UAT; PROD still direct)** — fast-api speech tasks are priced in gateway spend logs; live streams and LMS v2 relay calls are logged but priced only in fast-api's `ai_usage` ledger (or not at all for LMS v2).
 
 Point 3 dominates. On a measured AI Interview turn, speech cost **$0.00631** against **$0.000052** of LLM — a gateway-only report misses roughly **99%** of the real spend.
 
