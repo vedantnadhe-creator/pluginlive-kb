@@ -262,6 +262,37 @@ tables `learning_reuse_bank` (questions) + `learning_reuse_exposures` (who got w
 - Live check (two throw-away learners, cleans up): `node ~/lmsv2-checks/learning-reuse-20261204/live.cjs dev|uat`.
 - Before this, on DEV only 50 of 1,111 banked questions (4.5%) had ever reached a second learner (revision lock + chapter hash).
 
+
+### Quiz questions prepared in advance (DEV + UAT 2026-12-21, PROD pending)
+
+A published module's topics get their quiz bank filled in the background, so learners are served from
+`learning_reuse_bank` instead of waiting for the model. Runs in **lmsv2-node** (no Supabase function).
+
+- **Switch:** module `metadata.quiz_pregen` (missing = on). Create form (`AIModuleCreator`) has "Prepare quiz questions
+  in advance", ticked by default; Module Content Builder has a **Quiz questions** panel (`ModuleQuizBank`): the switch,
+  per-topic state (Ready · n / Preparing / Waiting / Needs more content / Failed), "N of M topics ready", **Prepare now**.
+  Ops `adminLib.quizPregenStatus` / `adminLib.quizPregenRequest` (DB functions check admin or can_manage_module_content).
+- **Queue:** `learning_pregen_jobs` (one open job per topic). Triggers: module published or switch turned on → every topic
+  (`publish`); topic content edited → that topic after 10 min (`content`); learners served banked questions → refill
+  check after 2 min (`refill`). Edits and refills only follow modules already prepared by a publish or Prepare now.
+- **Existing courses are not queued automatically.** Queue chosen ones with
+  `select quiz_pregen_enqueue_module_v1('<module id>', 'manual');` or the module's Prepare now.
+- **Worker:** `app/jobs/quiz-pregen.js` in every lmsv2-node process, every 30 s, up to 5 jobs (SKIP LOCKED);
+  `QUIZ_PREGEN_WORKER=off` keeps it out of a process. Generation = `ai-quiz` `pregenerateTopic`: same prompt, generator
+  and evidence/context checks as a learner's quiz; target 30 valid questions per topic and ≥ 20 unseen for the learner who
+  has seen the most; 10 per pass, max 4 passes; published unclaimed. Gateway feature `quiz-pregen` (task pl/lms-general),
+  150 s deadline. A failure retries after 10 / 20 min, then `failed`.
+- **app_settings:** `quiz_pregen_enabled` ('false' stops the worker), `quiz_pregen_daily_llm_calls` (default 300 per UTC
+  day; DEV 50), `quiz_pregen_backfill` (only for jobs with reason `backfill`; none are queued).
+- **Cost:** ~3 model calls (~$0.06) per topic. Filling every existing topic ≈ 50k questions ≈ $100 per environment.
+- Code: lmsv2-node Development `6cf5c53…ff679e3`; UAT deployed from branch `uat-quiz-pregen-20261221` (`4117ade`) because
+  `origin/UAT` also carries the scoring commits (`0517ac4`) whose DB script is not on UAT yet; the same commits are on
+  `origin/UAT` too. Frontend lmsv2 Development `efde7b371`, `1c829c08c`; UAT `ad58e9e81`, `8490f235b`.
+  DB: lmsv2-node `db/070_quiz_pregen.sql` = DB-Scripts `LMS v2 Learning Reuse/*__quiz_pregen_jobs.sql`.
+- Verified: DEV publish → 30 questions/topic for 3 calls, next quiz 10 reused / 0 generated; UAT throw-away module →
+  30 questions, cleaned up. DEV admins lack the Module Content Builder tab; trainers reach it at
+  `/journey/trainer?tab=lesson-builder`.
+
 ## Session loss, YouTube player and account menu (DEV + UAT 2026-12-10, PROD pending)
 
 DEV `67f91031c`, UAT `f8c1f5439` (cherry-pick). Frontend only, no migration.
