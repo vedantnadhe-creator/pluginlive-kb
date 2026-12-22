@@ -2,7 +2,7 @@
 
 The journey engine is Prakash's app (repo `prakashchinnadurai1408/Job-readiness-Journey`). PluginLive runs the
 JD tests (Role-Based) and AI interviews (AI Interview v2); LMS V1 runs the learning plans; the college ATS shows
-the outcome. **DEV only so far; UAT and PROD are not deployed.** The LMS V1-only POC is a separate thing, see
+the outcome. **Fully live on DEV. On UAT (2026-12-22) the code and DB are live but switched off; PROD is not deployed.** The LMS V1-only POC is a separate thing, see
 [banking-job-readiness-journey-poc.md](banking-job-readiness-journey-poc.md).
 
 ## Test accounts — rule (2026-12-16)
@@ -52,6 +52,24 @@ Pools on 2026-12-21: Track A 62–67.5 h, Track B 92–97.5 h. Topic completion 
 | College ATS | `student.job_readiness` (+ role map), Job Ready badge/filter, Rule Engine criterion, recommendations |
 | LMS V1 | edge function `jr-lms-bridge` in `bankingjobreadiness` `Development` (link learner, assign plan modules, one-time sign-in, progress incl. mock interviews and practice tests); `deploy.sh` syncs it from `~/banking-dev-app` |
 | AI | LiteLLM tasks `pl/jr-*`, key alias `job-readiness-journey-dev` |
+
+## JD tests use the whole approved set
+
+The adapter assigns the student the approved Role-Based set itself (MCQ, written, video, coding), not an MCQ-only
+copy. `POST /assessment/assignRoleBasedAssessment` waives `generatedQuestions` only for a Job Readiness request
+(system account + `jobReadinessSourceSetId` + `JR|<stage_attempt_id>|<seq>` reference); every other caller still
+needs questions. The set's own duration applies, and the stage waits for AI grading of written/video/coding before
+the score goes back to the journey. Floats made before this change stay MCQ-only. (admin-node 2f3a020, DEV + UAT 2026-12-22.)
+
+## UAT state (2026-12-22)
+
+| Piece | State |
+|---|---|
+| Code | cherry-picked (holds left out): admin-node 3fff8dd, student-node 69c9e7f4, institute-node e865ba6, institute-react 49234bdf, student-react 01ba9070, bankingjobreadiness ffa9ed18b — all deployed |
+| DB | `20261215T115200Z__job_readiness_college_ats.sql` applied; `job_readiness_sync` cron row seeded **OFF** (`campusIds` empty) |
+| Institute menu | **left out on UAT** (commit 5781ea5e): `/journey/` has no app on UAT yet, so the menu would lead nowhere. Cherry-pick it when the journey app is up there |
+| LMS bridge | deployed, but `JR_LMS_BRIDGE_SECRET` is not set, so it refuses every call (fails closed) |
+| Still needed to switch on | journey app service + nginx `/journey/`, LiteLLM `pl/jr-*` tasks + UAT key, bridge secret, LMS practice/mock modules, approved Sales/QA sets (UAT has none), then set `campusIds` and `is_enabled=true` |
 
 ## Interview scoring note
 
