@@ -118,6 +118,14 @@ Email and WhatsApp send failures are still swallowed (`catch (error) {}`), so a 
 
 ---
 
+## Edit role — interview round types (Domain experts)
+
+Editing a role (Next on `/jobRoles/editRole/:roleId`, incl. extending the application end date) calls `PUT /corporates/instituteCampus/{campusId}/job/{jobId}` in **corporate-node** (schema `putInstituteSchema` → `updateBody`, `app/schemas/jobRoles.js`). The frontend re-sends the role's whole `interviewWorkFlow.rounds` from `job_roles.interview_workflow` (JSON), so every stored round is re-validated on each save.
+
+Face-to-face rounds (`type: FACE_TO_FACE`) accept `faceToFaceType` **`HR_ROUND`, `BUSINESS` or `DOMAIN_EXPERTS`** (all three are in the DB enum `_faceToFaceType`). Before 2026-12-21 the edit schema allowed only `HR_ROUND`/`BUSINESS`, while create accepted the form's "Domain experts" option — so any role with a Domain experts round could not be saved at all (error "Body/InterviewWorkFlow/Rounds/0/FaceToFaceType Must Be Equal To One Of The Allowed Values"). 272 PROD roles had such a round. Fixed in corporate-node `33949988` (DEV) / `861a1884` (UAT); PROD pending. Workaround until PROD has it: change `corporate.job_roles.end_date` directly.
+
+---
+
 ## Key Features
 
 - **Job category filter:** `jobCategory` param (e.g., PLACEMENT)
