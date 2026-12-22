@@ -38,6 +38,7 @@ When working on a feature, check the relevant file here **before asking the user
 - `Infrastructure/mcp-servers.md` — all MCP integrations (browser-agent, GitHub, Slack, Linear, Notion, WhatsApp, S3, Postgres, etc.)
 - `Infrastructure/skills.md` — all Claude Code skills catalog (~30 skills)
 - `Infrastructure/deployment.md` — deployment guide (Dev → UAT → Prod, Docker, OCI, K8s)
+- `Infrastructure/test-data-and-review-flags.md` — **`is_test` (demo/QA/internal data, visible only to `admin.test_viewers`) and `is_review` (unproven masters, hidden from filters until reviewed)**: rule tables, triggers, backfill/undo kit (DEV + UAT 2026-12-22, PROD pending)
 - `Infrastructure/form-data-normalization.md` — Form Data Normalization service (Python/FastAPI, Google Drive ingestion, LLM normalization, entity matching, port 5013)
 - `Infrastructure/document-parsers.md` — CV & JD parsers, now inside fastapi-ai-engine (`/cv-parser/*`, `/jd-parser/*`); per-route PDF extractors are pinned, retired `CV_BE_BASE_URL`/`JD_BE_BASE_URL`, retirement checklist for the old standalone services
 - `Infrastructure/pg-vector-search.md` — PG Vector Search / Entity Normalizer service (Python/FastAPI, multi-signal RRF ranking, pgvector, port 8002)
