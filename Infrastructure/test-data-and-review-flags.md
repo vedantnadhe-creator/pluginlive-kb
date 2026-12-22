@@ -1,6 +1,6 @@
 # Test data (`is_test`) and unreviewed masters (`is_review`)
 
-Status: **DEV + UAT 2026-12-22, PROD pending.** Data is flagged only. No screen hides anything yet; that is
+Status: **DEV + UAT + PROD 2026-12-22 (PROD: 21,535 test students, 39 colleges, 39 institutes, 6 corporates, 6,741 typed masters in review; undo `prod/undo_prod.sql`, backup `admin.backup_test_review_flags_20261222`).** Data is flagged only. No screen hides anything yet; that is
 the next step (read layers), see "Not done yet".
 
 ## What the flags mean
@@ -55,7 +55,7 @@ dummy students fill real colleges on DEV), so that list is report-only.
 
 ## Not done yet
 
-1. PROD: schema script (user-run), viewers, approved college ids, backfill after count sign-off.
+1. PROD: done 2026-12-22 (run as plproduction through the pl-v2-app tunnel). Corporate rule no longer matches pluginlive/icanio (real PROD corporates); trigger functions are SECURITY DEFINER.
 2. Read layers hide `is_test` for non-viewers and `is_review` for everyone but the owner: admin-node, corporate-node,
    institute-node, search-service `search_engine` matviews / `*_master_view`, FDN Talent Search + analytics.
 3. Admin review queue (approve / merge / reject with who + why).
