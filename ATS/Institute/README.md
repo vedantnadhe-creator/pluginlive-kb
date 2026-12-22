@@ -49,6 +49,23 @@ This folder contains module-wise documentation for the PluginLive Institute (TPO
 - **UI Framework:** Ant Design (antd) + styled-components
 - **Routing:** React Router v6
 
+## Student table search (name or email)
+
+Every student table in the institute portal searches by **name or email** (case-insensitive, partial match), and the search box says "Search by name or email". Placement's folder view is the exception: it still searches folder names.
+Live on DEV and UAT since 2026-12-22 (student-node `46822376`, institute-react `6e784e9e`). PROD is pending.
+
+| Table | API | Where email is matched |
+|---|---|---|
+| Students (roster) | `GET /students/:campusId/lists?searchBy=` | student-node `Student.list` → `studentPersonalProfile.primaryEmail` |
+| Placement (student view) | `POST /students/institutes/:campusId/batch/list` | `Student.getBatchStudentsList` → `sp.primary_email ILIKE` |
+| Events › event students | `GET /students/events/:eventId/instituteCampusId/:campusId/studentlist?searchBy=` | `Student.listforevent` |
+| Job role › candidates (JobPreview) | `GET /students/role/:roleId/instituteCampus/:campusId/candidate/list?search=` | `Student.ClosedRoleCandidateList` |
+| Dashboard › drive candidates | `GET /students/drive/:driveId/candidate/list?searchBy=` | `DriveRoleCandidateMap.list` (single-word searches) |
+| ATS › role evaluation | `POST …/jobs/:jobId/evaluation/candidate/list` | `common.jobRoleTPOCandidateList` (already matched email; also phone, degree, department) |
+| Assessment › all students, TPO list, CandidateList, Diagnosis | student-node `getStudentListofInstitute`, `TpoDashBoard.*`; admin-node `getAssessmentDetails` | already matched email |
+
+Gotcha: search text in a GET query string must go through `encodeURIComponent`, otherwise the `+` in an address like `name+tag@gmail.com` reaches the API as a space and matches nothing. The frontend actions for these tables encode it.
+
 ## Documentation Structure
 
 Each module folder contains a `README.md` covering:
