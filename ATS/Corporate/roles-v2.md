@@ -1142,6 +1142,13 @@ symbols. user-management-node DEV `f9e9823` / UAT `737b734`; test `test/helpers/
   fitness, resend, …) — Select all → Move on 1,000 failed "moves must hold 1 to 500 items". `ApplicantsTab.mutate` now
   splits any `moves` / `submissionIds` / `applicantIds` / `changes` list over 500 into sequential calls and reports one
   total (`bulkBatches.ts`); a failure mid-way says how many went through and reloads. Selection itself has no cap.
+- **Bulk calls go 50 at a time (since 2026-12-22, DEV e276535b / UAT 14b14b8c; PROD pending).** A move into an
+  assessment round sends each invite inline (~0.4 s per candidate), so a 500-batch took ~3.5 min; the gateway cut it at
+  ~60 s (504), corporate-node still moved all 500, and the screen stopped before the next batch (UAT Client demo
+  corporate: Select all 580 → only 500 moved). `BULK_MAX` in `bulkBatches.ts` is now 50 (~20 s per call); the server
+  cap stays 500. Side effect: the server-held Undo (`atsUndoWindow.holdAll`) only holds actions of ≤ 50 candidates;
+  bigger ones use the browser Undo window and then go in 50s. Stop-gap — the real fix is corporate-node moving first and
+  sending invites in a background job, after which `BULK_MAX` can return to 500.
 - **Dead Gmail connection = reconnect.** A saved Google token Google no longer accepts (`invalid_grant`: revoked/expired)
   made invites fail silently while `gmail/isAuthorized` still said connected (UAT Front line sales c83e8c73 "Not emailed").
   user-management `checkGmailAuth` now asks Google for an access token: `invalid_grant` → token cleared, `authorized:false`
