@@ -11,6 +11,16 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Faculty-reviewed institutional lecture mapping (UAT, 22 December 2026)
+
+An authorised academic package maker can now add a **specific public YouTube lecture** to a pending topic package instead of relying only on automatic recommendations. The form asks for the direct YouTube URL, institution/channel (for example IIT, IIM, NIT or an international university), an official course or channel reference, a short rationale, and an optional start/end segment. It accepts only a valid, public, embeddable and topic-relevant video; the server verifies its metadata before it is saved.
+
+This is a provenance-and-review workflow, not a downloader or mirror. The LMS stores the approved public reference and selected segment; it does not copy a third party's YouTube content into PluginLive or Oracle storage. The independent academic reviewer sees the institution, channel, official reference, segment and rationale before approving the package. Until that approval, the video mapping remains `proposed` and is not returned to students. Package approval changes it to `confirmed`.
+
+For students, a confirmed item appears as **Faculty-reviewed institutional lecture**, with its institution, selected time range and the faculty rationale; playback uses the YouTube privacy-enhanced embed for only the approved segment. The candidate API deliberately returns only the small, display-safe provenance set and not the staff-only official-reference URL.
+
+UAT release: [`353810ec0`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/353810ec08238afa3ce16789075f36c7fb30e834), deployed from GitHub `UAT` with snapshot `~/banking-sb/snapshots/20261222T133635Z`. Function-only migration `20261222102556_academic_institutional_lecture_metadata.sql` installed the candidate-safe projection and approval confirmation rule; `college-curriculum-agent` was synced with `add_academic_lecture_video`. The UAT bundle `index-cof2UBmi.js` serves the candidate flow and contains no DEV endpoint. Focused automated checks passed 11/11 (manual source validation, reviewer display, candidate projection and SQL scope). This is **not yet a PROD release**.
+
 ## Robo Faculty source-safe class continuation (UAT V1.1.166, 21 December 2026)
 
 Robo Faculty still sends generated class turns through the independent source checker. When every generated teaching claim is removed because the approved course source has too little usable evidence, the class now continues instead of returning HTTP 422. It saves the learner's message and returns a deterministic, source-safe practice question in the selected class language. The prompt names the validated syllabus topic, or the unit title when a free-text topic is not in that syllabus. It makes no unsupported factual claim, adds no diagram, leaves the class in its current stage and does not score the learner's response. The normal reviewed reply, scoring and stage progression are unchanged. A checker or network outage remains a 503 and saves no partial turn.
