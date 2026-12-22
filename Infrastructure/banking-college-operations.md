@@ -469,7 +469,9 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
   new **Marking** menu. Hidden for college faculty: Completion Funnel, Curriculum Insights, Coding Insights, module Question
   Bank, Assessment Mapping (it rendered the same report as Assessment Reports). Foreign Language Practice only if they teach
   a language course. Since UAT V1.1.138, **Academic Curriculum** is a separate college-only sidebar section (Programme
-  Curriculum) and only HODs, principals, academic admins and platform admins can open it; trainer access alone is not enough.
+  Curriculum). College leaders (HOD, principal, academic admin and platform admin) can open it across their permitted scope;
+  a faculty member with at least one `course_faculty` assignment also sees it for their programme. Trainer access alone is
+  not enough. The server repeats the programme-level `private.can_contribute_curriculum(program)` check for every operation.
   **Trainer Curriculum** remains a separate job-readiness workspace and excludes college-academic curriculum rows.
 - **Own students only:** `my_college_student_ids()` = sections they teach + departments they head + mentees (leaders: whole
   college). Scopes Candidate Progress/Engagement, Practice Analytics, usage report and Manage Students (Reema: 25, was 251;
@@ -483,6 +485,20 @@ live kit `~/banking-checks/faculty-journey/fj-e2e.cjs` (32 checks, cleanup `fj-c
   course on that item and saving moves to the next paper. Today's "Waiting for you" links there.
 - **Today:** Semester readiness list (`faculty_course_readiness()`); "Take attendance" opens that course's attendance (today's
   class opens itself).
+
+## Faculty dashboard and Programme Curriculum routing — UAT `099d39786` (22 December 2026)
+
+No migration or data change. UAT deploy snapshot `~/banking-sb/snapshots/20261222T142645Z`; bundle
+`index-Cn_KTaDf.js`. Unit checks: `src/test/collegeMode.test.tsx` and `src/test/collegeGaps.test.tsx` (33/33 passed).
+
+- A College Faculty account can also carry the legacy `trainer` role. The generic trainer Dashboard therefore must never
+  be used as its home: it reads trainer module assignments and could show corporate modules. `TrainerJourney` normalises a
+  College Faculty `?tab=dashboard` URL to **Today**, removes Dashboard from the college-faculty teaching menu, and waits for
+  the organisation lookup before it can render trainer dashboard data.
+- The **Programme Curriculum** link now follows the same eligibility model as the server. It remains available while the
+  faculty assignment lookup is loading, then stays visible only when the faculty is assigned to at least one course (or is
+  a college leader/admin). The curriculum API/RLS remains authoritative and restricts a course faculty member to the
+  programme they teach.
 - **Class check-in:** in an attendance sheet, "Student check-in code" (6 chars, 10 min, `open_class_checkin`); students open
   `/attend` (or `/attend/<code>`) and are marked present (`class_check_in`, own section only, never overwrites the teacher's
   mark; unmarked default to absent while a check-in is open). Code + link only — no QR image (no QR library installed).
