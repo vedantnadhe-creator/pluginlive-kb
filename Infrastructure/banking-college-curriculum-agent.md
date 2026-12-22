@@ -11,6 +11,19 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Course-specific learning-source guard (UAT, 22 December 2026)
+
+Before generating an academic topic package, the Curriculum Agent now checks that the selected source is suitable for the **specific course**, not merely available somewhere in its programme. A source named in the course syllabus passes directly; another permitted source must contain at least one meaningful course term in its title or extracted pages. This is a deterministic preflight check, not an LLM fallback or a replacement for the independent HOD review.
+
+- The faculty member explicitly selects the source. The agent does not silently take the first programme-wide textbook.
+- A failed source check returns the recoverable `needs_source_correction` result with the reason and saves no new package. It spends neither AI-generation nor YouTube-discovery quota.
+- A failed existing draft is shown as **Revision requested**. A department reviewer returns it; its original maker selects a course-relevant source and rebuilds it. Video search and publication stay blocked until the rebuilt package passes.
+- Passing packages store `quality.source_fit` (decision, matched terms and explanation). The approval RPC rejects a package explicitly marked as failed, while legacy packages without that marker retain their existing approval path.
+
+The release corrected four unpublished **C2PE418 · Generative AI** drafts that had been built from *OpenIntro Statistics*: they were retained for audit but marked `returned` with `source_fit.approved = false`; nothing was deleted or published. The previous 422 (no evidence-checked lesson/questions) was therefore a source-evidence failure, not a broken fallback model.
+
+UAT release: [`8f3e751d5`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/8f3e751d5), migration `20261222162215_academic_course_source_fit_guard.sql`, snapshot `~/banking-sb/snapshots/20261222T164817Z`. Six focused test files passed (71 tests), TypeScript passed, the four affected packages are `returned | false`, the live approval function contains the course-source guard, and the deployed `college-curriculum-agent` route returns its expected unauthenticated `401`. This release is **UAT only**; it has not been promoted to PROD.
+
 ## Faculty-reviewed institutional lecture mapping and shared video library (UAT, 22 December 2026)
 
 An authorised academic package maker can add a **specific public YouTube lecture** to a topic or re-use a published video from the same course's library. The form asks for the direct YouTube URL, institution/channel (for example IIT, IIM, NIT or an international university), an official course or channel reference, a short rationale, and an optional start/end segment. This is a provenance-and-review workflow, not a downloader or mirror: the LMS stores a public reference and selected segment; it does not copy the third-party YouTube content into PluginLive or Oracle storage.
