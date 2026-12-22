@@ -2,7 +2,7 @@
 
 The journey engine is Prakash's app (repo `prakashchinnadurai1408/Job-readiness-Journey`). PluginLive runs the
 JD tests (Role-Based) and AI interviews (AI Interview v2); LMS V1 runs the learning plans; the college ATS shows
-the outcome. **Fully live on DEV. On UAT (2026-12-22) the code and DB are live but switched off; PROD is not deployed.** The LMS V1-only POC is a separate thing, see
+the outcome. **Live on DEV and UAT (UAT 2026-12-22, test college only); PROD is not deployed.** The LMS V1-only POC is a separate thing, see
 [banking-job-readiness-journey-poc.md](banking-job-readiness-journey-poc.md).
 
 ## Test accounts — rule (2026-12-16)
@@ -61,15 +61,18 @@ copy. `POST /assessment/assignRoleBasedAssessment` waives `generatedQuestions` o
 needs questions. The set's own duration applies, and the stage waits for AI grading of written/video/coding before
 the score goes back to the journey. Floats made before this change stay MCQ-only. (admin-node 2f3a020, DEV + UAT 2026-12-22.)
 
-## UAT state (2026-12-22)
+## UAT map (2026-12-22)
 
-| Piece | State |
+| Piece | Where |
 |---|---|
-| Code | cherry-picked (holds left out): admin-node 3fff8dd, student-node 69c9e7f4, institute-node e865ba6, institute-react 49234bdf, student-react 01ba9070, bankingjobreadiness ffa9ed18b — all deployed |
-| DB | `20261215T115200Z__job_readiness_college_ats.sql` applied; `job_readiness_sync` cron row seeded **OFF** (`campusIds` empty) |
-| Institute menu | **left out on UAT** (commit 5781ea5e): `/journey/` has no app on UAT yet, so the menu would lead nowhere. Cherry-pick it when the journey app is up there |
-| LMS bridge | deployed, but `JR_LMS_BRIDGE_SECRET` is not set, so it refuses every call (fails closed) |
-| Still needed to switch on | journey app service + nginx `/journey/`, LiteLLM `pl/jr-*` tasks + UAT key, bridge secret, LMS practice/mock modules, approved Sales/QA sets (UAT has none), then set `campusIds` and `is_enabled=true` |
+| Journey app | `https://institute.uat.pluginlive.com/journey/` → nginx `inst-react.conf` `location /journey/` → docker project `jrj-uat`, **127.0.0.1:8121** (8101 is taken on UAT). Code = journey `main` 2c9abe1 copied to `~/jrj-uat/app` (UAT cannot pull Prakash's repo), image `job-readiness-backend:uat-2c9abe1`. Settings `~/jrj-uat/.env` (600, secrets generated on UAT). Start/stop: `docker compose -p jrj-uat --env-file .env -f app/infra/compose.yaml --profile lms up -d --no-build postgres backend event-worker lms-sync-worker` |
+| Journey data | Reference tables copied from DEV (role, role_profile, skill, role_skill, learning_module, assessment_question 184 incl. the 142-item psychometric bank, jd_assessment_def, journey_llm_config, config_threshold — same thresholds as DEV incl. cool-off 0); LMS links rewritten to `banking.uat` |
+| Test college | PluginLive campus `c06a2239…` "Sailesh college of arts" (same id on UAT). Enrolled only Shanmugaprabha (`prabha+0001tsudnetu9`) and Sailesh (`sailesh+0222201`, journey mobile 9820000222) + TPO Prakash; logins in `~/jrj-uat/logins-c06a2239.txt` on the UAT box. Script `~/jrj-uat/enrol_campus.py` (run in the journey image, see header) |
+| Adapter | admin-node `.env.uat`: `JOURNEY_API_BASE_URL=https://institute.uat.pluginlive.com/journey`, `JOURNEY_WEBHOOK_SECRET` (= journey `WEBHOOK_SECRET`), `JOURNEY_ADMIN_API_TOKEN` (= journey `ADMIN_API_TOKEN`); cron `job_readiness_sync` **ON**, `campusIds` + `jobFeed.campusIds` = test college, `linkBaseUrl` student.uat |
+| Code | admin-node 3fff8dd, student-node 69c9e7f4, institute-node e865ba6, institute-react a4403ae0 (incl. menu), student-react 01ba9070, bankingjobreadiness ffa9ed18b; DB script applied |
+| LMS V1 | `jr-lms-bridge` deployed; `JR_LMS_BRIDGE_SECRET` in `~/banking-sb/functions-secrets.env` (= journey `LMS_V1_BRIDGE_SECRET`); 5 mock-interview + 5 practice-test modules (same uuid5 ids as DEV); LMS institute "Sailesh college of arts" created |
+| AI | UAT gateway task `pl/jr-learning-plan` added (other 5 `pl/jr-*` existed); key alias `job-readiness-journey-uat` ($20, the 6 tasks only; `~/litellm/job_readiness_journey_vkey.txt` on UAT). Normal + forced-fallback call verified |
+| Gaps | UAT has **no approved Sales or QA Role-Based sets** (students who pick those wait at the JD step); email/WhatsApp delivery off |
 
 ## Interview scoring note
 
