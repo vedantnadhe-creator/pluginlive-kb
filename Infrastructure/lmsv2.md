@@ -1,7 +1,7 @@
 # lmsv2 — the separate v2 LMS app at `/v2` (DEV, UAT, PROD — 2026-11-16)
 
 > **Backend changed 2026-12-21:** LMS v2 no longer uses the Supabase services on DEV and UAT. The API is
-> `lmsv2-node` (see [lmsv2-node.md](lmsv2-node.md)); the Supabase services are stopped on DEV and UAT (2026-12-21). `~/lmsv2-sb/deploy.sh` still builds the frontend and applies migrations. PROD is unchanged.
+> `lmsv2-node` (see [lmsv2-node.md](lmsv2-node.md)); the Supabase services are stopped on DEV and UAT (2026-12-21). `~/lmsv2-sb/deploy.sh` still builds the frontend and applies migrations. **PROD moved to the v2 cluster on 2026-12-22** (pl-web/lmsv2-web + pl-api/lmsv2-node, DB `lmsv2_prod` on pl-v2-pg16) — see lmsv2-node.md › PROD; the VM rows below describe the pre-cutover PROD.
 
 
 `lmsv2` is a **separate application**: its own repo, its own self-hosted Supabase stack, its own database and
@@ -13,7 +13,7 @@ DNS or TLS of its own.
 |---|---|---|---|
 | DEV | admins https://admin.dev.pluginlive.com/lms/, candidates https://student.dev.pluginlive.com/lms/candidate/ | `Development` | DEV box |
 | UAT | admins https://admin.uat.pluginlive.com/lms/, candidates https://student.uat.pluginlive.com/lms/candidate/ (since 2026-11-18; `banking.uat/v2/*` redirects) | `UAT` | UAT box |
-| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release-lms-20261219` = `6f0db7c5e` (2026-12-19; before: `176c71ad4`, 2026-12-16; `release-v2.44-hotfix-1` = `f9398574d`, 2026-12-09; `03468ae32`, 2026-12-04; `39aec4b78` on `release/prod-v1.1`) | `Pl-Prod-Banking` VM |
+| PROD | admins https://admin.pluginlive.com/lms/, candidates https://student.pluginlive.com/lms/candidate/ (since 2026-11-18, release-v1.43; the old `lms.pluginlive.com/v2` build is stale, not served by design) | `release-lms-20261219` = `6f0db7c5e` (2026-12-19; before: `176c71ad4`, 2026-12-16; `release-v2.44-hotfix-1` = `f9398574d`, 2026-12-09; `03468ae32`, 2026-12-04; `39aec4b78` on `release/prod-v1.1`) | v2 cluster since 2026-12-22 (was `Pl-Prod-Banking` VM); live web image `prod-8490f235b` |
 
 The lmsv2 student UI was explicitly approved for PROD on 2026-11-19 and deployed as `39aec4b78`, based on
 `a650680df`. Its existing video-watch progress rule is included. Uncommitted designer work and the separate
