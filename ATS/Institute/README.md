@@ -56,7 +56,8 @@ Live on DEV and UAT since 2026-12-22 (student-node `46822376`, institute-react `
 
 | Table | API | Where email is matched |
 |---|---|---|
-| Students (roster) | `GET /students/:campusId/lists?searchBy=` | student-node `Student.list` → `studentPersonalProfile.primaryEmail` |
+| Students (roster, every card incl. Incomplete Profile) | `GET /students/:campusId/lists?searchBy=` | student-node `Student.list` → `studentPersonalProfile.primaryEmail` |
+| Approvals › Profile Approval Listing | `POST /institutes/:campusId/profile-approval-listing` (student-node) | `StudentProfileApprovalRequest.getStudentWiseListing` (in-memory filter on name or email) |
 | Placement (student view) | `POST /students/institutes/:campusId/batch/list` | `Student.getBatchStudentsList` → `sp.primary_email ILIKE` |
 | Events › event students | `GET /students/events/:eventId/instituteCampusId/:campusId/studentlist?searchBy=` | `Student.listforevent` |
 | Job role › candidates (JobPreview) | `GET /students/role/:roleId/instituteCampus/:campusId/candidate/list?search=` | `Student.ClosedRoleCandidateList` |
@@ -64,7 +65,7 @@ Live on DEV and UAT since 2026-12-22 (student-node `46822376`, institute-react `
 | ATS › role evaluation | `POST …/jobs/:jobId/evaluation/candidate/list` | `common.jobRoleTPOCandidateList` (already matched email; also phone, degree, department) |
 | Assessment › all students, TPO list, CandidateList, Diagnosis | student-node `getStudentListofInstitute`, `TpoDashBoard.*`; admin-node `getAssessmentDetails` | already matched email |
 
-Gotcha: search text in a GET query string must go through `encodeURIComponent`, otherwise the `+` in an address like `name+tag@gmail.com` reaches the API as a space and matches nothing. The frontend actions for these tables encode it.
+Gotcha: search text in a GET query string must go through `encodeURIComponent`, otherwise the `+` in an address like `name+tag@gmail.com` reaches the API as a space and matches nothing. The frontend actions for these tables encode it. Also never parse a query with `URLSearchParams` and rebuild it as raw `${key}=${value}` — the values come back decoded and the `+` is lost again (this broke the Students cards until 2026-12-22, fixed in `Students/index.js` by encoding each value).
 
 ## Documentation Structure
 
