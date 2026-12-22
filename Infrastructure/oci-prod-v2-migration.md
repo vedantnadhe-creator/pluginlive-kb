@@ -44,6 +44,10 @@ Runbook, scripts and logs: `pl-oci-v2-infra` branch `release-v2`, `deploy/golive
 
 **Deploying to PROD now** = the v2 release workflow (below, *Release workflow*), not `autodeploy.sh` on 140.245.25.134.
 
+**Sprint 45.1 release (2026-12-22, Raj K)** — branch `release-v2.45` in 5 repos, cut from the commit live on PROD with **only the Sprint 45.1 board items** cherry-picked (`-x`), fast-forwarded into `v2-release`, released with `v2_release.py deploy` 15:01–15:26Z (infra tags `a6f01b6`). LIVE: corporate-node `056f7e17` (DOMAIN_EXPERTS role edit so institutes can extend deadlines; mandate-account invites From name "PluginLive"; application-form display order), corporate-react-v2 `9f2c83e9` (report menu above drawer, drag any form field + autoscroll, invite Select-all count, bulk remind skips foreign assessments), form-data-normalization `543f79e6` (Specialisation is not a second Department → highest qualification correct), student-node `f7ecc45f` + institute-react `f0559393` (institute ATS name-or-email search). No DB, no env. Excluded by decision: Job Readiness, AI Interview call schedule, and all other UAT work not on the board.
+- **institute-react** is now built by the v2 release workflow (first time; was the copied image `live-2026-09-23-12-08-57-release-v1.38-hotfix-3`, helm rev 2 = rollback). Its Vault build env holds only 3 keys (API hosts come from code by `ENVIRONMENT`); bundle check passed.
+- Open: reprocess the 23 PROD applicants from 2026-12-21 so existing rows get the qualification fix; logged-in walkthroughs + Jev PROD sanity not run. Board item 1 (LMS v2 Supabase → cluster, `PRD-lmsv2-prod-cluster-migration`) is a separate track.
+
 **Second v2 hotfix (2026-12-09, Sprint 44, Mari Selvam)** — branch `release-v2.44-hotfix-1` (first of the `release-v2.<sprint>[-hotfix-N]` series),
 merged into `v2-release`, released with `v2_release.py deploy`. LIVE: admin-node 784ac9fa, student-node 38e51fe3, institute-node b667567f,
 corporate-node 1e925086, form-data-normalization 5e9fbf94, fast-api 8cc0833d, corporate-react-v2 76c032e5, assessment-react-v2 b90bbe94,
