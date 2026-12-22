@@ -1027,8 +1027,9 @@ Replaces the Gmail-only rule below for who sends. Every v2 campus mail (Publish,
 institute, Send reminder) now picks its sender **on the server** (`helpers/roleInviteEmail.resolveFromAccount`):
 
 - **Normal corporate user** → always the **PluginLive account**: user-management `POST /notification/bulkEmail?wait=true`
-  → Mail-Server, From address `EMAIL_SENDER` (`mandate@pluginlive.com` on DEV + UAT), From name `<First Last> (<Company>)`,
-  Reply-To the recruiter. No Gmail needed. Whatever the client sends (`fromAccount: "own"` included) is ignored.
+  → Mail-Server, From address `EMAIL_SENDER` (`mandate@pluginlive.com` on DEV + UAT), From name **`PluginLive`** (since 2026-12-22,
+  corporate-node DEV `7556b3bb` / UAT `56ceb25c`, PROD pending; before it was `<First Last> (<Company>)`, which made the
+  mandate-account mail look like it came from the recruiter), Reply-To the recruiter. No Gmail needed. Whatever the client sends (`fromAccount: "own"` included) is ignored.
 - **PluginLive user** (auth profile has `pluginlive_id` or an `@pluginlive.com` email, `helpers/pluginLiveUser`) →
   their own Gmail by default (the old path below, `GMAIL_NOT_CONNECTED` still applies), or PluginLive when they pick it.
 - Choice: `inviteTemplate.fromAccount = "own" | "pluginlive"` (stored on `job_roles.invite_email_template`, used by Publish
