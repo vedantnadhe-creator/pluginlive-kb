@@ -520,6 +520,25 @@ No migration or data change. UAT deploy snapshot `~/banking-sb/snapshots/2026122
   `cd ~/bankingjobreadiness && git fetch origin` before it whenever GitHub's UAT branch has just changed, otherwise it
   can rebuild the previously fetched commit.
 
+## College Faculty corporate workspace isolation — UAT `6eba958bc` (22 December 2026)
+
+College faculty can retain the legacy `trainer` role for sign-in compatibility, but that role must not expose the
+separate corporate module and assessment workspace.
+
+- The Faculty Portal hides the generic Trainer workspace. Bookmarked corporate workspace routes (including Modules,
+  Assessments and Create Assessment) return the faculty member to **My Courses**. Faculty create and mark academic
+  work through **My Courses → course → Marks → Tests (CIA)** instead.
+- The corporate catalogue hooks are disabled while a College Faculty identity is resolved, so the browser does not
+  request generic modules, admin modules or published corporate assessments.
+- Migration `20261222154500_college_faculty_corporate_workspace_guard.sql` adds
+  `private.is_college_faculty()` and a restrictive RLS guard to 13 corporate workspace tables. It applies only to a
+  `teacher` attached to an `institutes.organization_type = 'institute'` organisation; platform admins and corporate
+  trainers retain their existing access. A direct REST call or bookmarked URL therefore cannot recover the generic
+  catalogue.
+- UAT verification after deploy: the guard was active for a real college-faculty identity and returned zero rows from
+  `modules`, `admin_modules` and `assessments`; all 13 restrictive policies were present. Snapshot:
+  `~/banking-sb/snapshots/20261222T155448Z`; bundle `index-CABtFrE-.js`.
+
 ## PROD v1.1.128 (`38777f353`, 11 December 2026) — items that were only on UAT
 
 - **Usage report Excel:** Candidate UID and Batch ID on every sheet.
