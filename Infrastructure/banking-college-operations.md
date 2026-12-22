@@ -506,6 +506,20 @@ No migration or data change. UAT deploy snapshot `~/banking-sb/snapshots/2026122
 - Gaps left: no "nudge HOD" button for readiness gaps; platform-assessment manual grading stays in the Grading menu (not in
   the Marking list).
 
+## College Faculty report terminology — UAT `008d39592` (22 December 2026)
+
+No migration or data change. UAT deploy snapshot `~/banking-sb/snapshots/20261222T153648Z`; bundle
+`index-B8LTh0Z9.js`.
+
+- College-only Faculty reports now use academic language consistently: **My Assigned Students**, **Student Progress**,
+  **Student Platform Usage**, Student table headings and Faculty roster wording. Corporate Trainer reports keep the
+  existing **Candidate** / **Trainer** terms and the same report RPC/data contract.
+- Verified live with the RGCMS Faculty account: a `?tab=dashboard` link redirects to Today; Student Progress and
+  Student Engagement show the academic terms; Programme Curriculum opens; no page or `/sb/` API error occurred.
+- UAT deployment safeguard: `~/banking-sb/deploy.sh` fast-forwards its locally cached `origin/UAT`. Run
+  `cd ~/bankingjobreadiness && git fetch origin` before it whenever GitHub's UAT branch has just changed, otherwise it
+  can rebuild the previously fetched commit.
+
 ## PROD v1.1.128 (`38777f353`, 11 December 2026) — items that were only on UAT
 
 - **Usage report Excel:** Candidate UID and Batch ID on every sheet.
