@@ -580,6 +580,16 @@ rejecting an undeclared param would 400 them.
 
 ---
 
+## Incident: a new column on a source table stopped every capture (2026-12-22, PROD)
+
+**What users saw:** Roles v2 candidate rows with no name, email or institute ("—"), for applications made after about 12:30 UTC. Example: "Investment Associate — Private Credit" (role `f9a4da0d…`), 11 of 68 rows.
+
+**Cause:** Master Data Cleanup (`Infrastructure/test-data-and-review-flags.md`) added `student.students.is_test`. `capture_role_application_snapshot` copied rows positionally (`INSERT INTO role_application_student SELECT s.*, role_id, now(), source`), and the snapshot table has no `is_test`, so every capture failed with "INSERT has more expressions than target columns". The trigger swallowed the error into `role_application_capture_backlog` as designed, so the applications themselves were saved. But the backlog cron retried with the same function and kept failing. corporate-node's list joins the snapshot tables directly when `APPLIED_SNAPSHOT_READS=true`, so those rows showed up blank. At the fix there were 87 stuck rows on 4 roles on PROD and 2 on UAT. DEV was broken the same way.
+
+**Fix (DEV, UAT, PROD 2026-12-22; PROD approved by the user):** every INSERT in the function now copies **by column name**: `SELECT (jsonb_populate_record(NULL::<snapshot table>, to_jsonb(src) || jsonb_build_object('role_id', …, 'captured_at', now(), 'capture_source', …))).*`. A source column the snapshot table lacks is not copied, and column order no longer matters. DB-Scripts `Applied Role Snapshot/20261222T183632Z__capture_snapshot_copy_by_column_name.sql`. On PROD it was rehearsed on a real stuck pair inside a rolled-back transaction, then applied as `plproduction` from the admin-node pod. The backlog cron captured all 87 rows (`capture_source = 'recovered'`) within 5 minutes, and the example role went to 0 blank rows. Nothing else needed a re-run. On a full-evaluation role, recovered applicants simply wait in Applied like any new applicant.
+
+**Rule:** before any `ALTER TABLE` on `student.students`, `student_personal_profile`, `current_course`, `education_profile` or `resume`, check this function. After the change, check that `role_application_capture_backlog` has no new unresolved rows.
+
 ## Known gaps
 
 1. ~~**DDL is not in version control.**~~ **Partly resolved 2026-08-11.** The
