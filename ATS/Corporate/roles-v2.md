@@ -315,6 +315,23 @@ Before that: the Roles bulk bar resent each candidate's current assessment round
 
 A Move can carry a reason per candidate (`moves[].reason`, 500 characters). With **Same for all** ticked, the reason is shared too: typing it on any row fills every row, and ticking the box copies a reason already typed (corporate-react-v2 DEV `976a812b` / UAT `95fbe058`, 2026-12-04; before, only the stage was copied and every other row demanded its own reason). It is stored as the dispatch's `move_reason` and shown in the activity feed as "Reason: …". The engine's default reason is not shown. An offer answer (accepted or rejected) no longer needs the offered step: `/applicants/offers` moves the candidate into Offer first, and the final round accepts it from `offered` or `offer_sent`. A candidate marked not selected can't get an answer recorded. Deploy the backend before the frontend, because the frontend no longer sends the offered step.
 
+## Undo window for ATS actions, held on the server (2026-12-22, DEV + UAT, PROD pending)
+
+**What the recruiter sees.** Move to a Stage, Reject, Mark offered and Offer accepted / rejected (bulk bar and row hover) apply with **no confirm dialog**. The row shows the new stage at once and a dark **Undo** toast (bottom centre, 4 s) opens; the Undo button's fill drains, and hovering or focusing the toast pauses it (capped at 30 s in total). **Undo** puts the row back: nothing was changed and nothing is emailed. The old ↻ "Undo offer answer" control is gone (see below); accepted ↔ rejected still switch directly. Design: 22 Dec DESIGN → DEV port (changelog `2026-12-22-design-port-undo-timeline-duplicates-trainings`).
+
+**How it works.** The action is *held* by corporate-node, not run:
+
+| Step | Call (corporate-node, under `/corporates/:cid/roles/v2/:roleId`) | Effect |
+|---|---|---|
+| Click | `POST applicants/actions` `{ kind: move \| offers \| final_decision, body }` → 202 `{ actionId, expiresAt, holdMs }` | Stored in `corporate.role_pending_actions` as `pending`; nothing runs. Needs the original route's permission (`moveApplicants` / `manageOffers`). `body` is exactly what `applicants/move`, `applicants/offers` or `final-round/decision` take. |
+| Toast ends (timeout, ✕, newer toast, leaving the page) | `POST applicants/actions/:id/commit` `{ applicantIds? }` | Replays the stored request through that endpoint's own handler in-process (`handlers/rolePendingActionReplay.js`), so validation, emails, invites and the answer (`{ applied, skipped, message }`) are the same as calling it directly. `applicantIds` narrows it to the candidates the toast still holds. A second commit returns the stored answer. |
+| Undo | `POST applicants/actions/:id/undo` | `pending → undone`; only the recruiter who made it (403 otherwise). 409 "Too late to undo" once applied. Logged in Activity as `ats.action.undone` ("Undid a move for N candidates before it was applied."). |
+| Tab closed / crashed | roles-v2 worker job **`ats.sweep`** (every 15 s) | Commits any `pending` action 45 s after it was held. Runs only where the roles-v2 worker runs (`ROLES_V2_ENGINE_ENABLED`, `BACKGROUND_JOBS` on). |
+
+Stacking: a newer held action on a candidate takes them out of the role's older pending action (an emptied one becomes `superseded`). Every state change is a guarded `UPDATE … WHERE status = 'pending'`, so the browser's commit, the sweep and Undo can race without an action running twice. Status values: `pending`, `committing`, `committed`, `failed` (the endpoint refused; its answer is stored), `undone`, `superseded`. The frontend (`src/lib/roles/atsUndoWindow.ts`, BFF `src/app/api/roles/[id]/applicants/actions/**`) falls back to sending the request directly at the end of the window when the hold fails (older corporate-node, more than 500 candidates, network error); only then does closing the tab show "Leave site?".
+
+Code: corporate-node `services/RolePendingActionService.js`, `models/RolePendingActionsV2.js`, `handlers/corporateRolePendingActionsV2Handler.js`, test `test/rolePendingActions.spec.js`; corporate-react-v2 `lib/pendingActions.ts` (`MAX_HOLD_MS`), test `tests/ats-undo-window.test.ts` (prebuild). DB-Scripts `Corporate ATS v2 Roles Integration/20261222T…__role_pending_actions_undo_window.sql` (DEV + UAT applied, PROD pending). Commits: corporate-node DEV `e0f41548` / UAT `d8daea27`; corporate-react-v2 DEV `64a72df4` (DESIGN port) + `d2688c39` + `8ba4c0a4` / UAT `35b1a98e` + `d41bd345` + `f81be59b`. Not yet: the duplicate-applications primary pick is still per browser (changelog B2), so release notes should say duplicates are per browser until B2 ships.
+
 ## Assign Training (LMS, since 2026-11-17, DEV + UAT)
 
 Hires whose offer is accepted (`_applyRoleStatus` SELECTED and `_offerStatus` ACCEPTED) can be given an LMS training from the bulk bar: **Assign Training (n)**, needs `assignTraining`. The LMS is **lmsv2**; the ATS only assigns, and learning, progress and certificates stay in the LMS.
@@ -406,7 +423,7 @@ UAT values: engine on, reminders off, bucket `pl-uat-assessment`, `CORPORATE_ATS
 
 ## Database
 
-DB-Scripts folder `Corporate ATS v2 Roles Integration` (11 scripts, DEV + UAT applied). PROD pending.
+DB-Scripts folder `Corporate ATS v2 Roles Integration` (DEV + UAT applied; PROD pending). Latest: `role_pending_actions` (Undo window, 2026-12-22).
 
 ## UAT vs Development differences
 
@@ -767,7 +784,7 @@ no jrsm stage, no AI match, no screening verdict, no Auto-Pilot advance/close �
   (PROD 2026-12-03: a bulk-uploaded candidate got the Multiple Assessments invite with nobody choosing).
 corporate-node DEV `a4b4cb3f` + `1059fa5b` / UAT `4ad328ea` + `28a0d213`.
 
-**Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending).** On the role page an
+**Fixing a mistaken offer answer (since 2026-11-30 on UAT; DEV 2026-11-27; PROD pending). Superseded on DEV + UAT on 2026-12-22:** the ↻ Undo offer answer control and the confirms below are gone; a wrong answer is undone inside the 4 s Undo window (see "Undo window for ATS actions") or switched accepted ↔ rejected directly. The rest still describes PROD. On the role page an
 offered candidate with a recorded answer shows ↻ **Undo offer answer** on hover (back to Offered, awaiting answer); the
 bulk bar has **Offer accepted (n)** / **Offer rejected (n)** counting every offered candidate whose answer would change
 (so accepted ↔ rejected switches directly) and **Undo offer answer (n)**. Accept, Reject and Undo all confirm; nothing
