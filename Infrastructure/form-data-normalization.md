@@ -1965,6 +1965,25 @@ LinkedIn-sourced candidate gets a populated work history / education without a r
 > **Limit:** only two spare slots exist, so a third same-level block is logged and dropped, not blended.
 > **PROD needs the same code deploy (both repos).**
 >
+> **Sequel 2 — "Specialisation" next to "Department" opened a FALSE second block; UG college shown as PhD
+> (fixed 2026-12-22, Development `959a395` / UAT `6889a88`, LIVE DEV + UAT; PROD pending).** The Roles v2
+> apply form has `UG - Department` **and** `UG - Specialisation` (same for PG). `field_from_label` read both as
+> `department`, so `qualify_repeated_education_headers` opened block 2 at Specialisation and tagged
+> `UG - Specialisation (2)`, `UG - Year of Passing (2)`. `apply_multi_block_education` kept the year half on
+> `ug`/`pg` and moved the college + degree half to the overflow slots (PG → `p_g_diploma`, UG → `phd`).
+> PhD then won highest qualification, so the ATS Institute column showed the **UG college** (e.g. UPES
+> instead of IIM Ahmedabad) and `currentCourse.educationLevel` became `phd`. 23 PROD applicants on
+> 2026-12-21, 20 of them on Investment Associate – Private Credit.
+> - Specialisation headers now map to their own `specialisation` field, which is **not** a block anchor.
+>   It stands in for `department` only when the block has no department column. A combined
+>   `Department / Specialisation` header is still `department`.
+> - `collect_education_blocks` → `_merge_anchorless_blocks`: a block with no college / degree /
+>   university / board / department is folded into the block before it. This repairs raw_data already
+>   stored with the phantom `(2)` keys, so a reprocess (`normalization_status='pending'`) fixes old rows.
+> - Tests: `tests/test_education_blocks.py` `RolesV2DepartmentAndSpecialisation`.
+> - The same bug was first found 2026-08-18 on the ERP re-upload of the platform's own student export; that
+>   fix was never committed.
+>
 > **Sequel — a "Currently Pursuing Course" column holding a COLLEGE opened a FALSE second block
 > (fixed 2026-08-03, Development `a1ee514` / UAT `20d890b`; PROD pending).** The JBIMS `MHRD - 2027`
 > sheet has ONE PG block, but every PG column after the first came back tagged `" (2)"` in
