@@ -60,19 +60,15 @@ dummy students fill real colleges on DEV), so that list is report-only.
    institute-node, search-service `search_engine` matviews / `*_master_view`, FDN Talent Search + analytics.
 3. Admin review queue (approve / merge / reject with who + why).
 
-## Hiding test data (live)
-Login tokens carry only the user id, so services ask `admin.can_see_test_user(user_id)`. It matches
-`user_management.users.login_email` (`users.email` is encrypted for portal users) or `admin.admin_users.user_email`
-against `admin.test_viewers`, and is SECURITY DEFINER. It is live on DEV, UAT and PROD (2026-12-22).
-
-| Surface | Rule | DEV | UAT | PROD |
-|---|---|---|---|---|
-| Roles v2 (corporate-node): applicant list, counts, facets, role cards, dashboard funnel, activity feed | `helpers/testData.js` `visibleApplicantSql(m)` leaves out `student.students.is_test` applicants unless the role's company is `is_test` or the signed-in user (auditContext actor id, checked against `^[0-9A-Za-z-]{1,64}$`) is a tester | a2e08de5 | 19c51a44f | v2-release 2fcf17c0 |
-| Ask OLI / Talent Search (FDN `POST /api/talent/search`) | header `X-Viewer-Id`; no header means test students are hidden | 36b0043 | — | — (no PROD caller) |
-| admin-node `/meta-dashboard/talent-search` | sends the JWT user id as `X-Viewer-Id` | 92f43fa | — | — |
-
-PROD at release, normal user vs tester: Icanio 329/422, PluginLive 680/693, Core Integra 1/18, IndusInd 4,404/4,407.
-On DEV, QA's own companies are not flagged `is_test`, so their roles look empty to anyone who is not a tester.
-
-Not hidden yet: search-service matviews (college/student/company pickers), admin-node student/institute/report
-lists, institute-node TPO lists, corporate-node v1 applicant lists and the college picker, the admin company list.
+## Hiding test data (scope decided 2026-12-23)
+Test data (`is_test`) is hidden **only** in the admin **Ask OLI natural-language search** (FDN Talent Search) and
+**admin analytics**. Every other screen shows it as before: Roles v2, forms, apply, invites, TPO, admin lists and the
+platform's other searches/pickers.
+- Viewer check: `admin.can_see_test_user(user_id)` matches `user_management.users.login_email` (or
+  `admin.admin_users.user_email`) against `admin.test_viewers` (QA + Jev only; the `@pluginlive.com` rule
+  was added and then removed on 2026-12-23).
+- Ask OLI: FDN `POST /api/talent/search` takes header `X-Viewer-Id` (FDN 36b0043); admin-node sends the JWT user id
+  (92f43fa). Live on DEV; not on PROD (Ask OLI itself is not on PROD yet).
+- Analytics: not built yet.
+- Roles v2 applicant hiding (corporate-node) was live 12-22 and has been **reverted** on all environments:
+  DEV baf59d3c, UAT 916fa49b, PROD v2-release 09d1e2a6.
