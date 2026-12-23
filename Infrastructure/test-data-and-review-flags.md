@@ -68,7 +68,15 @@ platform's other searches/pickers.
   `admin.admin_users.user_email`) against `admin.test_viewers` (QA + Jev only; the `@pluginlive.com` rule
   was added and then removed on 2026-12-23).
 - Ask OLI: FDN `POST /api/talent/search` takes header `X-Viewer-Id` (FDN 36b0043); admin-node sends the JWT user id
-  (92f43fa). Live on DEV; not on PROD (Ask OLI itself is not on PROD yet).
+  (92f43fa). Live on DEV and UAT (2026-12-23); not on PROD (Ask OLI itself is not on PROD yet). DEV admin-node
+  still runs another branch, so on DEV Ask OLI hides test data from testers too until 92f43fa is deployed there.
+- 2026-12-23 extra campus rule (`campus_name`, note "any campus with the word test/testing"):
+  `^(?!.*(test pilots?|testing skills)).*\mtest(ing)?\M` — any college named test/testing, except the two real
+  colleges AIR FORCE TEST PILOTS SCHOOL and Automated Drivers Training Testing Skills Institute. Applied with
+  `backfill.sql`: DEV 15 campuses/45 students, UAT 17 campuses/47 students; PROD pending (would flag
+  icanio test institute, 54 students). Undo: kit `undo_20261223.sql -v since=<time in dev|uat/applied_20261223.txt>`.
+- Known gap: a student at a real college whose *past* education is at a test college ("Demo College – UAT",
+  "Demo Assessment") is not flagged (DEV 5, UAT 1). Junk masters (NA/nil/"-") still show; retiring them is pending.
 - Analytics: not built yet.
 - Roles v2 applicant hiding (corporate-node) was live 12-22 and has been **reverted** on all environments:
   DEV baf59d3c, UAT 916fa49b, PROD v2-release 09d1e2a6.

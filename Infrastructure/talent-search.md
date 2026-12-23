@@ -10,6 +10,17 @@ students and baseline versions filled (615 MB). `/api/talent` is limited to the 
 `API_SECRET_KEY` in Vault and uses the default in `config/settings.py`. Set a real key (here and in its callers, e.g. corporate-node) before opening it. "Who changed it" is empty on PROD:
 the student-node part was reverted in v1.43.
 
+**Admin Ask OLI on UAT (2026-12-23):** `https://admin.uat.pluginlive.com/v2/analytics` → Ask OLI. FDN UAT bb93513
+(360 filters, marks 0 = unknown, tier widening, query_log + reply cache, Gemini without cache_control, `X-Viewer-Id`),
+admin-node UAT cfa3f39 (`/meta-dashboard/talent-search`, versions + go back), admin-react-v2 UAT 2802524 (Analytics
+page + Ask OLI; UAT keeps its full sidebar and lands on Assessment, "Analytics (new)" added after it; root layout must
+import `icon.css` or icons render huge). DB scripts 360 search, query_log, timings/cache applied on UAT. All 47,233 UAT
+profiles rebuilt (queued in batches of 2,000, ~9 min). admin-node `.env.uat` gained `NORMALIZATION_API_URL`
+(`http://172.17.0.1:5013`) + `NORMALIZATION_API_KEY` (= FDN `API_SECRET_KEY`). UAT gateway `pl/talent-search` stays on
+gemini-3.8-flash: gemini-3.1-flash-lite is not a UAT gateway model, and copying the model entry through the API does
+not copy the hidden Vertex credentials (it failed with "default credentials not found" and was removed).
+The Analytics dashboard tiles are still mock data; only the Ask OLI candidate search is live.
+
 ## What it never changes
 
 Student tables stay one current row per student, and ATS reads them as before. `institute.tier` is
