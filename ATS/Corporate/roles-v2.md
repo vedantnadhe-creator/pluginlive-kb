@@ -494,6 +494,23 @@ Role → All Candidates → Filters → Score. A normal assessment stage keeps o
 
 Each applicant carries `instituteLocation` ("City, State") from `institute.institutes_campuses.city/state` of their campus. A candidate who typed their college (no campus id) gets it from the campus master by name (`RoleApplicantsV2.fillLocationsByName`, indexed name lookup) only when every campus with that name has one location; an ambiguous name (e.g. "Thiagarajar School of Management" in Chennai and Madurai) stays blank rather than guessed. The Institute filter shows the location under each name and its search matches any part of the name or the city/state ("garajar", "madurai", "sikkim"), plus short forms. Wrong cities in the campus master (e.g. IIM Bangalore → "Chennai, karnataka" on DEV) show as stored — a data fix, not code. DEV + UAT.
 
+## Which college the Institute column and the drawer's UG/PG "College Name" show (2026-12-23)
+
+`RoleApplicantsV2.baseCte` → `institute`, in this order:
+1. the campus picked on **this application** (`job_role_student_map.institute_campus_id`);
+2. this application's own education row at its course level (`role_application_education_profile` at `role_application_current_course.education_level`), **only when that level differs from the account's course** (`student.current_course`, one row per student). If that row names the same college as the account campus (same `institution_id` or same name), the master name is kept;
+3. the account campus (`ic.campus_name`, then `students.institute_campus_name`), then the highest college row, then the college typed on the form (unchanged).
+
+Why: the account campus is set once, from the account's first course. PROD 2026-12-23 (corp care, Investment Associate – Private Credit): a June form asked "PG Degree (MBA/ PGDM/ CA/ CFA)", so the account got campus **CFA Institute** (a PROD campus row) + course PG "CFA Level II Candidate". His December B.Com application then showed "CFA Institute" as Institute and as UG College Name (`helpers/normalizedAnswers.normalizedValues` puts `current.college` on the current level). The form, CV parse and FDN normalization of that application were all correct.
+
+PROD read-only check: the rule changes 1 of 16,166 applicants that have an account campus; the 126 where the account campus and the typed same-level college differ only by spelling (e.g. "Annie Besant Women's College" vs "Annie Besant College for Women") keep the master name. A name-similarity rule was rejected (CFA Institute vs IITM scores 0.71). Same speed (12k role ~200 ms).
+
+corporate-node DEV `e889c9bc` (deployed with `auto_deploy.sh`; the Development CI run did not start), UAT `20e75a55` (cherry-pick); PROD pending. UAT end-to-end 2026-12-23 (test applicant `prabha+ugpg1223@pluginlive.com`): with the frozen copy linked to another college by id (PROD's state), old code showed that college, new code shows the UG college. On UAT a typed account college with no campus id already fell through to the right answer.
+
+PROD data repair for the reported candidate (account campus → IITM, account course → UG B.Com (Honours), and that application's `role_application_student` copy); undo tables `student.revert_20261223_ujjwal_*`. Fixing the account alone does not change the drawer: each application reads its frozen `role_application_student` copy.
+
+**Still open (not fixed by this change):** account campus and course are still created from the first form's highest level, so a CA/CFA answer in a PG question becomes a PG degree ("cfa level 2" degree row) and a college ("CFA Institute"); later applications never update the account. Talent Search therefore indexes "CFA Institute" as a college and takes batch year / marks from the account course (blank for this case); CV skills and CV work experience of an existing student are not added; colleges are matched by stored name, so "&" vs "and" spellings miss.
+
 ## Evaluation step keeps a draft's edits (since 2026-11-13)
 
 In Create role, the evaluation builder autosaves a **draft** process 1.5 s after an edit (`useWorkflow.autosave`: PUT `/workflow` with `autosave: true`; new stages take the ids the server returns, so later saves update them). Going back to the JD and returning reopens the recruiter's process; the AI tailored design only auto-applies over the untouched seeded placeholder. corporate-node records no `workflow.saved` activity event for an autosaved draft. Edits made while the first AI design is still building are not saved until it settles. Also: the Applicants tab requests `/final-round` only for a live workflow (no more 400s), and `public/data/skills.json` is shipped again (was a 404). DEV + UAT.
