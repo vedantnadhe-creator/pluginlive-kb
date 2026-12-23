@@ -7126,3 +7126,15 @@ UAT V1.1.168 (`ab33bc43f`) and PROD V1.1.169 (`14859d202`, tag `v1.1.169`) restr
 - **Answer gate:** both `chat` (`featureTag: module_coach`) and `ai-coach` (`surface: module_tutor`) call `runModuleTopicCoach`. The Maker must identify the supplied topic passages it used. Code verifies the passage ids and quoted text against the source, then an independent Checker must approve the response. A rejected, unsupported or unavailable result is held rather than shown.
 - **Learner experience:** unrelated questions receive a short, translated explanation that the coach can help with the current topic only. If the question needs material not present in the topic, the coach asks the learner to use the lesson material or ask the trainer. It does not generate an unchecked general answer.
 - **Release verification:** all 100 focused module-coach, guided-module, source-access, language, safety and gateway tests passed on the exact UAT integration branch. The production release branch passed 98 focused checks and its production-environment build. UAT deployed the source gate and all 149 edge functions from the UAT checkout, with snapshot `~/banking-sb/snapshots/20261221T154439Z`; the served release asset is `index-Bd59REXj.js`. PROD rehearsed the migration in a rolled-back transaction, then activated it with snapshot `/data/backups/prod-v1169-20261221T160047Z`. The live release marker is `14859d202`, both source functions have authenticated execution permission, all Banking services are running, and the browser-loaded coach bundle matches the staged hash.
+
+### Module Progress history timeline (2026-12-23, UAT `53ec714c8`, DEV `9009509eb`; PROD not deployed)
+
+UI only, no migration.
+
+- **Candidate → Modules → module card → History** (`ModuleProgressHistoryDialog`) now shows the learner's own timeline for that module, newest first.
+- Before, it read `student_module_progress_history`, a table that was never created in any environment. The read returned 404, so the dialog always said "No progress events recorded yet" (LMS Sprint 3 bug, UAT 2026-12-18).
+- **Sources**, matched by the module's topics (`admin_module_topics` + `topics`), so copied modules work too:
+  - `module_item_progress` (learner's own rows): **Lesson read** (content `completed_at`), and **Watched m:ss of m:ss** / **Video finished** (95% played, same rule as `module_step_status_v1`).
+  - `student_module_topic_progress`: **Quiz passed / not passed yet · best N% (k attempts)** (pass at 70%), plus "Lesson read" for topics finished in the classic view.
+- Logic: `src/lib/moduleProgressTimeline.ts`; test `src/test/moduleProgressTimeline.test.ts`. Read-only UAT check: `~/banking-checks/lms-todo-20261218/history.cjs <uid> "<card title>"` (`GROUP` env = section name).
+- The DEV deploy that carried this also applied 8 migrations already on `Development` (paged reports, trainer module group actions, roster analytics). 6 of them were already present on DEV; all were trial-run first.
