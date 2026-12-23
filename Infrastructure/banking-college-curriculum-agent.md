@@ -11,6 +11,18 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## RGCMS Data Analytics unit lectures (UAT, 23 December 2026)
+
+Enrolled Semester 2 MMS students at Rajeev Gandhi College of Management Studies can open **Watch unit lecture** from any of the 34 teaching topics in **C2PE419 · Data Analytics & Visualisation**, in either Read or Board. Each of the 13 teaching units has one English lecture shared by its topics. The same reviewed mappings cover Finance, Human Resources, Marketing, Operations & Supply Chain, and Systems & Digital Business. Unit 14 is the internal assessment. [Find Types of Analytics on UAT](https://banking.uat.pluginlive.com/academic-curriculum?term=Semester+2&q=Types+of+Analytics)
+
+Ten lectures are from IITs, one is from the University of Cambridge and two are chapter selections from Harvard CS50 SQL. The catalogue records the official source, learning focus and duration for each. All 13 passed the maker review, exact evidence check, independent checker and YouTube public embedding check. The one-time AI reviews cost $0.04024 across 40 requests. Learners opening the lecture incur no discovery or review calls. The player uses YouTube and needs network access to that service. [Reviewed mapping catalogue](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/be5087a031d3e7a690558dd1158f445aff8d4e18/src/data/rgcmsDataAnalyticsLectures.json)
+
+Mappings require a validated syllabus matching the institute, programme, department, regulation, semester, course and unit topic list. Lectures are optional enrichment and carry no assessment credit. If faculty later publish a lesson for a topic, its Learn page can display the unit lecture alongside it and suppresses a duplicate of the same video.
+
+UAT serves commit `be5087a03`, entry `index-3o41ZTbA.js`, with snapshot `~/banking-sb/snapshots/20261223T025653Z`. Fifty focused checks passed. An enrolled UAT Finance student reached Unit 1 from curriculum search, switched Read and Board, opened and closed the correct IIT Roorkee player and moved to the next topic at 1366 px and 390 px. The player fit horizontally and the LMS returned no request or page errors during those checks. YouTube required sign-in in the automated browser, so media playback on a learner's network still needs a human check. [IIT Roorkee Unit 1 lecture](https://nptel.ac.in/courses/106107220/lesson/39018)
+
+PROD still serves v1.1.169. The scoped GitHub candidate builds on that live baseline and passed 22 focused checks. All 170 course-topic placements match the live PROD syllabus. Activation on the dedicated LMS v1 VM is pending because the shared v2 release workflow offers no LMS v1 target. [PROD candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/67e4f84e864b78f0a965871469e4676e4ad6ce8c)
+
 ## Course-specific learning-source guard (UAT, 22 December 2026)
 
 Before generating an academic topic package, the Curriculum Agent now checks that the selected source is suitable for the **specific course**, not merely available somewhere in its programme. A source named in the course syllabus passes directly; another permitted source must contain at least one meaningful course term in its title or extracted pages. This is a deterministic preflight check, not an LLM fallback or a replacement for the independent HOD review.
