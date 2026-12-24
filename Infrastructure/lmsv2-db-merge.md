@@ -30,6 +30,10 @@ public for `pl_tester_ro`/`pl_cs_rw`), restore in ONE transaction, compare count
 also has PluginLive tables), switch `DATABASE_URL`, start. UAT downtime 22 s.
 
 Gotchas found on UAT:
+- **Run `ANALYZE` on the moved tables right after the restore** (now in the kit). A restore has no planner statistics; on UAT
+  297 tables were never analyzed and the candidate pages hit Prisma 30 s transaction timeouts / "Unable to start a transaction"
+  (pool of 5 starved). After ANALYZE: 0 errors. DEV had 324 unanalyzed tables too (analyzed 2026-12-24).
+- The PL cluster has `idle_session_timeout = 10min`; `lmsv2_app` has it set to 0 (LISTEN connections).
 - If a restore commits and the run then rolls back, drop the copy (LMS schemas + LMS objects in `public`) **and** expect leftover
   `ALTER DEFAULT PRIVILEGES` from the dump: the second restore inherited extra grants on 152 objects (fixed by re-applying exact
   source ACLs — `aclfix.py` in the kit). Always diff per-object ACLs after the cutover.
