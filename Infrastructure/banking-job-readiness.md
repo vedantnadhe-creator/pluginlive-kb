@@ -13,6 +13,24 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Corporate candidate reports and Robo Play (V1.1.174, 24 December 2026)
+
+V1.1.174 is live on UAT and PROD. UAT commit `a03f8f3e6` includes the candidate fixes on top of V1.1.173. Production commit `a576f062f` promotes the corporate changes from the V1.1.172 production baseline and applies the final-turn fix to its existing Robo Play screen. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/a03f8f3e6ab65ab0eb9a515ec6583371b25fbe0d) · [Production tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.174)
+
+| Candidate menu | What changed |
+|---|---|
+| Practice Hub, Practice History and My Progress | Quiz marks and percentage scores use the same scale. Candidates can clear an empty search, reopen saved answers and see attempts recorded under either learner identifier. A graded zero is displayed as zero. |
+| Leaderboard | Combined, Tech and Domain rankings include valid zero and full marks and exclude out-of-range historical scores. The release replaced the existing `public.leaderboard_report` function and preserved its access grants. [Migration](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/a576f062f223912cd6cba7dfa2c89dc49e57c331/supabase/migrations/20261224140700_leaderboard_valid_scores.sql) |
+| Robo Play | Submitting a conversation waits for the server to save the final reply before grading. |
+| Proctoring Analytics | Completed supervised assessments and historical summaries appear once per attempt. The report and exports use the saved proctoring score. |
+| My SWOT Analytics, Prompts and guided quizzes | An interrupted SWOT request offers a retry. Prompt practice respects the optional storage setting. Guided quizzes show the question bank and newly generated counts returned by the service. |
+
+The candidate journey run covered 34 menu entries and included learner submissions, reviewer follow-up, grades and exports. All 178 focused checks and 22 browser regressions passed on the candidate fix branch. All 175 focused checks passed on the production release branch. After deployment, both environments served the expected application and eight verified JavaScript assets on five learner URLs. Signed-in leaderboard requests returned correctly ordered scores between 0 and 100 on all three tracks in both environments.
+
+An enterprise test learner on UAT opened My Progress, Practice History, Practice Hub and Proctoring Analytics. Practice History also opened at phone width. The production QA learner opened Home and My Profile and saw the expected free-plan message on restricted reports. Two additional browser tests against the deployed production application used controlled enterprise records to verify a 10/10 result after reload, saved answers, and a zero displayed in My Progress.
+
+Recovery snapshots are `/home/ubuntu/banking-sb/snapshots/20261224T151223Z` on UAT and `/data/backups/prod-v1174-20261224T151857Z` on the dedicated Banking production host.
+
 ## Candidate reminders and assessment availability (24 December 2026)
 
 **Reminders → Deadlines & actions** and the candidate dashboard use the same assessment feed. A candidate sees each published, assigned assessment once. An assignment without a closing date shows **Available now** when it is open. A future start shows its opening time, an unfinished attempt offers **Resume assessment**, and a completed attempt drops out. Recently closed assignments are labelled **Closed**. College course tests follow the candidate's own section and individual test window where that feature is enabled.
