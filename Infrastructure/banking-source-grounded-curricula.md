@@ -13,6 +13,23 @@ includes `744456384` (`feat(lms): add source-grounded course authoring`).
 This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
 map is the learner interface.
 
+## Curriculum source uploads on UAT and production (24 December 2026)
+
+V1.1.178 fixes HTTP 403 when a trainer saves a PDF or a learning link under **Curriculum Builder → Source
+library**. The read policy on `curriculum_resources` used to look up the new source before the insert had
+finished. It now checks staff access against the parent curriculum, so the insert can return the new source
+ID. Assigned learners can read sources cited in the active published version. An unrelated trainer cannot
+read or add sources to the curriculum. [UAT revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/040416f52adf34324c2b5be0e51c5faa5b751d6a) · [Production tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.178)
+
+On each site, a signed-in trainer on the Beginner plan uploaded a one-page test PDF and added a learning
+link to a private draft. Both saves returned HTTP 201, the inspector extracted the PDF text, and both
+sources appeared after refreshing. A separate database check on the reported **NISM - Mutual Funds** draft
+confirmed that its owner could save a source and receive its ID. That check was rolled back. The temporary
+test accounts, drafts and files were removed. All 26 focused tests passed on each release branch.
+
+The UAT recovery snapshot is `~/banking-sb/snapshots/20261224T190325Z`. The production recovery snapshot
+is `/data/backups/prod-v1178-20261224T190801Z`.
+
 ## Menu wiring (UAT and PROD V1.1.141)
 
 - **Trainer:** `Trainer Curriculum → Curriculum Builder` is the upload-to-course path.
