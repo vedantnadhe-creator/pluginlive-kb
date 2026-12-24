@@ -1,0 +1,45 @@
+# LMS v2 DB merge — LMS tables inside the PluginLive DB (DEV + UAT 2026-12-24, PROD pending)
+
+PRD: https://bmv2bqg5gpcd.compat.objectstorage.ap-mumbai-1.oraclecloud.com/pl-uat-public-docs/prds/PRD-lmsv2-db-merge-pluginlive.html
+DB-Scripts folder `LMS v2 DB Merge/` (links, name sync, pgvector, lift, UAT grant steps `20261224T175500Z`).
+
+## Current state
+
+| | DEV | UAT |
+|---|---|---|
+| LMS schemas live in | `dev_pluginlive` | `uat_pluginlive` (382 tables, row counts + ACLs identical to source) |
+| Rollback copy (read-only) | `lmsv2_dev` | `lmsv2_uat` (frozen 2026-12-24 ~16:55 UTC) |
+| App login | `lmsv2_app` (NOINHERIT, SET ROLE authenticated/service_role) | same; `idle_session_timeout = 0` on the role (cluster default 10 min kills LISTEN connections) |
+| Name-sync reader (`PL_DATABASE_URL`) | `pl_tester_ro` (ponytail) | `lmsv2_pl_reader` (SELECT on 9 PL tables, read-only) |
+| Links | 3 user links, 1,789 PL students created | 1 user link, 613 students linked by master data, **2,261 PL students created** (source `LMS`, no email sent), 2,286 LMS students with `pl_student_id`; 41 skipped (39 no email, 2 already PL users); 6/16 institutes linked |
+
+## How it works
+- `public.pl_user_links` + `pl_*` columns on LMS `students` / `institutes` (db/090). Sign-in via PluginLive (`user-management-node`
+  `lmsProvider.issue` sends `plUserIds`) records a link the first time, so learners with no LMS login link themselves later.
+- `jobs/pl-sync.js` (every 15 min) copies PluginLive campus/degree/stream/city/institute names onto linked LMS rows; `pl_sync` jsonb
+  keeps the original + last synced value; LMS edits win.
+- Scripts (lmsv2-node): `scripts/pl-link-backfill.js` (dry run, `--apply`), `scripts/pl-student-create.js` (student-node
+  `/students/create-full` with the student container's `AUTH_KEY`). On the PL cluster run them with
+  `options=-c idle_in_transaction_session_timeout=0 -c idle_session_timeout=0` (normalizer calls take minutes). UAT wrappers:
+  `~/lmsv2-db-merge/run-link.sh`, `run-create.sh`; reports in `~/lmsv2-db-merge/reports/`.
+
+## Lift procedure (P1) — kit `~/lmsv2-db-merge/p1-uat/cutover-uat.sh rehearse|cutover` on the UAT box
+Rehearse into a scratch DB first (no downtime), then cutover: stop lmsv2-node, freeze source read-only, pg_dump the 6 schemas,
+`transform.py` (postgres → target superuser), `prereq.sql` (+ `prereq-uat.sql`: revoke the superuser's default read grants on
+public for `pl_tester_ro`/`pl_cs_rw`), restore in ONE transaction, compare counts **for LMS tables only** (the target `public`
+also has PluginLive tables), switch `DATABASE_URL`, start. UAT downtime 22 s.
+
+Gotchas found on UAT:
+- If a restore commits and the run then rolls back, drop the copy (LMS schemas + LMS objects in `public`) **and** expect leftover
+  `ALTER DEFAULT PRIVILEGES` from the dump: the second restore inherited extra grants on 152 objects (fixed by re-applying exact
+  source ACLs — `aclfix.py` in the kit). Always diff per-object ACLs after the cutover.
+- lmsv2 `sql/03_grants.sql` grants on ALL tables in `public`, which reaches PluginLive's own public tables; `~/lmsv2-sb/sql/90_pl_public_revoke.sql`
+  takes `anon/authenticated/service_role/banking_owner` back off them after every deploy.
+- `eduspeak_uat` shares the cluster and already owns roles `anon/authenticated/service_role/supabase_*` (cluster-wide roles).
+
+## Rollback (UAT)
+`ALTER DATABASE lmsv2_uat RESET default_transaction_read_only` in `lmsv2-sb-db`, restore `~/releases/lmsv2-node/.env.uat.bak-p1-*`,
+restart `lmsv2-node`. Writes made after the cutover exist only in `uat_pluginlive`.
+
+## Not done
+P5 (services read PL tables directly), P6 (drop LMS copies of PL data), PROD.

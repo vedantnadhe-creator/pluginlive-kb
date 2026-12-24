@@ -2,7 +2,9 @@
 
 `lmsv2-node` (repo `PluginLive-Technologies/lmsv2-node`, Fastify 5 + Prisma 6.19, CommonJS) replaces the self-hosted
 Supabase services LMS v2 used (PostgREST, GoTrue, Storage, Deno edge functions, Realtime). The database is unchanged:
-plain PostgreSQL 16 + pgvector (`lmsv2-sb-db`, `lmsv2_dev` / `lmsv2_uat`). PRD:
+plain PostgreSQL 16 + pgvector. **Since the 2026-12-24 DB merge the LMS schemas (`public`, `auth`, `storage`, `course`,
+`private`, `load_stg`) live inside the PluginLive DB on DEV (`dev_pluginlive`) and UAT (`uat_pluginlive`)**; `lmsv2_dev` /
+`lmsv2_uat` in `lmsv2-sb-db` are read-only rollback copies (see `lmsv2-db-merge.md`). PROD still uses `lmsv2_prod`. PRD:
 https://bmv2bqg5gpcd.compat.objectstorage.ap-mumbai-1.oraclecloud.com/pl-uat-public-docs/prds/PRD-lmsv2-supabase-exit.html .
 Per-function status: `MIGRATION_STATUS.md` in the repo.
 
@@ -11,11 +13,17 @@ Per-function status: `MIGRATION_STATUS.md` in the repo.
 | Env | Branch | Service | Env file | Deploy |
 |---|---|---|---|---|
 | DEV | `Development` | systemd `lmsv2-node`, 127.0.0.1:8241 | `~/releases/lmsv2-node/.env.dev` | `~/api/lmsv2-node/scripts/deploy-dev.sh` |
-| UAT | `UAT` | systemd `lmsv2-node`, 127.0.0.1:8241, MemoryMax 1G | `~/releases/lmsv2-node/.env.uat` (built from the lmsv2-sb containers) | `~/api/lmsv2-node/scripts/deploy-uat.sh` (npm ci through `uat-build-slot`, Node 20) |
+| UAT | `UAT` (126eca1 = Development 2026-12-24) | systemd `lmsv2-node`, 127.0.0.1:8241, MemoryMax 1G | `~/releases/lmsv2-node/.env.uat` (`DATABASE_URL` = `lmsv2_app@uat_pluginlive`, `PL_DATABASE_URL` = read-only `lmsv2_pl_reader`, `COURSE_BUILDER_KEY`) | `~/api/lmsv2-node/scripts/deploy-uat.sh` (npm ci through `uat-build-slot`, Node 20) |
 | PROD | branch `release-prod-20261222` (= UAT `f19b562` + Dockerfile + LISTEN SSL fix; no scoring) | v2 cluster `pl-api/lmsv2-node` (1 replica, image `pl-lmsv2-node:release-prod-20261222-0922b426`) | Vault `pl-v2-svc-lmsv2-node` | `pl-oci-v2-infra` `deploy/values/lmsv2-node.yaml` + helm (`deploy/lmsv2/README.md`) |
 
 Deploy = `git archive` of the checked-out commit into `~/releases/lmsv2-node/<ENV>-<sha>-<ts>`, `npm ci`, `prisma generate`,
 symlink `current`, restart, health check. Rollback: point `current` at the previous dir and restart.
+
+UAT release 2026-12-24 also brought: scoring Phase 1+2 (`assessment_attempts.passed` trigger; frontend flag
+`VITE_AI_PRACTICE_SESSION_PERSISTENCE_ENABLED=true`), quiz pre-generation worker, gateway speech/video relay, Need Help
+`solution_steps` (42 sim pack versions backfilled), Course Builder (`lmsv2-course-builder.md`). Frontend lmsv2 UAT = c1ba3c729
+(merge of Development). `~/lmsv2-sb/deploy.sh` on UAT now migrates into `uat_pluginlive` (URL file
+`~/.config/lmsv2/uat-pl-admin-url`) and runs `sql/90_pl_public_revoke.sql` after the grant files.
 
 ## What it serves (browser paths unchanged)
 
