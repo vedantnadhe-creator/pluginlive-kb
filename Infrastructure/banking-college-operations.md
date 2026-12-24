@@ -7,6 +7,18 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## College learning and live classes on UAT, 24 December 2026
+
+UAT release **V1.1.171** includes the scheduled assessment, course-outcome SWOT and private coursework release, plus the four academic journey changes. The release is on the Banking LMS GitHub UAT branch at `ca559a618`. Production rollout is pending.
+
+- **Faculty → My Courses → Students → Section progress** shows up to 25 enrolled students per page for the selected course. Search by name or learner code and select a student for unfinished lessons, missed tests and the latest result per approved simulation. Quiz accuracy weights the latest lesson answers by question count. A lesson with a quiz requires reading the lesson and scoring at least 60%. Unsubmitted tests become missed after their deadline. Faculty see their teaching allocation, HODs their department and academic leaders their authorised courses.
+- **Student → My Progress** and **Today → My semester progress** use the same semester selector and activity data. Both show published lessons, quiz accuracy, recorded study time, assignments, tests and course simulations. The corporate candidate retains module reporting.
+- **Student → My Simulations → Course simulations** lists approved scenarios belonging to the student's enrolled courses, including semester, unit, topic, completion and the score on the latest submitted run. Preview attempts are excluded. **Module simulations** retains existing module practice.
+- **Faculty → My Courses → Classes → Live classes** schedules, edits or cancels a class for that offering. **Student → Today → Today’s live classes** lists the signed-in student's classes for the local day. Joining opens 15 minutes before start and closes when the scheduled duration ends. The server checks enrolment and cancellation before returning the HTTPS meeting link. Course attendance is recorded separately. The faculty and corporate schedulers share the date, duration and meeting-link controls.
+- **Faculty → My Courses → Tests (CIA)** supports timed section and weekly tests, with saved answers and weighted gradebook entries. Students can reach these tests from **Assessments** or **Today**. Reviewed quizzes, tests and assignments contribute evidence to **My SWOT Analytics** when mapped to a course outcome. Faculty can submit private topic documents or MP4s for independent review and students can submit individual or group coursework files.
+
+The SQL release is registered under `Banking LMS College Mode` in DB-Scripts. The repeatable database regression is `supabase/tests/college-semester-journey.sql`. The role and navigation tests are in `src/test/collegeSectionJourneys.test.tsx`. After deployment, the five-department transaction passed on UAT. A desktop faculty session and a mobile student session verified progress, opening a published simulation, scheduling, editing, joining and cancelling a class. The synthetic accounts and sections were removed.
+
 ## Set-up checklist and go-live (Academics → Set-up checklist)
 `college_setup_checklist(institute)` reports, for the current semester: semester running today, departments
 registered, every section has students, courses exist, **every course has faculty**, **every teaching department
