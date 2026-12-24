@@ -11,6 +11,12 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## College journey release on UAT, 24 December 2026
+
+The [GitHub UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/b07bb488cb7a995ac3025489afaab7a85feac111) includes the student semester dashboard, the direct Robo Faculty classroom and the faculty-reviewed lecture library. Redeploying this commit produced the same web entry, `index-DABpX6Gk.js`. The pre-deployment database, functions and web snapshot is `~/banking-sb/snapshots/20261224T044638Z` on UAT.
+
+A temporary UAT Finance learner signed in, switched between two semesters, opened assignments, reached **Start class** in the selected Robo Faculty course and opened exam practice and the course-specific AI Coach. The test account and enrolments were removed. The database regression exercised five synthetic departments, faculty review, grading and principal access in a rolled-back transaction. All 62 focused release tests passed. The deployed academic function supports adding and reusing lectures, and the database still requires approved video review evidence for publication.
+
 ## RGCMS Data Analytics unit lectures (UAT, 23 December 2026)
 
 Enrolled Semester 2 MMS students at Rajeev Gandhi College of Management Studies can open **Watch unit lecture** from any of the 34 teaching topics in **C2PE419 · Data Analytics & Visualisation**, in either Read or Board. Each of the 13 teaching units has one English lecture shared by its topics. The same reviewed mappings cover Finance, Human Resources, Marketing, Operations & Supply Chain, and Systems & Digital Business. Unit 14 is the internal assessment. [Find Types of Analytics on UAT](https://banking.uat.pluginlive.com/academic-curriculum?term=Semester+2&q=Types+of+Analytics)
