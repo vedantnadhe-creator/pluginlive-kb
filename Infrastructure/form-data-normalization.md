@@ -1273,6 +1273,29 @@ baked at build, so recreate with `-e`). `EMBEDDING_PROVIDER=gemini` (model
 just flip `EMBEDDING_PROVIDER` to openai** — the pgvector store is embedded in the Gemini
 vector space, so a provider switch needs a full re-embed first.
 
+### Behavior — resume over form on education and work (2026-12-24)
+
+When the resume uploaded with **this** application (`cv_url` on the row, parsed and email/mobile-matched)
+disagrees with the form, the **resume wins** on education and work. Rules live in
+`services/resume_precedence.py`:
+
+| Field group | Source of truth |
+|---|---|
+| `education_*`, `highest_qualification_*`, `ug_*`/`pg_*` (college, degree, specialisation, marks, dates) | **Resume**; the form fills what the resume lacks |
+| `work_*`, `recent_*`, current company/role, total experience, industry | **Resume** |
+| The same job or internship (same role + dates) or the same project title on both | The resume's values win (`prefer_cv_entry`); the form fills gaps |
+| Name, email, mobile, address/city, gender, DOB, preferences, custom-question answers, arrears | **Form**; the resume only fills blanks (invalid form names are still replaced, as before) |
+
+How: the CV gap call gets the form **without** the resume-led keys (`without_resume_led`), so the model
+reads them from the resume, and `merge_cv_gap` overrides those keys when the resume has a real value
+(`NA`/blank never overrides). College and degree IDs resolve after the merge, so they follow the resume.
+An **older stored CV** (no `cv_url` on the row, or the parse failed → `fetch_existing_cv_data`) still only
+fills blanks. ERP rows are unchanged (resumes are never parsed). Overrides are logged as
+`resume over form for candidate_id=…: [keys]`. Before this, the form had absolute priority.
+Development `0974fac`, UAT `e050e60`; PROD pending. Test: `pytest tests/test_resume_precedence.py`.
+Deploy note: after `auto_deploy.sh`, recreate the 4 workers (worker, cron, talent-worker, export-worker) on
+`datanormalization:api`; `auto_deploy` only replaces the API container.
+
 ### Gotcha — CV parse is attempted once per row; a failed parse is never retried
 
 `normalization_worker` skips the CV parse when `validation_logs` already holds a `cv_parse` **or `cv_parse_error`**
