@@ -40,11 +40,14 @@ The Analytics dashboard tiles are still mock data; only the Ask OLI candidate se
 - **Talent search page on UAT (2026-12-24, admin-react-v2 UAT `0bf67c8`):** `/v2/talent-search` (Ask OLI as a
   full page: OLI searching/no-results states, recent searches, reset confirm, **Invite to a role** with real
   invites), the amber **New** tag on its sidebar item, the site-wide OLI guide hidden on that page, and the
-  signed-out fix (a v1 screen framed in the v2 shell sends the whole tab to sign-in). **UAT keeps its own full
-  sidebar**: the designer's DEV nav (every v1 screen framed, Assessment removed, Talent search as landing page) was
-  NOT taken. Talent search sits after Assessment so `/v2` still lands on Assessment; "Analytics (new)" stays.
-  LMS courses (Course Builder) is not on UAT, so it has no New tag there. The `/v1/[...path]` frame routes,
-  `/corporates` and `/search-results` came with commit 3e1575c but are not linked from the UAT nav.
+  signed-out fix (a v1 screen framed in the v2 shell sends the whole tab to sign-in).
+- **UAT admin now matches DEV (2026-12-24):** sign-in lands on `/v2/talent-search`; the v2 sidebar is DEV's
+  (Talent search · Corporates · Institutes · Analytics · every remaining v1 screen framed at `/v2/v1/<path>`,
+  Assessment not in the nav), minus LMS courses (Course Builder not on UAT). admin-react-v2 UAT `c1cbdaa`;
+  admin-react (v1) UAT `04a94a10` = 62ea0e4 (no v1 header/sidebar when framed), f99541a + 914cb11 (sign-in →
+  `/v2/` where `ADMIN_V2_MODULES` is non-empty), cccb807 (in-frame `pl:navigate`), 8c85902 (Check in opens the
+  portal in a new tab). UAT `~/frontend/admin-react/.env.uat` now has `ADMIN_V2_MODULES='analytics'` (was empty;
+  backup `.env.uat.bak-v2landing-*`). PROD still empty = PROD admins land on v1 `/onboarding`.
 
 ## What it never changes
 
