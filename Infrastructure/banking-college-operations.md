@@ -7,6 +7,17 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## College journey recovery on UAT, 24 December 2026
+
+Banking LMS **V1.1.173** includes the four college journey fixes and the V1.1.172 candidate reminder updates. The college fixes deploy the frontend and the shared simulation Edge function code. They require no database migration. The snapshot taken before V1.1.173 is `20261224T123357Z`. The deployment of the final test correction took snapshot `20261224T123929Z`. Production promotion is pending. [Application release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/3c2005a98ad71be315e9305f56b837b8fb4a2491) · [Deployed GitHub revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/afb793424b05c16012d8e0077655dd675052cb0e)
+
+- **Student → Today.** If the live-class list returns an unexpected response, the list shows an error and the learner can still read their semester progress. The same response check applies to the academic simulation and section progress lists.
+- **Faculty and HOD → My Courses → Content.** Staff can open older approved lessons with missing source excerpts, page references or optional simulation details. The lesson shows the available content and identifies missing source excerpts.
+- **Student → Robo Faculty → Assessment.** If the quiz preparation request fails after the server saves the questions or result, the class reads the saved session so the student can continue.
+- **Student → My Simulations → Course simulations.** Reopening a conversation that has reached its outcome restores the transcript and offers the debrief. A rejected reply returns to the draft field. On mobile, the error appears beside the conversation controls and the debrief button remains accessible.
+
+Signed-in UAT browser checks covered each fix using a disposable college, a mobile student session, and separate faculty and HOD accounts. The student checks included a malformed live-class list, a simulated quiz preparation timeout and an actual rejected simulation turn. All 548 automated checks in the selected regression suite passed, along with three UAT database suites covering curriculum learning, curriculum generation and the semester journey. Each database suite rolled back its test records.
+
 ## College learning and live classes on UAT, 24 December 2026
 
 UAT release **V1.1.171** includes the scheduled assessment, course-outcome SWOT and private coursework release, plus the four academic journey changes. The release is on the Banking LMS GitHub UAT branch at `ca559a618`. Production rollout is pending.
