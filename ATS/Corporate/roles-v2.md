@@ -1529,3 +1529,35 @@ save check (`RoleWriteService.resolveLocations`) reads `user_management.states`,
 Commits: corporate-node Development `80411868` / UAT `684442db`; corporate-react-v2 Development `dabb8aab` / UAT
 `0cd91c8d`. PROD 2026-12-11: data script applied 14:37 UTC, services `a0f74b20` / `04f457f8`.
 Guards: `tests/location-select-journey.test.cjs` (prebuild) fails if a state list is typed into the app again.
+
+## Filter chat: AI read, word lists, short-answer matching, "what's there" list (DEV + UAT 2026-12-24; PROD pending)
+
+The role page's filter is a chat box (`FilterChat.tsx`, replaced the filter panel 12-23). How it works now:
+
+- **What's there** (no AI): opening the chat lists every filter with its number of values ("College 14 · Current
+  city 8 · Notice period 3 · Work experience 0–2.5 yrs …", `_filterCatalog.ts`, built from the role's facets). Open
+  one to see each value with its candidate count; click a value to apply it, click again to remove (search box past
+  12 values). Range filters put an example sentence in the box. Questions like "which colleges are they from?" /
+  "how many different notice periods" / "what can I filter by" open that list without an AI call.
+- **AI read**: other sentences go to `POST /corporates/:cid/roles/v2/:roleId/applicants/ask` (corporate-node
+  `RoleAtsSearchService`, gateway task `pl/corp-ats-search`, corporate-node key). The browser sends the role's
+  filters as an attribute list (built-ins, every custom form question, email/name/phone); the AI returns
+  requirements, never sees candidates. Reply cached in-process per role + sentence (1 day). On any failure the old
+  word rules answer.
+- **Form answers**: choice questions → list filter; number-like answers (CTC, notice days; "6 LPA" = 600000) →
+  range; other answers → text. For text the AI returns a **word list** (python → django, pandas, numpy…; leadership →
+  led, team lead, captain…) and a candidate matches any word (chip "contains python / django +3 more").
+- **Short answers** (≥80% of a question's distinct answers ≤ 40 chars: company, designation, city): the browser
+  also sends the distinct answers (`answers`, never shown to the AI); corporate-node sends them with the asked words
+  to pg-vector-api-service `POST /api/v1/match-values` (local MiniLM ≥ 0.75 + exact / contains / acronym / trigram,
+  no API cost) and turns the requirement into the role's own matching answers (TCS → "TCS Ltd", "Tata Consultancy
+  Services"; Mumbai → "Bombay", "Navi Mumbai"). Matcher down → keyword filter. Env `ENTITY_MATCH_API_URL`.
+- **Not covered**: meaning-level judgement on long answers ("sounds motivated", "never led a team" still matches
+  "led"). Options logged: local-model ranking or an AI yes/no on the top answers.
+- UAT: corporate-node b79ede42 (+ `ENTITY_MATCH_API_URL=https://vector-search.uat.pluginlive.com/api/v1/match-values`
+  in `.env.uat`), corporate-react-v2 51ef00ce (incl. the 12-23 filter-chat/Invited port a9cb0823 and the Invited
+  stage 1c98660d), pg-vector-api-service 83340ca, UAT gateway task `pl/corp-ats-search` (= `pl/talent-search`:
+  gemini-3.8-flash → gemini-3.8-flash-studio → gpt-6-luna; fallback verified 12-24). DB script
+  `Roles v2 Talent Search Invites/20261223T132127Z__talent_search_invite_source.sql` applied on UAT.
+- Security note: the pg-vector service's admin API (`/api/v1/admin/*`) has no auth and is public on DEV.
+

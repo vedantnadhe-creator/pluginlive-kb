@@ -21,6 +21,25 @@ gemini-3.8-flash: gemini-3.1-flash-lite is not a UAT gateway model, and copying 
 not copy the hidden Vertex credentials (it failed with "default credentials not found" and was removed).
 The Analytics dashboard tiles are still mock data; only the Ask OLI candidate search is live.
 
+**Search rules + text/date filters (DEV 12-23/24, UAT 2026-12-24; PROD pending).**
+- A **must-have means the candidate has it**: musts are a plain `WHERE` (index-only); missing data never passes.
+  Nice-to-haves only score. An unranked named college is a "no" for a college-tier must-have. The reply's `matched`
+  equals `total` now (kept for the admin heading).
+- **Text filters** `email`, `name`, `phone` (ops contains / starts_with / ends_with / eq; phone compares digits only)
+  and **date** `registered_at` (after / before / within_days) — `talent.attribute_def` rows of `data_type` text/date,
+  read from `student.student_personal_profile` / `student.students` (LEFT JOIN only when used). Trigram indexes
+  `spp_primary_email_trgm`, `spp_contact_digits_trgm`, `students_full_name_trgm` + `students_created_at_idx`.
+- **Exclude mode** on any filter ("not", "other than"): `NOT coalesce(match,false)`, keeps candidates with no data,
+  never scores. Chip prefix "Not: ".
+- @pluginlive.com accounts are test students → shown only to tester admins (`X-Viewer-Id`), so "email ends with
+  @pluginlive.com" returns 0 for a non-tester.
+- DB script `Talent Search/20261224T071217Z__talent_text_date_filters.sql`: the index part sets `search_path` to
+  `public` because `gin_trgm_ops` lives there and FDN's UAT connection defaults to `candidate_ingestion_schema`.
+- UAT: FDN 54de68b, admin-node 71dd0ae (schema accepts the new ops + exclude + Ask OLI invite routes; needs
+  `ROLES_V2_INTERNAL_TOKEN` = corporate-node's, added to `.env.uat` 12-24), admin-react-v2 e2140c1. The Ask OLI
+  **Invite to a role button is NOT on UAT**: its modal came with the designer's Talent Search page commit 3e1575c
+  (31 files, other screens too), which is not on UAT yet; the invite backend is.
+
 ## What it never changes
 
 Student tables stay one current row per student, and ATS reads them as before. `institute.tier` is
