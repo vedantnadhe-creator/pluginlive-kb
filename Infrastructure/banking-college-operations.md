@@ -7,6 +7,26 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## College Candidate submissions, dates and transcript sharing (24 December 2026)
+
+The five College Candidate fixes reached UAT in V1.1.175 and production in V1.1.175. The subsequent Corporate Trainer V1.1.176 UAT build contains the same College changes. The production release was built from the V1.1.174 production branch. [College UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/e712eac8b33ec4030b1bf198ca044f299210ef66) · [Production tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.175) · [Subsequent UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/be617132fb5f4ee8514cf2cc3740419e673c7284)
+
+| Where to verify | Expected behavior |
+|---|---|
+| **My Courses → Leave & on-duty** | Sending the same draft twice creates one leave request. A retry after an interrupted save response uses the original record ID. |
+| **My Courses → Internships** | Adding the same draft twice creates one internship. A separate new draft receives a new ID. |
+| **My Courses → This semester, Leave & on-duty, Internships** | Timetable validity, the leave form’s initial dates and the starting status of a newly logged internship follow the student’s local calendar day. |
+| **Share with employers → Copy link** | When the browser denies clipboard access, the full employer transcript link is selected and the student sees instructions for copying it manually. |
+| **Learn → Foreign Language Practice** | New candidate menu defaults include this permission. The plan and language-course enrolment determine visibility. Administrators can enable the menu for an existing learner whose saved list omits it. Reseeding preserves an existing administrator-selected list. |
+
+The database change updates the existing `public.seed_role_menu_permission_defaults(uuid,text)` routine. The deployment verified the new default and a restricted learner inside rollback transactions. Production retained the routine’s owner, execution grants and security settings. [Migration](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/d134ba81e3b924161a2336b21bd969ec2e2abcce/supabase/migrations/20261224154000_seed_college_language_menu.sql) · [Database regression](https://github.com/PluginLive-Technologies/bankingjobreadiness/blob/d134ba81e3b924161a2336b21bd969ec2e2abcce/supabase/tests/college-language-menu-default.sql)
+
+A signed-in UAT learner retried both forms after each write committed and its response was interrupted. Each form produced one record. The learner also opened German A1 from the new default menu, saw the correct day at 01:45 IST, and selected the transcript link after clipboard denial. The four temporary UAT accounts and their college records were removed.
+
+All 295 focused production-branch tests passed. A signed-in production QA learner opened My Profile, Leave & on-duty, Internships and Share with employers. A database check using the authenticated learner role confirmed that repeated submissions produced one leave request and one internship, then rolled back the test records. Four additional browser checks passed on each live build using controlled student records. They covered both submission retries, copying a transcript link with clipboard access denied, and the timetable after midnight in India.
+
+The V1.1.175 recovery snapshots are `/home/ubuntu/banking-sb/snapshots/20261224T164958Z` on UAT and `/data/backups/prod-v1175-20261224T165735Z` on the dedicated Banking production VM.
+
 ## College journey recovery on UAT, 24 December 2026
 
 Banking LMS **V1.1.173** includes the four college journey fixes and the V1.1.172 candidate reminder updates. The college fixes deploy the frontend and the shared simulation Edge function code. They require no database migration. The snapshot taken before V1.1.173 is `20261224T123357Z`. The deployment of the final test correction took snapshot `20261224T123929Z`. Production promotion is pending. [Application release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/3c2005a98ad71be315e9305f56b837b8fb4a2491) · [Deployed GitHub revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/afb793424b05c16012d8e0077655dd675052cb0e)
