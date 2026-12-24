@@ -36,9 +36,15 @@ The Analytics dashboard tiles are still mock data; only the Ask OLI candidate se
 - DB script `Talent Search/20261224T071217Z__talent_text_date_filters.sql`: the index part sets `search_path` to
   `public` because `gin_trgm_ops` lives there and FDN's UAT connection defaults to `candidate_ingestion_schema`.
 - UAT: FDN 54de68b, admin-node 71dd0ae (schema accepts the new ops + exclude + Ask OLI invite routes; needs
-  `ROLES_V2_INTERNAL_TOKEN` = corporate-node's, added to `.env.uat` 12-24), admin-react-v2 e2140c1. The Ask OLI
-  **Invite to a role button is NOT on UAT**: its modal came with the designer's Talent Search page commit 3e1575c
-  (31 files, other screens too), which is not on UAT yet; the invite backend is.
+  `ROLES_V2_INTERNAL_TOKEN` = corporate-node's, added to `.env.uat` 12-24), admin-react-v2 e2140c1.
+- **Talent search page on UAT (2026-12-24, admin-react-v2 UAT `0bf67c8`):** `/v2/talent-search` (Ask OLI as a
+  full page: OLI searching/no-results states, recent searches, reset confirm, **Invite to a role** with real
+  invites), the amber **New** tag on its sidebar item, the site-wide OLI guide hidden on that page, and the
+  signed-out fix (a v1 screen framed in the v2 shell sends the whole tab to sign-in). **UAT keeps its own full
+  sidebar**: the designer's DEV nav (every v1 screen framed, Assessment removed, Talent search as landing page) was
+  NOT taken. Talent search sits after Assessment so `/v2` still lands on Assessment; "Analytics (new)" stays.
+  LMS courses (Course Builder) is not on UAT, so it has no New tag there. The `/v1/[...path]` frame routes,
+  `/corporates` and `/search-results` came with commit 3e1575c but are not linked from the UAT nav.
 
 ## What it never changes
 
