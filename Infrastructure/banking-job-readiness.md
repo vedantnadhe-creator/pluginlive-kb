@@ -183,6 +183,18 @@ The General Insurance incident on 17 December 2026 started with four drafts from
 
 PROD release `78cf06d36` is tagged `v1.1.152` with public entry `index-CJ5CB9Tg.js`. In an isolated trainer session, the two live clicks extended four drafts to five and six. F5 covered endorsement and cancellation. F6 used the supplied opening balance, premium debit and refund in its reconciliation example. Both responses passed the checks and each contained three case studies. The original module was never published or changed by QA. Recovery snapshot `/data/backups/prod-v1152-20261217T091010Z` contains the preceding frontend, changed application and function files, and a verified database dump.
 
+## Corporate manager team skills (UAT, 24 December 2026)
+
+A platform administrator with Job Role Mapping permission assigns a line manager under **Admin → Job Role Mapping → Corporate reporting lines**. The manager and employee must be active members of the same company. Each employee has one direct manager. Removing a reporting line revokes access to that employee's team report.
+
+Managers open **My skill growth → View team skills** or use the link on their Trainer Dashboard. The report shows each direct report’s target role, required skill level, latest demonstrated score, dated evidence and assessment status. It shares the candidate’s graded-evidence calculation. An employee awaiting assessment has a distinct status from an employee with a graded zero.
+
+Managers can assign an eligible module or assessment from a gap, write a practice exercise, and request an observation from a peer. The employee opens the assignment from **My skill growth**. Managers can read submitted responses and observations. Peer and manager feedback are shown separately from the demonstrated score.
+
+On UAT, the release serves commit `62ea6eddb` and entry `index-D3AGR9Uj.js`. The public UAT workflow passed with a manager assigning an exercise and inviting a peer, an employee submitting a response, and the manager reading both results. The release checks also verified access revocation, employee isolation, dated evidence and a scored zero. The temporary test company and logins were removed. The UAT rollback snapshot is `~/banking-sb/snapshots/20261224T101614Z`. [UAT application commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/62ea6eddb8038f6996629597069035003b3a441d)
+
+PROD candidate `326ce96fe` was built on the dedicated LMS v1 VM from live `v1.1.169`. Activation requires the corporate team-skills migration in `banking_prod`. [PROD candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/326ce96fec390a46b8ed4eb8e37e008eb291f38c)
+
 ## Candidate skill growth (V1.1.149)
 
 Released on UAT and PROD on 17 December 2026. Candidates see **My skill growth** on the Candidate Journey dashboard, Candidate Home, Dashboard and the college Today page. It shows gains and improvement over the last 90 days, the graded activities behind each score, and how many required skills meet the candidate’s target role. Comparing two different tasks requires comparable grading and difficulty. An unassessed skill stays unscored. The card suggests an accessible assessment or module when one is mapped.
