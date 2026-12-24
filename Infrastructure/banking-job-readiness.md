@@ -13,6 +13,22 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Candidate reminders and assessment availability (24 December 2026)
+
+**Reminders → Deadlines & actions** and the candidate dashboard use the same assessment feed. A candidate sees each published, assigned assessment once. An assignment without a closing date shows **Available now** when it is open. A future start shows its opening time, an unfinished attempt offers **Resume assessment**, and a completed attempt drops out. Recently closed assignments are labelled **Closed**. College course tests follow the candidate's own section and individual test window where that feature is enabled.
+
+Module live sessions appear for eligible candidates before RSVP. Curriculum due dates follow the candidate, cohort or institute assignment. A lookup failure identifies the affected category and offers **Retry** while other categories remain available. The curriculum deadline function disables PostgreSQL JIT for that function only. Compiling the nested access policies previously took about ten seconds even for a learner with no curriculum due dates.
+
+**New reminder** schedules daily, weekly or selected-day reminders at the learner's chosen local time. A weekly reminder has a weekday. Pausing clears its next run, and resuming calculates the next occurrence. The per-minute `personal-reminders.sh` job calls the internal `process-personal-reminders` function. In-app deliveries appear in the learner's inbox. Email deliveries use the `learning_reminder` provider settings. The per-minute job and the Monday corporate progress email have separate schedules.
+
+The UAT and PROD stack apply the reminder table's column grants in `sql/05_sensitive_columns.sql` after the general grants. Only the worker can set a next-run time or delivery status. The authenticated learner can mark their own in-app delivery as read.
+
+The fix is live in UAT V1.1.173, which also includes a separate college release, and PROD V1.1.172. All 77 targeted regression tests passed. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/f2d3f58b8fc66cb65d959c0d540e7dd59402c1bf) · [PROD tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.172)
+
+The reported PROD learner had 24 published assessments assigned and had completed one. A read-only check under the learner's own access rules returned exactly 23 outstanding assessments, all available without a due date. A UAT browser test covered an undated assessment and creation, scheduled delivery, reading and deletion of a personal in-app reminder. On PROD, a dedicated test account's browser showed all seven of its assessments. Its personal reminder arrived once on the scheduled minute, was marked as read, and was removed. Live delivery tests used the in-app channel.
+
+The PROD rollback snapshot is `/data/backups/prod-v1172-20261224T125018Z`. After a brief HTTP 403 on the first activation, the previous entry page was restored. The successful deployment preserved the live directory permissions and checked the new assets before replacing the entry page.
+
 ## Group-owned taxonomy mapping (UAT + PROD v1.1.166, 21 December 2026)
 
 **Live on UAT and PROD.** In Admin → Curriculum Setup → Domains & Taxonomy, a module that belongs to a
@@ -432,8 +448,8 @@ Branch `feat/corp-candidate-journey-20261209`; migration `20261209140000_corpora
   never the browser-written `student_module_progress.completed`. Code: `corporateDefaultConfig` / `learnerInstitute` in
   `_shared/module-completion.ts`. The admin settings screen still shows such modules as Off, and saving there switches the
   corporate default off for that module. My Certificates tells corporate candidates "No certificates yet" with a link to their modules.
-- **Weekly progress email** (`corporate-learning-reminders`). Mondays 09:30 IST, PROD only (UAT holds real client e-mail
-  addresses, so it has **no** cron). Per corporate candidate with a login, not opted out, status not inactive/rejected and
+- **Weekly progress email** (`corporate-learning-reminders`). The weekly digest runs on PROD on Mondays at 09:30 IST. UAT holds real client email
+  addresses and has no weekly digest job. Per corporate candidate with a login, not opted out, status not inactive/rejected and
   institute active: % done, next module (soonest due, else furthest along) and its first topic, due/overdue wording, link.
   Email goes through the platform provider, event key `learning_reminder`. WhatsApp only when an approved template is saved
   under `llm_provider_configs` `application_feature = 'learning-reminders'`, `provider_key = 'msg91_whatsapp'` (none yet).
