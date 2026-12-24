@@ -1450,6 +1450,13 @@ corporate-react-v2 DEV `596249e5` + `7708bda4` / UAT `2ec7ba39` + `644cec4b`.
   adds "(Scored on the application form — no resume on file.)". A weak no-CV fit is **held**, never auto-rejected
   ("No resume on file — … held for the recruiter."). UAT check: role `70135117` (Inside Sales Executive) — 98/90/90/60%
   moved to HR Round on the next 5-minute pass, 44% and 38% held.
+- **Screening Auto-Pilot works without a resume (2026-12-24, DEV 5e6580f2 + UAT 6dcd031c; PROD pending).** Jershini:
+  Auto-Pilot only acted on candidates who uploaded a resume. Two changes in `advanceScreening`: (1) an unscored no-CV
+  candidate (`hasResume` only reads `students.cv_url`) is queued to the AI match instead of being held "No resume on
+  file" before scoring — the AI match scores profile + form answers and finds CVs sent to other roles; (2) a weak
+  form-only fit is **closed** under Auto-Pilot like a CV-scored one (supersedes the 12-16 "never auto-reject no-CV"
+  rule above). Reason text: "… (Scored on the profile and application form — no resume on file.)". Only
+  `ai_match_status='no_resume'` (no CV, empty profile, no answers) is still held.
 
 ## Campus picker lists the corporate's mapped TPO colleges (since 2026-12-08, DEV + UAT; PROD pending)
 

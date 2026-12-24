@@ -199,10 +199,12 @@ resume sections — the education level alone does not count) **and** there are
 no apply-form answers. It sets `ai_match_status='no_resume'` and leaves
 `ai_match_score` NULL, so:
 - the applicants list shows **Not screened**;
-- `advanceScreening` holds the candidate with *"No resume on file — held for the
-  recruiter."* (no score at all). A candidate with **no resume but a form/profile score**
-  (`hasResume === false`) is judged on that score since 2026-12-16: a strong fit advances
-  under Auto-Pilot, a weak one is held (never auto-rejected) — see roles-v2.md;
+- `advanceScreening` holds the candidate with *"No resume, profile details or form answers
+  to judge — held for the recruiter."* (no score at all). A candidate with **no resume**
+  (`hasResume === false`) but profile/form evidence is sent to the AI match like anyone else
+  and judged on that score: since 2026-12-24 Auto-Pilot advances a strong fit **and closes a
+  weak one** (before, a no-CV candidate was held before scoring, and a weak form-only fit was
+  never rejected) — see roles-v2.md;
 - the recovery sweep excludes `no_resume` rows; the worker logs `skipped (no_resume)`;
 - attaching a resume and re-triggering (`triggerAiMatchForCandidates` resets the
   status to NULL) scores normally.
