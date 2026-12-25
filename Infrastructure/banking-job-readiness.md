@@ -13,6 +13,14 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Trainer job description uploads and sign-in (V1.1.182, 25 December 2026)
+
+In **Trainer Portal → Assessments & Mapping → Create Assessment → Job Description**, trainers can attach a PDF, Word document or text file. The assessment stores the private object path under `assessment-uploads/jd/<signed-in-user-id>/<uuid>.<extension>`. **View uploaded file** obtains a fresh one-hour signed URL. A failed replacement preserves the previous attachment and the same file can be selected again.
+
+The trainer's background session check validates the captured access token without holding the local session lock during the network request. A revoked trainer session returns to trainer sign-in and preserves the requested page. The college candidate and corporate trainer routes keep their respective entry points.
+
+On UAT a temporary corporate trainer uploaded a real PDF, saved a private draft, reloaded it and reopened the PDF. The signed response matched the original bytes. Anonymous public access was denied. The test file, draft, question, organisation and identity were removed. Recovery snapshots for this rollout are `~/banking-sb/snapshots/20261225T183556Z` and `~/banking-sb/snapshots/20261225T183901Z`. [UAT source](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/317f3fdbe26921494a558a206780031171656015)
+
 ## Assessment question counts (V1.1.181, 25 December 2026)
 
 The fix shipped to UAT in V1.1.181 and was verified again on **UAT V1.1.182**. The production release branch is published. Production still serves V1.1.180. [First UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/4330db727808b95f08374f52c76f2fc770dc780f) · [Verified UAT successor](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/95d046aff070b57ba068fdce09ba0b3522d203ee) · [Production release candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/63fce856370980b6c28daa5a9f5582be87c0e7d6)
