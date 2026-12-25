@@ -446,7 +446,7 @@ UAT values: engine on, reminders off, bucket `pl-uat-assessment`, `CORPORATE_ATS
 
 ## Gateway tasks
 
-`pl/corp-workflow-design`, `pl/corp-stage-prefill`, `pl/corp-assessment-paper`, `pl/corp-interview-guidance`, `pl/corp-apply-autofill`, `pl/corp-resume-contact`, `pl/corporate-jd-generation`. Service key alias `corporate-node`.
+`pl/corp-workflow-design`, `pl/corp-stage-prefill`, `pl/corp-ats-search`, `pl/corp-answer-facts-design`, `pl/corp-answer-facts-tag`, `pl/corp-assessment-paper`, `pl/corp-interview-guidance`, `pl/corp-apply-autofill`, `pl/corp-resume-contact`, `pl/corporate-jd-generation`. Service key alias `corporate-node`.
 
 ## Database
 
@@ -1552,12 +1552,45 @@ The role page's filter is a chat box (`FilterChat.tsx`, replaced the filter pane
   to pg-vector-api-service `POST /api/v1/match-values` (local MiniLM ≥ 0.75 + exact / contains / acronym / trigram,
   no API cost) and turns the requirement into the role's own matching answers (TCS → "TCS Ltd", "Tata Consultancy
   Services"; Mumbai → "Bombay", "Navi Mumbai"). Matcher down → keyword filter. Env `ENTITY_MATCH_API_URL`.
-- **Not covered**: meaning-level judgement on long answers ("sounds motivated", "never led a team" still matches
-  "led"). Options logged: local-model ranking or an AI yes/no on the top answers.
+- **Long answers**: covered by answer facts (next section). Facts the role doesn't have (and untagged
+  applications) fall back to word lists.
 - UAT: corporate-node b79ede42 (+ `ENTITY_MATCH_API_URL=https://vector-search.uat.pluginlive.com/api/v1/match-values`
   in `.env.uat`), corporate-react-v2 51ef00ce (incl. the 12-23 filter-chat/Invited port a9cb0823 and the Invited
   stage 1c98660d), pg-vector-api-service 83340ca, UAT gateway task `pl/corp-ats-search` (= `pl/talent-search`:
   gemini-3.8-flash → gemini-3.8-flash-studio → gpt-6-luna; fallback verified 12-24). DB script
   `Roles v2 Talent Search Invites/20261223T132127Z__talent_search_invite_source.sql` applied on UAT.
 - Security note: the pg-vector service's admin API (`/api/v1/admin/*`) has no auth and is public on DEV.
+
+## Long-answer facts: long form answers searched by meaning (DEV 2026-12-24 + UAT 2026-12-25; PROD pending)
+
+Recruiters can filter on what long answers *say* ("worked in banking", "not comfortable with field sales", "used
+Jira") without any AI reading answers at search time.
+
+- **Fact list per question** (`pl/corp-answer-facts-design`): for each long question of a role (template PARAGRAPH,
+  TEXTAREA answers, or INPUT_TEXT averaging ≥ 60 chars; url/email/phone/address/name questions ≤ 40 chars skipped)
+  the AI makes up to 7 facts once — `yes_no`, `choice` (always with "unclear") or `tags`; always
+  `activities_skills`, `organisations_sectors`, `experience_status`. The JD may only add a fact, never narrow a menu.
+  Stored in `corporate.job_role_question_facts` (key role + labelKey, `source_hash` = question + JD). Made when a
+  role is created/edited (fire-and-forget) or on first need; a changed question/JD remakes it and re-tags the role.
+- **Tagging is event-driven**: `RoleIntakeService.upsertResponse` (Tally, PL apply page, bulk upload) only queues
+  BullMQ job `answers.facts.one` (jobId `<roleId>~sha1(email)`, not awaited — apply is never slowed). The worker
+  (`AnswerFactsService.tagOne`, `pl/corp-answer-facts-tag`) reads all the applicant's long answers in one AI call and
+  saves `job_role_response.answer_facts` (`{labelKey: {fact: value|[values]}}`) with `answer_facts_src` =
+  md5(response). Values outside the menu become "unclear" (+ up to 3 extra tags). Forms with no long answer save
+  `{}` without AI.
+- **Safety net + backfill**: job `answers.facts` every 15 min picks rows whose src ≠ md5(response) (and older than
+  5 min), batches of 100, loops up to 8 min. 3 failed tries stop a row (`answer_facts_tries`). Heartbeats
+  `roles-v2:answers.facts(.one)` in `corporate.job_heartbeats`.
+- **Search**: the ask endpoint adds the role's facts as list attributes "Application form fact: <question> → <fact>"
+  (values by count, ≤ 120 attrs); the AI returns a fact requirement (one per thing asked, negatives pick the
+  negative value). crv2 applies it on `applicant.answerFacts` (MoreFilter kind `fact`, field `f:<labelKey>`);
+  an untagged candidate fails a must.
+- **Accuracy** (PROD answers, 14 queries, hand labels): word lists F1 0.39 → facts 0.76 (AI reading every answer per
+  query 0.81 — rejected on cost). Before PROD: per-query scores + QA recruiter queries.
+- Gateway: DEV primary gemini-3.1-flash-lite; UAT primary **gemini-3.5-flash-lite** (3.1 not registered on UAT);
+  fallbacks gemini-3.8-flash → gpt-6-luna, timeout 40; corporate-node key granted; forced fallback verified both envs.
+- DB script `Roles v2 Long-Answer Facts/20261224T192813Z__answer_facts.sql` (DEV + UAT applied, PROD pending).
+- Commits: corporate-node Development b673a02a…30d440f9 / UAT de992f36 (6 cherry-picks); corporate-react-v2
+  Development 7a12b002 / UAT 144c850d. Specs `test/answerFacts.spec.js`; `test/setup.js` forces the engine off in
+  mocha so specs never queue real jobs.
 
