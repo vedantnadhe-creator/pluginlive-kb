@@ -494,6 +494,26 @@ topic each, no per-day quiz, one chapter quiz; chapter 11 = final assessment, Pa
   in `profiles.email` (sign-in matches the profile email; `enforce_registered_email_identity_v1` blocks a second
   account for the same email).
 
+## Wealth Management Trainee course, Chapters 1–2 (DEV, UAT, PROD data 2026-12-25)
+
+WMT Private Banking course, module `ded46811-da25-53c2-8135-6dc208db6e16`, course group
+`6fd9592e-534c-5746-ae4f-a769647782d1` "Wealth Management Trainee — Private Banking". UAT and PROD carry **only
+Chapter 1 (Orientation & Wealth Sales Foundation, 1.1–1.5) and Chapter 2 (Core Investment Products & Indian Markets,
+2.1–2.5)**: 10 topics, 14 chat role-play packs (+14 versions). DEV still holds chapters 3–16 (old/plan content).
+- Each sub-chapter: Introduction reading → formatted readings with Azure narration → own explainer films (Before you
+  watch → film → title → description) and vetted YouTube extracts → chat role-play → knowledge check. Each chapter has
+  an overview film + ≤60-word summary on `admin_modules.metadata.lms.chapters[i].overview`. Films and narration are on
+  `pl-uat-public-docs/wmt-videos/` and `…/wealth-management/reading-narration/` (shared by all envs); built with the
+  `lmsv2-course-week` skill, rendered on the `pl-v2-render` VM.
+- Source of truth is DEV. Copy: `~/lmsv2-setup/private-banking/promote/gen.py > wmt-ch12.sql` (same ids, one
+  transaction, backups `_bak_wmt_promote_<ts>_*`). It **upserts** the group, module, group item, topics and packs —
+  never delete-and-reinsert: deleting `module_groups` cascades `user_module_access`, deleting `sim_packs` cascades
+  `sim_attempts`. It deletes the target's other topics of the module first (sort_order slots). The module's
+  `chapters` array is cut to the copied chapters. Dry-run (`COMMIT`→`ROLLBACK`) then apply on `uat_pluginlive` /
+  `prod_pluginlive`. No code deploy needed (lmsv2-web `6c6a846c3` has the overview film and video-step UI).
+- 2026-12-25 copy: UAT replaced the 12-07 copy (72 old topics removed; enrolments kept: 2 `module_group_assignments`).
+  PROD new, no learners yet; enrol by ATS "Assign training" or a `module_group_assignments` row.
+
 ## Every candidate gets the Enterprise plan (DEV + UAT 2026-12-19, PROD pending)
 
 Plans (`menu_access_controls` free/beginner/advanced/premium/enterprise columns, role `student`) decide which course
