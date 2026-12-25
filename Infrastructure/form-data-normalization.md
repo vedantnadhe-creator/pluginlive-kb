@@ -29,6 +29,8 @@ Google Drive / API → Ingest raw data → LLM normalization → Entity matching
 
 ## Real-Time Ingest via Google Drive Webhook (DEV + UAT + PROD — LIVE)
 
+**Roles v2 queue intake (DEV + UAT 2026-12-25, PROD pending):** roles with `job_roles.intake_mode='queue'` skip the Sheet/Drive path — corporate-node posts each application to `POST /internal/intake/applications` (X-API-Key), rows land as `source='roles_v2_intake'` in virtual sheet `intake:<roleId>`. All roles are still `sheet`. See `ATS/Corporate/application-intake-queue.md`.
+
 As of **2026-06-11 (UAT)** and **2026-06-12 (PROD)**, both environments ingest in **real time** through a Google Drive push-notification (`changes.watch`) webhook — no waiting for the daily cron. End-to-end latency is seconds (ingest) + a few seconds (AI normalization).
 
 **Flow:** file added/edited in the watched Drive folder → Google POSTs (empty ping) to the webhook → `DriveChangeService.process_and_log_changes()` lists changes since the saved `drive_state.start_page_token` → for each changed spreadsheet calls `ingest_file()` (rows → `candidates_raw_data`, status `pending`) → `worker` normalizes. The POST handler (`api/drive_webhook.py`) returns `200` immediately and does the work in a background task; an `asyncio.Lock` prevents concurrent double-processing.

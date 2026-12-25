@@ -286,3 +286,11 @@ stopping every queue on both envs (AI match, roles engine, this job); `docker bu
 `bulkRowToItems` (corporate-node `app/helpers/rolesV2Intake.js`) splits a full name at the **first** space, as the CV parser and normalization do.
 It used to split at the last space, so a name whose last word normalization rejected was refilled from the CV and the middle words came out twice
 ("QA Jev CV 072800" → "QA Jev CV Jev CV 072800"). Fix `fed0c751` (Development), `09cd10a6` (UAT), `8c104e40` (PROD, `v2-release`). Rows saved before the fix keep the doubled name.
+
+## CV links checked at commit + queue intake (DEV + UAT 2026-12-25; PROD pending)
+
+Commit rejects a row (counted `failed`) whose CV link points into our bucket outside
+`role-applications/<roleId>/` or `role-applications/recruiter-cvs/<corporateId>/` — this covers
+the CV-only upload (browser-built workbook) and workbook CV columns. External (Tally) links pass.
+For `intake_mode='queue'` roles the committed rows go to normalization by queue job, not the
+Sheet. See `application-intake-queue.md`.
