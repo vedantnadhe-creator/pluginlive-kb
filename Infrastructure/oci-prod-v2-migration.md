@@ -453,8 +453,10 @@ PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no S
   admin-node reads a mounted `/app/.env`, so "<unset>" there is a false alarm. (3) `v2_release.py sql` has no lock_timeout;
   `env-show` doesn't redact passwords inside URLs. (4) `corporate-node-ai-match-worker` on pl-v2-app still runs a July image
   (`2026-07-01-rebuild-8871d7ab`), not managed by the release tool.
-- **Pending decisions:** enable `quota_contract_alert` (dry run 12-25: 13 warnings at 50 %, 3 @pluginlive.com recipients);
-  talent profile rebuild (~116k); answer-facts AI backfill (~9.3k); `pl/tts-azure` + `pl/corp-sheet-form-map` on the gateway.
+- **After the deploy (same night):** `quota_contract_alert` cron ON (first run 09:00 IST 12-26; dry run: 13 warnings at 50 %, 3
+  @pluginlive.com recipients); gateway `pl/tts-azure` (speech relay) + `pl/corp-sheet-form-map` (helm litellm rev 7). Gateway OOM
+  restart 20:33:05–20:33:47Z caused by a spend-log query run inside the pod.
+- **Pending decisions:** talent profile rebuild (~119k); answer-facts AI backfill (~9.3k).
 - Rollback: `v2_release.py rollback <svc>`; LMS `helm -n pl-api rollback lmsv2-node 3`, `-n pl-web rollback lmsv2-web 2`.
 
 ## DB admin password `plprodadmin` (2026-12-18)

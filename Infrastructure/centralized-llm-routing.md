@@ -37,7 +37,7 @@ The Decisions APIs (`generativelanguage.googleapis.com/v1beta/decisions`, model 
   New DB models `gemini-3.1-flash-lite`, `gemini-3.5-flash`. **Gotcha:** `/model/new` stores `api_key: os.environ/GEMINI_API_KEY`
   literally for DB models (401 "API key not valid") — pass the value from inside the pod (`os.environ["GEMINI_API_KEY"]`).
   Normal + `mock_timeout` fallback verified for all 8. Backups `~/pl-v2-setup/backups/litellm-files-20261225T191848Z.yaml`,
-  `litellm-keys-models-20261225T191848Z.json`. Still missing on PROD: `pl/tts-azure` (speech relay), `pl/corp-sheet-form-map` (pre-existing).
+  `litellm-keys-models-20261225T191848Z.json`. `pl/tts-azure` and `pl/corp-sheet-form-map` (granted to `corporate-node-prod`) added later the same day (helm rev 7).
 
 ## Gemini on Vertex AI (`pl-vertex-india`) — DEV 2026-12-09, UAT 2026-12-11; PROD not moved
 
@@ -79,7 +79,14 @@ Deepgram, ElevenLabs, Sarvam, Azure Speech, Gemini TTS, Veo and Runway calls fro
 - **Verified (DEV and UAT):** direct vs gateway on the same audio identical for all fast-api calls (Deepgram word timings, utterances, fillers, pauses; Sarvam; Scribe; Azure pronunciation; transliteration; TTS audio), Deepgram confidence differs only by Deepgram's own 4th-decimal jitter; live streams identical text (incl. Hindi) with +10-20 ms; phone-worker Deepgram via relay; LMS v2 deployed code: Deepgram, ElevenLabs, Gemini TTS, Sarvam TTS/translate, narration, Runway, Robo Play live. Wrong/missing key, non-listed paths and Gemini chat models refused.
 - **Known:** the LMS `veo` key (DEV and UAT LLM Settings) is invalid (Google 400 even direct): Veo renders fail until a valid key is put on `lmsv2-veo`.
 - **Gateway files:** `pl_speech.py`, `pl_speech_stream.py` (+ `test_pl_speech*.py`), `config.yaml` (`custom_provider_map: plspeech`), `run.sh` mounts them. UAT host has no `fastapi` package, so UAT `run.sh` runs the relay test inside the running container. Backups: DEV `policy-backups/speech-20261221T071034Z`, UAT `policy-backups/speech-20261221T171419Z`; policy backups `tasks-20261221T071205Z.json` (DEV), `tasks-20261221T171555Z.json` (UAT).
-- **PROD (pending):** add both relay files to the `litellm-files` ConfigMap and the custom provider to the PROD config, register deployments with PROD keys, add tasks and key grants; fast-api via the v2 release workflow with the flag; LMS v2 PROD after its Supabase exit.
+- **PROD (2026-12-25, Azure TTS only):** helm `litellm` rev 7 (`deploy/values/litellm.yaml`): `pl_speech.py` + `pl_speech_stream.py`
+  mounted, `plspeech` provider in config, hook gained only UAT's speech parts. DB deployment `azure-tts` (`plspeech/azure-tts`,
+  `api_base: centralindia`, fast-api's PROD Azure Speech key, $15/1M chars), task `pl/tts-azure` granted to `lmsv2-node-prod`
+  (Course Builder narration). Verified: MP3 from the gateway and from lmsv2-node with its key. Other speech providers and
+  fast-api/phone callers still direct on PROD. **The litellm ConfigMap is helm-managed** — a `kubectl patch` is lost on the next
+  helm upgrade, so edit the values file. **Never run heavy queries (`/spend/logs`) inside the gateway pod**: 2 Gi limit, it was
+  OOM-killed 2026-12-25 20:33Z (42 s down).
+- **PROD (still pending):** the other speech/media relays: add both relay files to the `litellm-files` ConfigMap and the custom provider to the PROD config, register deployments with PROD keys, add tasks and key grants; fast-api via the v2 release workflow with the flag; LMS v2 PROD after its Supabase exit.
 
 ## Changing a model without restarting services or LiteLLM
 
