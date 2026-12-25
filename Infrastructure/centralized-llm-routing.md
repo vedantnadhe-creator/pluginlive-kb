@@ -32,6 +32,13 @@ The Decisions APIs (`generativelanguage.googleapis.com/v1beta/decisions`, model 
 - **UAT gateway recreation gotcha:** the UAT host has no `fastapi` Python package, so `run.sh`'s host-side `test_pl_openai_fallback.py` always fails there ("hook unit test failed; not recreating") — independent of this change. On 2026-11-13 the three test files were run **inside** the running `litellm` container (copied to `/tmp/gwt` with the policy), all passed, and the gateway was recreated with `run.sh` minus that one line. Backups: `~/central-llm/backups/proctor-phone-20261113T121921Z` (DEV), `…T123141Z` (UAT); policy backups `tasks-20261113T122240Z.json` (DEV), `tasks-20261113T123325Z.json` (UAT).
 - **PROD (v2, `pl-ai` namespace):** `litellm-files` ConfigMap holds `config.yaml`, `pl_decisions.py` (multi-question since 2026-12-04), `pl_openai_fallback.py` and `tasks.json`. DB models `gemini-decision-1` and `openai-decision-gpt-6-luna` (the latter added 2026-12-04; key copied from PROD's `gpt-6-luna` row by decrypting inside the gateway pod with `LITELLM_SALT_KEY=$LITELLM_MASTER_KEY` and registering via `/model/new`, so the key never left the pod). Tasks: `pl/proctor-faces` Gemini → OpenAI (fallback added 2026-12-04, verified with `mock_timeout`), `pl/proctor-reading` Gemini only; `pl/proctor-phone` not registered (unused). Edit the ConfigMap with a backup (`~/pl-v2-setup/backups/litellm-files-*.yaml`) then `rollout restart deploy/litellm`.
 
+- **Release v2.46 (2026-12-25):** PROD tasks 77 → 85: `pl/corp-ats-search`, `pl/corp-answer-facts-design`, `pl/corp-answer-facts-tag`
+  (granted to `corporate-node-prod`) and `pl/course-build/-chat/-draft/-quiz/-task` (granted to `lmsv2-node-prod`), same specs as DEV.
+  New DB models `gemini-3.1-flash-lite`, `gemini-3.5-flash`. **Gotcha:** `/model/new` stores `api_key: os.environ/GEMINI_API_KEY`
+  literally for DB models (401 "API key not valid") — pass the value from inside the pod (`os.environ["GEMINI_API_KEY"]`).
+  Normal + `mock_timeout` fallback verified for all 8. Backups `~/pl-v2-setup/backups/litellm-files-20261225T191848Z.yaml`,
+  `litellm-keys-models-20261225T191848Z.json`. Still missing on PROD: `pl/tts-azure` (speech relay), `pl/corp-sheet-form-map` (pre-existing).
+
 ## Gemini on Vertex AI (`pl-vertex-india`) — DEV 2026-12-09, UAT 2026-12-11; PROD not moved
 
 All Gemini models except `gemini-decision-1` run on Vertex AI, so usage bills to the Google Cloud project instead of AI Studio. Services did not change: they still send `pl/<task>`.
