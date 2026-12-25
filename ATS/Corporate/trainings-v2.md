@@ -75,6 +75,17 @@ keeps that entity). `enroll` accepts `ref.assignmentId` for direct invites and w
 (before 2026-12-02 it wrote the auth user id, which the learner app hides as self-granted: a second course for an
 already-signed-in learner never appeared; DEV had 1 such row, fixed; UAT had none). Since 2026-12-04 the UAT lmsv2 code is identical to Development (see `Infrastructure/lmsv2.md` "UAT branch = Development"): the UAT-only progress copy and the missing-`lesson_task_uploads` workaround are gone; the table exists on UAT. Corporate Trainings list/detail/candidates/curriculum verified 200 on UAT after the sync.
 
+## Course index states (DEV + UAT 2026-12-25, builder courses)
+
+`ats-training` `structure` for a builder course now sends, per sub-chapter, `topics: [{type, title}]` (real titles in
+content order, repeats kept; `items` type list kept for old screens), per chapter `unlockAt` + `locked` (learner lock rule,
+course time zone) and top-level `navigation` (`courses.navigation`, `linear|free`). Learner progress adds
+`topicsDone: ["chapter.sub.topic", 1-based]`. corporate-node passes `topicsDone` on each candidate and `navigation` on
+curriculum (E6). corporate-react-v2 `CourseIndex` `planOf`: with `topicsDone` the states are real (done topics; linear =
+everything after the next step locked; free = nothing locked by order; the left-off sub-chapter is current); a chapter
+with a future unlock date shows "Opens 3 Jan". Without `topicsDone` (legacy modules) it falls back to the old estimate
+from `chaptersDone`/`leftOff`. Before: one row per type ("Client Chat" for tasks), all later chapters "Locked", progress mocked.
+
 ## DB
 
 DB-Scripts `ATS LMS Training Assignment/`: `20261130T161739Z__training_assignments_direct_invites.sql` (applicant/role nullable,

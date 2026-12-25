@@ -8,7 +8,7 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
 | Env | Route admin-node → lmsv2-node | Code |
 |---|---|---|
 | DEV | `http://172.17.0.1:8246` (`lmsv2-node-internal.conf`) | Development |
-| UAT | `http://172.17.0.1:8240` (`location /course/builder/` in `/etc/nginx/sites-available/lmsv2-node-compat.conf`) | lmsv2-node 233dec9 (2026-12-25), admin-node c2a3bf6, admin-react-v2 2d2cc2d (2026-12-25), lmsv2 c1ba3c729, corporate-node 0632424a, corporate-react-v2 058129c9 |
+| UAT | `http://172.17.0.1:8240` (`location /course/builder/` in `/etc/nginx/sites-available/lmsv2-node-compat.conf`) | lmsv2-node e1b7f9d (2026-12-25), admin-node c2a3bf6, admin-react-v2 974cee9 (2026-12-25), lmsv2 6c6a846c3 (2026-12-25), corporate-node 334e95ae (2026-12-25), corporate-react-v2 8d04ae81 (2026-12-25) |
 
 - DB: schema `course` (draft/release jsonb, topics, enrollments, topic_progress, jobs, legacy_map) — DB-Scripts
   `LMS v2 Course Builder/20261223T115449Z__course_schema.sql`. Only `service_role` touches it.
@@ -50,3 +50,19 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
   1bd3fe0 (UAT 233dec9).
 - Testing gotcha: headless Chromium on the DEV box aborts requests with `net::ERR_NETWORK_CHANGED` whenever containers churn
   veth interfaces (12-25: jr-n8n stack crash-looping, `getaddrinfo EAI_AGAIN postgres`).
+
+## LMS bug batch #9–#16 — DEV + UAT 2026-12-25 (#13 chapter quiz deferred; PROD pending)
+- **Titles (#9)**: lmsv2-node `coursePrompts.js` strips a leading chapter label ("CH 02", "Chapter 3 -", "Module 2.", "Part 1:")
+  from chapter titles and a leading "1.2" (repeated too) from sub-chapter titles; titles that only look similar
+  ("Chapter 1" alone, "Unit Economics", "10 Ways to Win", "2.5x Growth") are kept.
+- **Named titles (#11)**: chat prompts carry `TITLE_RULE` — when the trainer names a title or a new subject, the chapter
+  title is exactly that (no old title, no prefix).
+- **New chapter draft (#12)**: admin-react-v2 `builderDrafts.ts` drafts a neutral "New chapter" with a generic overview
+  (no banking wording, no "Drafted from <file>"); still never empty (designers' rule).
+- **Publish with unwritten tasks (#10b)**: Publish dialog lists unwritten Workspace tasks and disables Publish; it warns that
+  empty quizzes are written at publish without review. Server: `publishable` throws `422 TASK_NOT_WRITTEN` (up to 3
+  titles) for a task section with no scenario/upload in a non-draft chapter.
+- **Task results on revisit (#15)**: `GET` learner course returns `attempts[topicId].result` = the best task attempt
+  `{score, passed, scores[], feedback, submission, at}`; the player (`LearnTask`) shows "Your results" from it on revisit
+  (submission collapsed). Verified on DEV with a temporary attempt row (DEV/UAT have no new-format scored tasks yet).
+- **Corporate course index (#14, #16)**: see `ATS/Corporate/trainings-v2.md` "Course index states".
