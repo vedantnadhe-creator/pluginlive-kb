@@ -8,7 +8,7 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
 | Env | Route admin-node → lmsv2-node | Code |
 |---|---|---|
 | DEV | `http://172.17.0.1:8246` (`lmsv2-node-internal.conf`) | Development |
-| UAT | `http://172.17.0.1:8240` (`location /course/builder/` in `/etc/nginx/sites-available/lmsv2-node-compat.conf`) | lmsv2-node 77ac2c6 (2026-12-25), admin-node c2a3bf6, admin-react-v2 8e0a068 (2026-12-25), lmsv2 c1ba3c729, corporate-node 0632424a, corporate-react-v2 058129c9 |
+| UAT | `http://172.17.0.1:8240` (`location /course/builder/` in `/etc/nginx/sites-available/lmsv2-node-compat.conf`) | lmsv2-node 233dec9 (2026-12-25), admin-node c2a3bf6, admin-react-v2 2d2cc2d (2026-12-25), lmsv2 c1ba3c729, corporate-node 0632424a, corporate-react-v2 058129c9 |
 
 - DB: schema `course` (draft/release jsonb, topics, enrollments, topic_progress, jobs, legacy_map) — DB-Scripts
   `LMS v2 Course Builder/20261223T115449Z__course_schema.sql`. Only `service_role` touches it.
@@ -35,3 +35,18 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
   chapter request = 2 AI calls, ~15–25 s (deadline 90 s each, admin-node relay 200 s). Commits: Development 42d13bf, UAT 77ac2c6.
 - Composer: the message box grows with its text (`field-sizing: content`, 56 → 132 px field, composer 126 → ~202 px) then
   scrolls inside; browsers without field-sizing keep the 56 px scrolling box. admin-react-v2 Development 4e2cadd + 5c331d3, UAT 8e0a068.
+
+## Quizzes and Workspace tasks pre-generate — DEV + UAT 2026-12-25
+- No click per topic: after a build, and whenever a course is opened, the builder (admin-react-v2
+  `course-builder/_hooks/usePregenerate.ts`) writes every quiz with no questions and every task not generated for its mode,
+  3 calls at a time, through the same endpoints as the editors (`ai/quiz`; `ai/task-brief` then `ai/task`). Results go
+  through the normal edit/autosave and only into a block that is still empty (the trainer's edits win). Status line
+  "Writing quizzes and tasks… n of N" above the preview.
+- Quizzes get **10 questions** (at least 10; built quiz topics now default to count 10, was 5 — lmsv2-node `toItem`).
+- Network drop / 5xx retried twice (3 s, 9 s); 429 (daily allowance, 200/admin) and 4xx are not. Each block tried once per
+  visit; a failure leaves the manual generate button. Runs only while the builder is open (leaving stops it; the rest is
+  filled on next open). Cost ≈ 1 AI call per quiz + 2 per task.
+- Commits: admin-react-v2 Development 3215dbe + dec9db6 + ed29acf (UAT bd71415, 9efe709, 2d2cc2d); lmsv2-node Development
+  1bd3fe0 (UAT 233dec9).
+- Testing gotcha: headless Chromium on the DEV box aborts requests with `net::ERR_NETWORK_CHANGED` whenever containers churn
+  veth interfaces (12-25: jr-n8n stack crash-looping, `getaddrinfo EAI_AGAIN postgres`).
