@@ -7,6 +7,21 @@ the aividya lesson flow and other UAT-only commits are not in it), live 2026-11-
 Migration: `supabase/migrations/20261125130000_org_type_menu_access_and_plans.sql`
 (DB-Scripts: `Banking LMS Institute Plans/20261125T124134Z__org_type_menu_access_and_plans.sql`, applied DEV/UAT/PROD).
 
+## College plans and Robo Faculty coverage (v1.1.179, 25 December 2026)
+
+College administrators open **Plan & seats** in the Institute Admin journey to see their contract dates, student and faculty seat usage, and eligible plans. They can request a renewal after expiry. A platform administrator reviews the request and records the verified payment reference. Approval extends the existing contract and retains its coverage links.
+
+**Academic coverage** lets a college request Robo Faculty for a degree, department, semester or section, with start and end dates, a named student seat limit and a class allowance. Platform approval of the first scope activates coverage enforcement for that college. Until then, existing course access continues. The LMS checks enrolment for students and teaching assignments for faculty. The databases store renewal, scope and seat records in the private schema.
+
+| Environment | Deployed revision | Public entry asset | Recovery snapshot |
+|---|---|---|---|
+| UAT | [1eb1ea92e](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/1eb1ea92e0b062f16265397a4eec90be33f73a38) | `index-BwQ7cX9Y.js` | `~/banking-sb/snapshots/20261225T065403Z` |
+| PROD | [d66bacfde](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/d66bacfde9c63a31ecb00764707eab27c8af5614) | `index-CZQqJAyC.js` | `/data/backups/prod-v1179-20261225T065909Z` |
+
+The UAT browser test submitted a renewal and a semester-scoped coverage request and verified both after reload. The PROD browser test opened the contracted plan and selected the degree, department, semester and cohort. Transactional database checks exercised platform approval, expiry, access across colleges and semesters, seat and class limits, replay and corporate checkout. All synthetic accounts and organisations were removed. The tagged release is [v1.1.179](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.179).
+
+The two ordered migrations are in the [Banking LMS Institute Plans registry](https://github.com/PluginLive-Technologies/DB-Scripts/tree/main/Banking%20LMS%20Institute%20Plans). They were applied to DEV, UAT and PROD.
+
 ## Locked menu feedback
 
 Selecting a locked Trainer, Institute or Candidate menu keeps the current page open. The LMS shows one notification, “Please upgrade your plan or contact your Trainer / Admin.” A page outside the user's **role** (not their plan) says “This page is not available for your role. Contact your admin if you need access.” instead (UAT `d809463df`). Plan prices shown anywhere come from `subscription_plans`. Repeated clicks reuse the notification. On the Trainer Journey, the **Upgrade** button opens the plan comparison.
