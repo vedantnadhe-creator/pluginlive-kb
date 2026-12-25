@@ -10,6 +10,10 @@ students and baseline versions filled (615 MB). `/api/talent` is limited to the 
 `API_SECRET_KEY` in Vault and uses the default in `config/settings.py`. Set a real key (here and in its callers, e.g. corporate-node) before opening it. "Who changed it" is empty on PROD:
 the student-node part was reverted in v1.43.
 
+**Analytics hidden from the admin v2 sidebar (2026-12-25):** the "Analytics" nav item is commented out in
+`admin-react-v2/src/config/nav.tsx` (DEV ce07a5c, UAT c8333f1). The `/v2/analytics` page still opens by URL, and the
+old v1 admin "Meta Dashboard" menu still links to it. Ask OLI is reached via **Talent search** in the sidebar.
+
 **Admin Ask OLI on UAT (2026-12-23):** `https://admin.uat.pluginlive.com/v2/analytics` → Ask OLI. FDN UAT bb93513
 (360 filters, marks 0 = unknown, tier widening, query_log + reply cache, Gemini without cache_control, `X-Viewer-Id`),
 admin-node UAT cfa3f39 (`/meta-dashboard/talent-search`, versions + go back), admin-react-v2 UAT 2802524 (Analytics
