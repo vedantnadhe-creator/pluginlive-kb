@@ -1,4 +1,4 @@
-# Roles v2 application intake queue (DEV + UAT since 2026-12-25; PROD pending)
+# Roles v2 application intake queue — the default intake (DEV + UAT since 2026-12-25; PROD pending)
 
 Applications to a Roles v2 role can reach form-data-normalization (FDN) through a
 **queue job** instead of the role's **Google Sheet → Drive webhook → whole-sheet
@@ -6,13 +6,19 @@ download** path. Per role, switched by `corporate.job_roles.intake_mode`:
 
 | `intake_mode` | Path | Status |
 |---|---|---|
-| `sheet` (default) | `job_role_response` upsert → append row to role Google Sheet (in the request) → Drive webhook → FDN `ingest_file` | **Every role, all envs** — unchanged behaviour |
-| `queue` | `job_role_response` upsert **+** `corporate.application_intake_jobs` row in ONE transaction → BullMQ `intake.dispatch` → FDN `POST /internal/intake/applications` | Opt-in per role; no role switched yet |
+| `queue` (**default**) | `job_role_response` upsert **+** `corporate.application_intake_jobs` row in ONE transaction → BullMQ `intake.dispatch` → FDN `POST /internal/intake/applications` | **Every role on DEV + UAT** (7,443 / 7,938 switched 2026-12-25) |
+| `sheet` (legacy) | `job_role_response` upsert → append row to role Google Sheet → Drive webhook → FDN `ingest_file` | Only if a role is set back to `sheet`, or the v2 engine is off (`ROLES_V2_ENGINE_ENABLED`) |
 
-`queue` only takes effect when the v2 engine is on (`ROLES_V2_ENGINE_ENABLED`), else the role behaves as `sheet`.
-The Sheet is **not** written for queue roles (Export is the recruiter's copy).
+For queue roles **nothing touches a Google Sheet**: no sheet is created on publish (v2 publish/links, v2 role write, v1 Tally publish), no row is appended, no headers synced on intake. Export is the recruiter's copy.
 
-Switch a role: `update corporate.job_roles set intake_mode='queue' where id='<roleId>';` (back: `'sheet'`).
+- Response with **no detectable email** (Tally email question not `INPUT_EMAIL`) → a `failed` intake job, `email=''`, `last_error='no email in response'`, answers in `payload` (support replays it). Never a sheet row.
+- **Failed save** (DB error) → the request fails (apply page 5xx, Tally webhook 5xx → Tally retries). No silent "received".
+- Tally **re-sync** (`POST /corporates/jobs/:jobId/form/responses/sync`) records every Tally response through the shared intake, keyed on the Tally response id (re-sync = no-op).
+- Tally webhook answers `Response received` for queue roles.
+
+Back to the sheet for one role: `update corporate.job_roles set intake_mode='sheet' where id='<roleId>';`
+
+**Still on Google Sheets (not intake of applications):** v1 corporate-react "Add candidates → mark as applied" (`POST /corporates/job/:jobId/appliedCandidates/bulkUpload`, `common.bulkUploadAppliedCandidates`) writes a versioned sheet per upload (`##NO##` prefix = skip normalization) that the Drive webhook ingests; 217 PROD roles have such sheets. v2 bulk upload does not use it. The FDN Drive webhook + `ingest_file` stay for these and old sheets.
 
 ## Measured (same role, same form + CV)
 
@@ -26,7 +32,7 @@ The normalization/AI step itself is unchanged (13–84 s on DEV; PROD p50 243 s 
 
 ## Pieces
 
-**corporate-node** (DEV `0316abda` + fix `c91774d1`, UAT `494a2c5d` + fix `735e1ff8`)
+**corporate-node** (DEV `0316abda` + `c91774d1` + default `7e71fb4a`; UAT `494a2c5d` + `735e1ff8` + `732e05ea`)
 - `RoleIntakeService.upsertResponse` — with an intake job: `prisma.$transaction([upsert, RoleIntakeQueue.insertJobQuery])`, then enqueue (not awaited). `recordApplicationResponse(s)` return `queued` and skip the Sheet only when the response + job were stored — a response with **no detectable email** (Tally email question not `INPUT_EMAIL`) or a failed upsert has no job, so it still goes to the Sheet as before. Apply page, general form, institute form, bulk upload and CV-only upload all pass through here.
 - `models/RoleIntakeQueue.js` (raw SQL), `services/IntakeDispatchService.js` (builds the exact sheet row: `roleSheetHeaders` + `buildSheetRow`, re-signs CV keys 7 days, 4xx → no retry, 5xx → retry).
 - Queue `corp-roles-eval-${QUEUE_ENV}`: `intake.dispatch` (jobId `intake.dispatch~<id>`, 5 attempts, exp backoff 30 s; last failure → status `failed`), `intake.sweep` every 60 s (redis lock) re-queues `queued` jobs older than 120 s.
@@ -37,7 +43,7 @@ The normalization/AI step itself is unchanged (13–84 s on DEV; PROD p50 243 s 
 - `ExcelReader.row_from_cells` gives queue rows the same header clean-up as sheet rows (`_rows_from_frame` shared; verified identical on 13 real DEV sheets / 91 rows).
 - Worker takes `job_role_id` from the row for `roles_v2_intake`, else parses `#<roleId>` from the sheet name (unchanged).
 
-**DB** — `DB-Scripts/Queue Application Intake/20261225T091719Z__application_intake_jobs_and_intake_mode.sql`: table `corporate.application_intake_jobs` (status `queued|sent|failed`, attempts, last_error, fdn_raw_id, sent_at) + `job_roles.intake_mode` with CHECK. DEV + UAT applied 2026-12-25, PROD pending. Not in Prisma.
+**DB** — `DB-Scripts/Queue Application Intake/20261225T091719Z__application_intake_jobs_and_intake_mode.sql` + `20261225T165550Z__intake_mode_default_queue_and_unroutable_payload.sql` (default `queue`, all roles switched, `payload jsonb`; DEV + UAT applied, PROD pending; rollback in the header): table `corporate.application_intake_jobs` (status `queued|sent|failed`, attempts, last_error, fdn_raw_id, sent_at) + `job_roles.intake_mode` with CHECK. DEV + UAT applied 2026-12-25, PROD pending. Not in Prisma.
 
 ## CV files
 
@@ -72,7 +78,7 @@ UAT note: role `9ed23154` (Netflix "Flow apprenticeship 4", general Tally form) 
 select status, attempts, last_error, created_at, sent_at, fdn_raw_id
 from corporate.application_intake_jobs where role_id = '<roleId>' and email = '<email>';
 ```
-`queued` for > 2 min = sweep will re-send; `failed` = 5 attempts used, see `last_error`.
+`queued` for > 2 min = sweep will re-send; `failed` = 5 attempts used, see `last_error` (re-queue: `status='queued'`), or `no email in response` (answers in `payload`).
 
 ## Deploy gotchas
 

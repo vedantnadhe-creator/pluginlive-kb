@@ -1603,6 +1603,6 @@ Jira") without any AI reading answers at search time.
 
 ## Application intake: Sheet or queue (DEV + UAT 2026-12-25; PROD pending)
 
-Per role `job_roles.intake_mode` (`sheet` default | `queue`). Queue roles hand applications to
+Per role `job_roles.intake_mode` — `queue` is the default and every role is on it (DEV + UAT 2026-12-25); `sheet` is legacy. Queue roles hand applications to
 form-data-normalization through `corporate.application_intake_jobs` + BullMQ `intake.dispatch`
 instead of the Google Sheet (apply → searchable ~20 s vs minutes). See `application-intake-queue.md`.
