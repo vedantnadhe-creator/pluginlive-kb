@@ -10,6 +10,12 @@ students and baseline versions filled (615 MB). `/api/talent` is limited to the 
 `API_SECRET_KEY` in Vault and uses the default in `config/settings.py`. Set a real key (here and in its callers, e.g. corporate-node) before opening it. "Who changed it" is empty on PROD:
 the student-node part was reverted in v1.43.
 
+**PROD full rebuild (2026-12-25, after release-v2.46):** all 118,913 students queued into `talent.event_queue` in 60 batches
+of 2,000 (next batch once < 200 open), 20:42–21:05 UTC; 118,913 profiles rebuilt (868 new), 0 failed, worker errors 0. Only 26
+new typed values went to AI (the 12-09 build had classified ~60k; cap `TALENT_AI_DAILY_SPELLING_LIMIT` 2,000/day), so AI cost
+≈ cents. Script `~/lmsv2-db-merge/talent-rebuild.sh` on DEV (re-runnable; uses plprodadmin). 23,849 students are `is_test`
+(kept, visible to tester admins only); 13,015 non-test rows have no name.
+
 **Analytics hidden from the admin v2 sidebar (2026-12-25):** the "Analytics" nav item is commented out in
 `admin-react-v2/src/config/nav.tsx` (DEV ce07a5c, UAT c8333f1). The `/v2/analytics` page still opens by URL, and the
 old v1 admin "Meta Dashboard" menu still links to it. Ask OLI is reached via **Talent search** in the sidebar.

@@ -456,7 +456,8 @@ PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no S
 - **After the deploy (same night):** `quota_contract_alert` cron ON (first run 09:00 IST 12-26; dry run: 13 warnings at 50 %, 3
   @pluginlive.com recipients); gateway `pl/tts-azure` (speech relay) + `pl/corp-sheet-form-map` (helm litellm rev 7). Gateway OOM
   restart 20:33:05–20:33:47Z caused by a spend-log query run inside the pod.
-- **Pending decisions:** talent profile rebuild (~119k); answer-facts AI backfill (~9.3k).
+- Talent profiles fully rebuilt 20:42–21:05 UTC (118,913, 0 failed; see `talent-search.md`).
+- **Pending decision:** answer-facts AI backfill (~9.3k).
 - Rollback: `v2_release.py rollback <svc>`; LMS `helm -n pl-api rollback lmsv2-node 3`, `-n pl-web rollback lmsv2-web 2`.
 
 ## DB admin password `plprodadmin` (2026-12-18)
