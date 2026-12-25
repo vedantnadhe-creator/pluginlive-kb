@@ -5,13 +5,19 @@ tags: [banking, lms-v1, trainer, curriculum, source-grounding, uat, prod]
 
 # LMS v1 — Source-grounded trainer curricula
 
-**Status:** source-grounded authoring and the clarified menu wiring are live on **UAT and PROD** as
-**V1.1.141**. The Foreign Language routing correction is live on **UAT and PROD** as **V1.1.142**
-(UAT commit `5f7a29e2d`; PROD release commit/tag `9df65be9e` / `v1.1.142`). The source-grounded work
-includes `744456384` (`feat(lms): add source-grounded course authoring`).
+**V1.1.180 is live on UAT and production.** The Trainer Portal’s Curriculum Builder turns uploaded material into a draft that staff can review, publish and assign. The source-grounded authoring and menu changes first shipped in V1.1.141, followed by the Foreign Language routing correction in V1.1.142.
 
-This is the upload-to-learning path for trainer and admin curricula. The source is evidence; the approved topic
-map is the learner interface.
+## Long-workbook topic maps on UAT and production (25 December 2026)
+
+In **Trainer Curriculum → Curriculum Builder**, open the existing curriculum and choose **Create a new draft topic-map version**. The builder reads the original PDF from private storage, including files uploaded before this release. It samples passages across the workbook and shows how many pages contributed evidence. The generator and reviewer use the same passage IDs. Each saved citation carries its source, page and verified quote.
+
+Completing a build opens **Review topic map**. The saved report lists draft topics and the reason for each omission. Reopening a running curriculum resumes its status check. The database saves the reviewed topic, lesson, quiz and completion status in one transaction. A failed rebuild preserves the previous draft. `record_curriculum_source_build` and `save_curriculum_source_map` are restricted to the service role. Trainers can confirm rights on sources in a curriculum they manage through `save_curriculum_source_entry`.
+
+Signed-in browser checks on both sites uploaded and inspected a private 318-page QA PDF, confirmed usage rights, rejoined a running build, opened Review and reopened the saved draft after refreshing. The saved topic cited page 318 and included a lesson and ten questions. One deliberately unsupported proposal appeared with its reason. The positive test ran the release handler against each site's private file and live database with controlled generator and reviewer responses. The hosted build endpoint handled the rights and active-job checks. Both sites' temporary accounts, files and drafts were removed.
+
+Each release branch passed 138 focused tests. A separate Deno spreadsheet test passed, and both updated edge handlers passed type checking. An earlier local replay of the reported NISM workbook selected evidence from all 315 readable pages out of 318, including a verified citation to page 317. A read-only comparison confirmed that the original production resource, curriculum metadata and topic count were unchanged by deployment. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/8d07c26fc1bf6539f799fa1d0a0afe8abe7f1a6a) · [Production release](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.180)
+
+Recovery snapshots are `~/banking-sb/snapshots/20261225T073346Z` on UAT and `/data/backups/prod-v1180-20261225T074132Z` on production.
 
 ## Curriculum source uploads on UAT and production (24 December 2026)
 
