@@ -26,8 +26,8 @@ The normalization/AI step itself is unchanged (13–84 s on DEV; PROD p50 243 s 
 
 ## Pieces
 
-**corporate-node** (DEV `0316abda`, UAT `494a2c5d`)
-- `RoleIntakeService.upsertResponse` — with an intake job: `prisma.$transaction([upsert, RoleIntakeQueue.insertJobQuery])`, then enqueue (not awaited). `recordApplicationResponse(s)` return `queued` and skip the Sheet when queued. Apply page, general form, institute form, bulk upload and CV-only upload all pass through here.
+**corporate-node** (DEV `0316abda` + fix `c91774d1`, UAT `494a2c5d` + fix `735e1ff8`)
+- `RoleIntakeService.upsertResponse` — with an intake job: `prisma.$transaction([upsert, RoleIntakeQueue.insertJobQuery])`, then enqueue (not awaited). `recordApplicationResponse(s)` return `queued` and skip the Sheet only when the response + job were stored — a response with **no detectable email** (Tally email question not `INPUT_EMAIL`) or a failed upsert has no job, so it still goes to the Sheet as before. Apply page, general form, institute form, bulk upload and CV-only upload all pass through here.
 - `models/RoleIntakeQueue.js` (raw SQL), `services/IntakeDispatchService.js` (builds the exact sheet row: `roleSheetHeaders` + `buildSheetRow`, re-signs CV keys 7 days, 4xx → no retry, 5xx → retry).
 - Queue `corp-roles-eval-${QUEUE_ENV}`: `intake.dispatch` (jobId `intake.dispatch~<id>`, 5 attempts, exp backoff 30 s; last failure → status `failed`), `intake.sweep` every 60 s (redis lock) re-queues `queued` jobs older than 120 s.
 - Config: `NORMALIZATION_API_URL`, `NORMALIZATION_API_KEY` (= FDN `API_SECRET_KEY`).
@@ -50,6 +50,21 @@ links (Tally) pass. Edge: a workbook exported from role A and uploaded into role
 A's CV links → rejected (0 such rows in PROD's 1,195 stored-CV applications on 2026-12-25).
 
 ERP upload is not part of this — it goes straight to FDN `/api/institute-erp/ingest`.
+
+## Verified on UAT (2026-12-25), sheet vs queue
+
+| Path | Result |
+|---|---|
+| Apply page, general + college link (`?c=`) | Same answers; same campus on `job_role_student_map`; queue job `source` general/institute + `campus_name` |
+| Tally webhook, general + per-college form | Works; `response_ref` = Tally responseId → a re-delivered webhook is a no-op (1 job, 1 raw row) |
+| Bulk + CV-only upload (own CV, own-role CV, Tally link, no CV) | Same in both modes; CV rehosted to the student (`students.cv_url`); other-role / other-company CV rows rejected |
+| Raw row columns | Identical except Date of Birth: Sheet `2003-03-10T00:00:00`, queue `2003-03-10` → same `dob` after normalization |
+| Lost dispatch | `intake.sweep` re-sent a 5-min-old `queued` job in 29 s (`duplicate=true`, still 1 raw row) |
+| FDN unreachable | attempts + `last_error` recorded, last attempt → `failed`; re-queue by hand (`status='queued'`) → sweep sends it |
+
+Mode is read when the response is **recorded** — bulk rows with CVs are recorded after the CV-reading job (~30 s after commit), so they follow the mode at that moment.
+
+UAT note: role `9ed23154` (Netflix "Flow apprenticeship 4", general Tally form) has a Google Sheet UAT's Drive watcher never ingests (no `ingested_sheets` row) — pre-existing, sheet-mode applications to it never reach FDN on UAT.
 
 ## Checking a job
 
