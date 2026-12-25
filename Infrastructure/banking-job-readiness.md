@@ -13,6 +13,16 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Assessment question counts (V1.1.181, 25 December 2026)
+
+**UAT is live on V1.1.181.** The production release branch is published. Production still serves V1.1.180. [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/4330db727808b95f08374f52c76f2fc770dc780f) · [Production release candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/63fce856370980b6c28daa5a9f5582be87c0e7d6)
+
+In **Trainer Portal → Assessments & Mapping → Create Assessment**, the four AI Generate counts are final targets. The shared admin and trainer builder counts ready manual, bank and generated questions before requesting the missing types. A partial generation keeps accepted questions for the next attempt. If a trainer intentionally changes a mix that includes generated questions, Review shows the difference and offers **Use current counts as target**. The trainer can also remove a question to keep the original target. A manual-only or bank-only assessment can still be saved as composed.
+
+A signed-in Beginner corporate trainer on UAT saved and reopened a private draft with 56 MCQs, three descriptive questions and two video questions. The database recorded 61 questions and 81 points. Returning the target to 55 MCQs and removing the extra question saved 60 questions and 80 points. The browser then removed one MCQ and requested exactly one replacement. A controlled generator response returned two candidates, of which the builder saved one. The browser used the live save endpoint throughout. The temporary draft, trainer and organisation were removed and their cleanup verified.
+
+Both release branches passed 271 checks across 31 test files. The public UAT trainer and admin routes and four built assets matched the UAT build, with entry `index-BiMZpLB6.js`. The UAT recovery snapshot is `~/banking-sb/snapshots/20261225T183345Z`. This frontend release contains no database migration.
+
 ## Corporate Trainer journey V1.1.177 (24 December 2026)
 
 The trainer can clear and re-enter a live session date without losing the draft. The calendar link becomes available after a valid date is entered. If the session saves and candidate invitations fail, retrying uses the same session and preserves prior RSVPs and attendance. Completing a session early immediately updates its status.
