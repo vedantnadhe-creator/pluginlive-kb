@@ -1557,7 +1557,7 @@ The role page's filter is a chat box (`FilterChat.tsx`, replaced the filter pane
 - UAT: corporate-node b79ede42 (+ `ENTITY_MATCH_API_URL=https://vector-search.uat.pluginlive.com/api/v1/match-values`
   in `.env.uat`), corporate-react-v2 51ef00ce (incl. the 12-23 filter-chat/Invited port a9cb0823 and the Invited
   stage 1c98660d), pg-vector-api-service 83340ca, UAT gateway task `pl/corp-ats-search` (= `pl/talent-search`:
-  gemini-3.8-flash → gemini-3.8-flash-studio → gpt-6-luna; fallback verified 12-24). DB script
+  gemini-3.8-flash → gemini-3.8-flash-studio → gpt-6-luna; fallback verified 12-24; aligned with DEV 12-25: gemini-3.1-flash-lite → gemini-3.8-flash → gpt-6-luna). DB script
   `Roles v2 Talent Search Invites/20261223T132127Z__talent_search_invite_source.sql` applied on UAT.
 - Security note: the pg-vector service's admin API (`/api/v1/admin/*`) has no auth and is public on DEV.
 
@@ -1587,8 +1587,11 @@ Jira") without any AI reading answers at search time.
   an untagged candidate fails a must.
 - **Accuracy** (PROD answers, 14 queries, hand labels): word lists F1 0.39 → facts 0.76 (AI reading every answer per
   query 0.81 — rejected on cost). Before PROD: per-query scores + QA recruiter queries.
-- Gateway: DEV primary gemini-3.1-flash-lite; UAT primary **gemini-3.5-flash-lite** (3.1 not registered on UAT);
-  fallbacks gemini-3.8-flash → gpt-6-luna, timeout 40; corporate-node key granted; forced fallback verified both envs.
+- Gateway: **same policy on DEV and UAT** (consistency): primary gemini-3.1-flash-lite → gemini-3.8-flash →
+  gpt-6-luna, timeout 40 (`pl/corp-ats-search` same models, timeout 20). On UAT gemini-3.1-flash-lite was registered
+  2026-12-25 (Vertex, location global, `vertex_credentials: /app/vertex-sa.json` — without it calls fail "default
+  credentials not found" and silently fall back). corporate-node key granted; forced fallback verified both envs.
+  UAT lists + tags were redone with it (4,658 rows, 0 failed, 122 lists). PROD: check the model is registered first.
 - DB script `Roles v2 Long-Answer Facts/20261224T192813Z__answer_facts.sql` (DEV + UAT applied, PROD pending).
 - Replies: models may send the bare fact list (gemini-3.5-flash-lite does) or tags without the `answers` wrapper —
   both accepted. A failed row waits 10 min (`answer_facts_at` = last try) so its 3 tries span sweeps; CV / resume /
