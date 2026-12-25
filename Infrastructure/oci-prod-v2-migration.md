@@ -422,6 +422,17 @@ Cherry-picks (`-x`) of the 16–17 Dec UAT work onto the live PROD commit; `v2-r
 DB: `corporate.applicant_notes` (+ `applicant_notes_role_jrsm_idx`) created before the deploy (DB-Scripts `ad19446`). Env: none.
 Rollback: `v2_release.py rollback <svc>` (previous `4453548c` / `b56b01b5` / `45a3a056` / `e3dccb81` / `2b1cc5c9`).
 
+## Release 2026-12-25 (release-v2.46, Sprint 45 + 45.1, Job Readiness excluded) — in progress
+- Branches `release-v2.46` / `v2-release` pushed for admin-node, admin-react, auth-node, FDN, corporate-node, fast-api,
+  corporate-react-v2, admin-react-v2 (guard OK). corporate-node, fast-api, crv2 and arv2 v2-release are merge commits
+  (UAT tree + PROD-only commits). lmsv2-node / lmsv2 `release-prod-20261225`.
+- LMS v2 DB merged into `prod_pluginlive` first (see `lmsv2-db-merge.md`).
+- DB applied (`v2_release.py sql`, `SET lock_timeout='5s'` prepended): quota_contract_alert_log (cron row disabled),
+  talent_360_search, role_pending_actions_undo_window, talent_query_log (+ timings_cache), talent_search_invite_source,
+  training_assignments_item_type_course, answer_facts, application_intake_jobs_and_intake_mode, intake_mode_default_queue
+  (2,563 roles → queue). talent_text_date_filters deferred until after the deploy (CREATE INDEX CONCURRENTLY).
+- Note: `v2_release.py sql` has no lock_timeout and `env-show` does not redact passwords inside URLs (e.g. REDIS_URL) — fix pending.
+
 ## DB admin password `plprodadmin` (2026-12-18)
 
 `plprodadmin` is the OCI-created admin login of `pl-v2-pg16` (CREATEROLE/CREATEDB, member of `oci_admin_role`; not a superuser). No application uses it: apps use `plproduction`. Only our admin tools use it (`~/pl-v2-setup/db-*.sh`, `litellm-db.sh`, golive `v2_psql V2_ADMIN=1`, `tools/rollback/rb.py`, `snapshot_fill_*`).
