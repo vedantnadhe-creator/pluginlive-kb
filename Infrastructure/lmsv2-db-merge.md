@@ -13,7 +13,7 @@ DB-Scripts folder `LMS v2 DB Merge/` (links, name sync, pgvector, lift, UAT gran
 | Name-sync reader (`PL_DATABASE_URL`) | `pl_tester_ro` (ponytail) | `lmsv2_pl_reader` (SELECT on 9 PL tables, read-only) |
 | Links | 3 user links, 1,789 PL students created | 1 user link, 613 students linked by master data, **2,261 PL students created** (source `LMS`, no email sent), 2,286 LMS students with `pl_student_id`; 41 skipped (39 no email, 2 already PL users); 6/16 institutes linked |
 
-## PROD (2026-12-25, M1 only)
+## PROD (2026-12-25, M1–M3 done)
 - LMS schemas (public, auth, storage, private, load_stg, extensions) copied from `lmsv2_prod` into **`prod_pluginlive`** on
   `pl-v2-pg16`; lmsv2-node (k8s `pl-api/lmsv2-node`) switched 18:43:16Z via Vault `pl-v2-svc-lmsv2-node` `DATABASE_URL`
   (backup `~/pl-v2-setup/vault-backup-20261225T184301Z-agent-lmsv2-node/`). Downtime 57 s. verify keys cnt/acl/rls/pol/fn/pub/trg identical.
@@ -29,8 +29,19 @@ DB-Scripts folder `LMS v2 DB Merge/` (links, name sync, pgvector, lift, UAT gran
   privileges (incl. function defaults for `lmsv2_owner`); its guard checks PL object counts before commit. Attempts 1–2 auto-rolled back (~65 s each).
 - Rollback: restore Vault backup, `ALTER DATABASE lmsv2_prod RESET default_transaction_read_only` (as lmsv2_owner), force-sync
   ExternalSecret, restart lmsv2-node. Writes after 18:43Z exist only in `prod_pluginlive`.
-- Still to do on PROD: M2 (lmsv2-node/FE release, db/060/080/090/091, COURSE_BUILDER_KEY, PL_DATABASE_URL), M3 (`lmsv2_pl_reader`,
-  link backfill, PL students for LMS-only learners), P5/P6.
+- **M2:** db/060/080/090/091 applied as lmsv2_owner; lmsv2-node `release-prod-20261225-e1b7f9d4`, web `prod-6c6a846c3`;
+  Vault `COURSE_BUILDER_KEY` (same as admin-node `LMS_COURSE_BUILDER_KEY`), `PL_DATABASE_URL` = `lmsv2_pl_reader`
+  (`?sslmode=require&uselibpqcompat=true` — node-postgres treats `require` as verify-full and rejects the OCI CA).
+- **M3:** `lmsv2_pl_reader` (LOGIN, conn limit 3, read-only, SELECT on the 9 PL tables; password
+  `~/pl-v2-setup/lmsv2-prod/.lmsv2_pl_reader_pw`). Link backfill applied: 0 user links, 62 students → existing PL students,
+  1,036 campus / 188 degree / 184 stream links, 11 of 29 institutes. `pl-student-create`: pilot 10 + full **2,228 = 2,238
+  PL students (source `LMS`), 0 failed, no email** (student-node sets skipActivationEmail unless `onboardingSource=INSTITUTE_ERP`);
+  39 skipped (no email), 2 skipped (already PL users). 2,300 LMS students now have `pl_student_id`. Reports
+  `~/lmsv2-db-merge/reports/prod-*-20261225.json`.
+- Gotchas: the image has no `scripts/` (dockerignore) — pipe the scripts into the pod's `/tmp` and run with
+  `NODE_PATH=/app/node_modules`; the backfill also reads `user_management.users` + `corporate.job_role_student_map`, so
+  the reader got a **temporary** grant on those two for the run (revoked afterwards).
+- Still to do: P5/P6.
 
 ## How it works
 - `public.pl_user_links` + `pl_*` columns on LMS `students` / `institutes` (db/090). Sign-in via PluginLive (`user-management-node`
@@ -65,4 +76,4 @@ Gotchas found on UAT:
 restart `lmsv2-node`. Writes made after the cutover exist only in `uat_pluginlive`.
 
 ## Not done
-P5 (services read PL tables directly), P6 (drop LMS copies of PL data), PROD M2/M3.
+P5 (services read PL tables directly), P6 (drop LMS copies of PL data), PROD P5/P6.

@@ -422,16 +422,40 @@ Cherry-picks (`-x`) of the 16–17 Dec UAT work onto the live PROD commit; `v2-r
 DB: `corporate.applicant_notes` (+ `applicant_notes_role_jrsm_idx`) created before the deploy (DB-Scripts `ad19446`). Env: none.
 Rollback: `v2_release.py rollback <svc>` (previous `4453548c` / `b56b01b5` / `45a3a056` / `e3dccb81` / `2b1cc5c9`).
 
-## Release 2026-12-25 (release-v2.46, Sprint 45 + 45.1, Job Readiness excluded) — in progress
-- Branches `release-v2.46` / `v2-release` pushed for admin-node, admin-react, auth-node, FDN, corporate-node, fast-api,
-  corporate-react-v2, admin-react-v2 (guard OK). corporate-node, fast-api, crv2 and arv2 v2-release are merge commits
-  (UAT tree + PROD-only commits). lmsv2-node / lmsv2 `release-prod-20261225`.
-- LMS v2 DB merged into `prod_pluginlive` first (see `lmsv2-db-merge.md`).
-- DB applied (`v2_release.py sql`, `SET lock_timeout='5s'` prepended): quota_contract_alert_log (cron row disabled),
+## Release 2026-12-25 (release-v2.46, Sprint 45 + 45.1, Job Readiness excluded)
+Branches `release-v2.46` / `v2-release` (corporate-node, fast-api, crv2, arv2 v2-release are merge commits: UAT tree +
+PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no Slack token), all OK:
+
+| Service | Live tag | Previous |
+|---|---|---|
+| auth-node | v2-release-39c2dd3a | 8a04cd4b |
+| corporate-node (+ worker) | v2-release-1d1da33e | 09d1e2a6 |
+| form-data-normalization (+ worker, cron, talent-worker) | v2-release-e074afac | 543f79e6 |
+| fast-api | v2-release-e32688a0 | 1afe0d00 |
+| admin-node (+ worker) | v2-release-b4b7cf5c | 5ba8248e |
+| admin-react | v2-release-e0a17c90 | e4f635d9 |
+| corporate-react-v2 | v2-release-cbb89d45 | hotfix-prod-dup-20261222-ad162f1e |
+| admin-react-v2 | v2-release-23571484 | live-2026-11-12-…-release-v1.42-hotfix-3 |
+| lmsv2-node (helm rev 4) | release-prod-20261225-e1b7f9d4 | release-prod-20261222-0922b426 |
+| lmsv2-web (helm rev 3) | prod-6c6a846c3 | prod-8490f235b |
+
+- **Order:** LMS v2 DB merged into `prod_pluginlive` first (`lmsv2-db-merge.md`), then DB scripts, env, backends, LMS, frontends.
+- **DB** (`v2_release.py sql`, `SET lock_timeout='5s'` prepended): quota_contract_alert_log (cron row **disabled**),
   talent_360_search, role_pending_actions_undo_window, talent_query_log (+ timings_cache), talent_search_invite_source,
   training_assignments_item_type_course, answer_facts, application_intake_jobs_and_intake_mode, intake_mode_default_queue
-  (2,563 roles → queue). talent_text_date_filters deferred until after the deploy (CREATE INDEX CONCURRENTLY).
-- Note: `v2_release.py sql` has no lock_timeout and `env-show` does not redact passwords inside URLs (e.g. REDIS_URL) — fix pending.
+  (2,563 roles → queue); after the deploy talent_text_date_filters (tx part via the tool, 4 indexes `CONCURRENTLY` one by one).
+- **Env:** admin-node + worker `LMS_COURSE_API_URL` (lmsv2-node in-cluster), `LMS_COURSE_BUILDER_KEY` (= lmsv2-node
+  `COURSE_BUILDER_KEY`; copy `~/pl-v2-setup/.lms-course-builder-key-prod-20261225`), `NORMALIZATION_API_URL/KEY` +
+  `ROLES_V2_INTERNAL_TOKEN` (= corporate-node). admin-react-v2 build env `NEXT_PUBLIC_LOGIN_URL=https://auth.pluginlive.com/`,
+  `STUDENT_API_URL=https://api-stud.pluginlive.com/`. Gateway: 8 tasks + 2 models (`centralized-llm-routing.md`).
+- **Gotchas:** (1) admin-react-v2 build failed the bundle host check because a *comment* in Vault `.env.prod` said
+  `admin.v2.pluginlive.com` (the whole image is grepped) — comment fixed (v3). (2) `env-set` pod check reads env vars only;
+  admin-node reads a mounted `/app/.env`, so "<unset>" there is a false alarm. (3) `v2_release.py sql` has no lock_timeout;
+  `env-show` doesn't redact passwords inside URLs. (4) `corporate-node-ai-match-worker` on pl-v2-app still runs a July image
+  (`2026-07-01-rebuild-8871d7ab`), not managed by the release tool.
+- **Pending decisions:** enable `quota_contract_alert` (dry run 12-25: 13 warnings at 50 %, 3 @pluginlive.com recipients);
+  talent profile rebuild (~116k); answer-facts AI backfill (~9.3k); `pl/tts-azure` + `pl/corp-sheet-form-map` on the gateway.
+- Rollback: `v2_release.py rollback <svc>`; LMS `helm -n pl-api rollback lmsv2-node 3`, `-n pl-web rollback lmsv2-web 2`.
 
 ## DB admin password `plprodadmin` (2026-12-18)
 

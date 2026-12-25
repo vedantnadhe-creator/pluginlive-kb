@@ -14,7 +14,7 @@ Per-function status: `MIGRATION_STATUS.md` in the repo.
 |---|---|---|---|---|
 | DEV | `Development` | systemd `lmsv2-node`, 127.0.0.1:8241 | `~/releases/lmsv2-node/.env.dev` | `~/api/lmsv2-node/scripts/deploy-dev.sh` |
 | UAT | `UAT` (126eca1 = Development 2026-12-24; + 77ac2c6 course-builder chat fix 2026-12-25) | systemd `lmsv2-node`, 127.0.0.1:8241, MemoryMax 1G | `~/releases/lmsv2-node/.env.uat` (`DATABASE_URL` = `lmsv2_app@uat_pluginlive`, `PL_DATABASE_URL` = read-only `lmsv2_pl_reader`, `COURSE_BUILDER_KEY`) | `~/api/lmsv2-node/scripts/deploy-uat.sh` (npm ci through `uat-build-slot`, Node 20) |
-| PROD | branch `release-prod-20261222` (= UAT `f19b562` + Dockerfile + LISTEN SSL fix; no scoring) | v2 cluster `pl-api/lmsv2-node` (1 replica, image `pl-lmsv2-node:release-prod-20261222-0922b426`) | Vault `pl-v2-svc-lmsv2-node` | `pl-oci-v2-infra` `deploy/values/lmsv2-node.yaml` + helm (`deploy/lmsv2/README.md`) |
+| PROD | branch `release-prod-20261225` (`e1b7f9d`: Course Builder, scoring P1–2, PL links/name sync) | v2 cluster `pl-api/lmsv2-node` (1 replica, image `pl-lmsv2-node:release-prod-20261225-e1b7f9d4`; DB `prod_pluginlive` since 2026-12-25) | Vault `pl-v2-svc-lmsv2-node` | `pl-oci-v2-infra` `deploy/values/lmsv2-node.yaml` + helm (`deploy/lmsv2/README.md`) |
 
 Deploy = `git archive` of the checked-out commit into `~/releases/lmsv2-node/<ENV>-<sha>-<ts>`, `npm ci`, `prisma generate`,
 symlink `current`, restart, health check. Rollback: point `current` at the previous dir and restart.
