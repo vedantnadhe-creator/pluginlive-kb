@@ -1590,7 +1590,10 @@ Jira") without any AI reading answers at search time.
 - Gateway: DEV primary gemini-3.1-flash-lite; UAT primary **gemini-3.5-flash-lite** (3.1 not registered on UAT);
   fallbacks gemini-3.8-flash → gpt-6-luna, timeout 40; corporate-node key granted; forced fallback verified both envs.
 - DB script `Roles v2 Long-Answer Facts/20261224T192813Z__answer_facts.sql` (DEV + UAT applied, PROD pending).
-- Commits: corporate-node Development b673a02a…30d440f9 / UAT de992f36 (6 cherry-picks); corporate-react-v2
+- Replies: models may send the bare fact list (gemini-3.5-flash-lite does) or tags without the `answers` wrapper —
+  both accepted. A failed row waits 10 min (`answer_facts_at` = last try) so its 3 tries span sweeps; CV / resume /
+  upload questions are never fact questions. UAT backfill 12-25: 4,656 / 4,658 rows, 87 with facts, 122 lists.
+- Commits: corporate-node Development b673a02a…30d440f9 + 8aaa39c9 / UAT de992f36 + 3d24afd5; corporate-react-v2
   Development 7a12b002 / UAT 144c850d. Specs `test/answerFacts.spec.js`; `test/setup.js` forces the engine off in
   mocha so specs never queue real jobs.
 
