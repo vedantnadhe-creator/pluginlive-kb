@@ -9,11 +9,11 @@ every plan for progress cards and teacher development.
 - `test_series` (school, title, exam_type NEET/JEE_MAIN/JEE_ADVANCED/CET/CUET/FOUNDATION, class_levels) + `test_series_items` (title, stage chapter/combined/full/foundation, subject for foundation, scheduled_on).
 - Students see series for their school and class (RLS via `my_student_scope()`); tests open on/after their date.
 - Competitive tests open `/competitive-exam?exam=&mode=actual_mock&series_item=`; the attempt saves `summary.series_item_id`.
-- Foundation tests (Classes 6–10) open the Practice mock (`/practice?subject=&class=&mode=mock`); the first Practice result in that subject within 7 days of the date counts.
+- Foundation tests (Classes 6–10) open a mock with the scheduled item’s ID. The best mock score linked to that item determines the learner’s result. For attempts saved before 8 December 2026 at 03:00 UTC, an unlinked mock can qualify if it matches the subject, the item already existed, and the attempt fell on the scheduled date or one of the following seven days. Linked scores take precedence. [UAT scoring migration](https://github.com/PluginLive-Technologies/DB-Scripts/commit/859513a543a8051fe9e17976f6c79acbf7c94ed2)
 - `test_series_results(item)`: best score per student, `rank()` and `cume_dist()` percentile within the school. Staff of the school see names; a student sees only their own row; other schools get `forbidden`.
 
 ## Doubt Desk (`/student/doubts`, `/teacher/doubts`)
-- Edge function `doubt-desk` (student session): `ask` → gateway task `pl/doubt-answer` (syllabus-only; off-topic → `ai_source = gateway_off_topic`), 20 doubts/day; `escalate` → status `escalated`.
+- **Ask** uses the Doubt Desk plan and family AI-learning consent. **Still stuck? Send to my teacher** puts the question in the school’s teacher queue. **Messages → Contact your teacher** also reaches that queue directly, including when AI learning is off. AI questions and direct teacher messages share a limit of 20 per student in a rolling 24-hour period. Staff viewing as a learner have read-only access.
 - Teachers of the school (or `is_teacher_for_student`) read and answer; trigger `doubt_answer_guard` allows only the teacher answer to change and stamps status/answered_by/at.
 
 ## Holistic Progress Card + Skill Passport (`/student/progress-card`, `/parent/progress-card`, `/teacher/progress-cards`)

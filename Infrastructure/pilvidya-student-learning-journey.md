@@ -9,6 +9,18 @@ The UAT release on 19 December 2026 added paged topic pickers, assessments and l
 - **Subjects & Topics → Lessons button** (a4d3a202): expands the topic's lesson choices inline directly under that topic (`aria-expanded`, panel `topic-lessons-<id>`); before, the list rendered after the whole topic list so the button looked dead. Each choice requests its own subtopic lesson (`topic-lesson` mode standard, cached in `topic_lesson_cache`; first uncached open takes ~20–40 s).
 - **My Portal** (`/student/portal`): published curriculum lessons + the school's teacher uploads for the student's board/class, **My goals**, completion and subject progress.
 
+## Student messages and progress
+
+On UAT, **Messages → School messages** loads notices for the signed-in student. Opening a notice marks it as read. **Clear** marks all of the student’s notices read. **Contact your teacher** sends a question directly to the school’s teacher queue. Students can reopen their questions and teacher replies here. [Student Messages](https://pilvidya.uat.pluginlive.com/student/messages)
+
+After an assessment, **Your progress so far** includes earlier answers and totals recorded under the subject’s identifier or board-specific name. **My Progress** uses the same subject names for recent tests and trends. For ICSE learners, work saved as `computer` appears under **Computer Applications**. The trend chart groups up to the latest 50 tests into eight seven-day periods or six calendar months. Each test contributes to one period per chart, and accuracy uses the number of questions answered correctly divided by the total number of questions in the period’s tests. [Student progress](https://pilvidya.uat.pluginlive.com/student/progress)
+
+**My Progress** labels all six views on phones and shows which view is selected. Small screens use two rows so students can reach **Trends**, **History** and **Rankings** by name. [26 December UAT release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/7bdb657f3c9a2c57641c5296cc9ca795b2f53164)
+
+The release check used a dedicated Class 10 ICSE student. All 32 student destinations opened on desktop Chromium and emulated Android. The student reopened a completed school lesson, its subject catalogue and the expected saved assessment result for each of 16 subjects. A newly submitted Computer Applications paper scored 100%, and the scheduled Foundation mock showed 20%. The weekly and monthly accuracy charts matched the underlying test history. The student also reopened a school teacher’s reply on both devices.
+
+The UAT catalogue has 72 globally mapped ICSE Class 10 topics across nine subjects. On 26 December 2026, those topic IDs had zero linked published curriculum lessons and zero linked global question-bank items. The subject checks used the test school’s published lessons and assessments.
+
 ## Assigned MCQ assessment integrity (UAT `015cca3e`, 2026-11-30)
 
 - An assigned MCQ opens through the authenticated `assessment-attempt` Edge Function, not a browser read of
