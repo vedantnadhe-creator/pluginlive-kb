@@ -11,6 +11,14 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Faculty lecture previews and upload retries, 26 December 2026
+
+**Programme Curriculum → Preview student view** opens an approved lecture with the same institution, start time and end time as the enrolled student sees. A stored segment of 04:00–12:00 gives both players a start of 240 and an end of 720 seconds.
+
+**My Courses → Content → Lessons from textbook** keeps the YouTube URL, institution, official reference, rationale and timecodes after a rejected lecture review. Faculty can change the incorrect field and submit again. A segment requires both timecodes and must be 2–45 minutes long. A full lecture within the duration limit can be submitted with both time fields empty. The video becomes available to learners after the existing review and publication checks pass.
+
+Under **Manual PDF upload**, a duplicate textbook keeps the form open for a replacement. When upload succeeds, the course closes the form and refreshes its source list. Programme Curriculum also refreshes the status of the submitted source. Faculty Today and the dedicated academic screens load their college data independently of the corporate candidate directory. [Release record](banking-job-readiness.md#college-faculty-curriculum-fixes-v11188-26-december-2026)
+
 ## Faculty simulation preparation on UAT and production, 26 December 2026
 
 In **My Courses → Content → Lessons from textbook**, faculty select a permitted, processed PDF for their course. Changing the source clears the previous page range. The course and topic are checked against the selected pages before generation. A missing source, an unrelated book or a partial manual range gives the faculty member a correction on the preparation screen. The course retains its existing drafts.

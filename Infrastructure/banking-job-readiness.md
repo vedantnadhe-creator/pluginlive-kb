@@ -13,6 +13,21 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College faculty curriculum fixes (V1.1.188, 26 December 2026)
+
+| Environment | Published revision | Public entry at deployment | Rollback snapshot |
+|---|---|---|---|
+| UAT | [33fc7b630](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/33fc7b630c36dae517e7ac2904730428ecb0ed69) | `index-p7I6Y9D1.js` | `~/banking-sb/snapshots/20261226T082037Z` |
+| Production | [v1.1.188 · 9c779c506](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.188) | `index-DBHhc50u.js` | `/data/backups/prod-v1188-20261226T083254Z` |
+
+Faculty can preview the learner’s approved lecture segment, correct a rejected video or textbook submission in place, and open academic dashboards independently of the corporate candidate directory. [Faculty workflow](banking-college-curriculum-agent.md#faculty-lecture-previews-and-upload-retries-26-december-2026)
+
+Production previously lacked the reviewed institutional lecture workflow. The release includes its curriculum-agent actions, player and review controls. It updates three existing database routines, `private.academic_course_content`, `public.academic_preparation` and `public.review_academic_package`. A rolled-back rehearsal verified the new and previous definitions and checked their grants. The production snapshot includes the database dump, previous web assets, Edge function sources and `restore-faculty-routines.sql`.
+
+The production branch passed 391 focused automated checks. Its project-wide TypeScript check reported 35 existing diagnostics, down from 36 on the production baseline. On both live sites a signed-in faculty member opened Today and an approved course, submitted an invalid YouTube URL and retained all six editable values after HTTP 422. The browser recorded zero page errors and zero corporate directory calls during these checks. UAT was on the subsequent [V1.1.189 revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/6a2fb007775686db502d03363822af744a07a507) during those checks. Its public entry was `index-BJygHrOb.js`.
+
+Two temporary UAT colleges exercised MBA Finance and B.E. Mechanical Engineering separately. In both programmes, the faculty preview and enrolled learner player used the same institution and the same 240–720 second clip. Each faculty member uploaded a PDF, retried a duplicate and saved the corrected PDF. Both test colleges and all eight test accounts were removed.
+
 ## Subscriptions by billing organisation (V1.1.187, 26 December 2026)
 
 Platform admins can filter all nine subscription views by College / Institute or Corporate. Effective access and candidate tier management use each learner’s assigned billing organisation. College of study remains available as a separate roster filter. [Subscriptions workspace guide](banking-org-type-access-plans.md#platform-admin-subscriptions-workspace-v11187)
