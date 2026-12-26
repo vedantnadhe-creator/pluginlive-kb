@@ -11,6 +11,16 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Faculty simulation preparation on UAT and production, 26 December 2026
+
+In **My Courses → Content → Lessons from textbook**, faculty select a permitted, processed PDF for their course. Changing the source clears the previous page range. The course and topic are checked against the selected pages before generation. A missing source, an unrelated book or a partial manual range gives the faculty member a correction on the preparation screen. The course retains its existing drafts.
+
+The curriculum agent numbers the passages it sends to the model. It resolves lesson citations, checks each quiz answer's quote against its nominated passage, and constructs the simulation's three fact citations from those passages using the stored book ID. A successful generation saves one package for independent review, with three checked questions and a cited simulation. Opening a previously saved package reuses its ID. On UAT, the existing question-recovery step can replace missing questions against the same numbered passages without regenerating a valid lesson or simulation.
+
+For the RGCMS Generative AI course whose only production textbook is *OpenIntro Statistics*, faculty need a permitted source that teaches the selected topic. The department reviewer can return an existing statistics-based draft. Its maker can then use **Rebuild returned draft** and select the relevant source. Publishing continues to require an independent reviewer.
+
+The student usage tracker checks the current learner session before submitting a heartbeat and stops on sign-out or session replacement. Signed-in faculty can open course preparation without submitting a student heartbeat. [UAT revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/8816e9a41fa74ca024215c392ff184394f209296) · [Production revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/130f4f9c3397b27c66a953f7666012a01f303aa0)
+
 ## College journey release on UAT, 24 December 2026
 
 The [GitHub UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/b07bb488cb7a995ac3025489afaab7a85feac111) includes the student semester dashboard, the direct Robo Faculty classroom and the faculty-reviewed lecture library. Redeploying this commit produced the same web entry, `index-DABpX6Gk.js`. The pre-deployment database, functions and web snapshot is `~/banking-sb/snapshots/20261224T044638Z` on UAT.
