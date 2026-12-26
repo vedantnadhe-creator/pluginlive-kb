@@ -1,6 +1,6 @@
 # Aividya school core on UAT
 
-UAT runs `c6962f58` on `feat/indian-language-programmes` (8 December 2026, QA sheet rows 35–42). Earlier: `3f8905f7` (E2E pass 2), `3fb754ae`, `bec4b3e4`, `19c5e462`, `9a1395c0`.
+On UAT, **Exams & Marks** and the marking tasks on **My Day** match subject names using the same subject key. An assigned ISC teacher can open, save and reopen marks for Business Studies and Political Science when their teaching assignments store those names with underscores. The teacher’s school and grade assignments still govern access. [Application release `2534139c`, 26 December 2026](https://github.com/PluginLive-Technologies/eduspeak-india/commit/2534139c764d270d4b0b26d311f810e243ae6f41) · [UAT migration in DB-Scripts](https://github.com/PluginLive-Technologies/DB-Scripts/commit/da3888c539833beb0888b0ea7589db0256326f4e)
 
 The day-to-day running of a school. Every write is a SECURITY DEFINER function that checks the caller; the browser
 never writes these tables directly. Migrations: `20261118210000_school_setup_day_and_exams.sql`,

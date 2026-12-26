@@ -50,6 +50,14 @@ Live on UAT since 2026-11-15 (`feat/chat-simulations` f869e794; DB migration `20
 - The 10 server functions (admission-offer-generate, admission-screen, fee-reconcile, fee-reminders-send, razorpay-payment-link, transport-optimize, library-overdue-summary, payroll-run-generate, timetable-generate, principal-morning-brief) call `_shared/ops-auth.ts` `opsCaller`: signed-in staff/admin with a working school; data calls run as the caller (school rules apply). Before 2026-11-13 they had no caller check at all.
 - Public admissions (`/admissions/apply`, `/admissions/enquire`) require a school: `public_admission_schools()` lists active public schools; a school can share `/admissions/apply?school=<id>`. Enquiries/applications from before this have no school and are not visible.
 
+### Teacher registers and reports
+
+- **Substitutions** lists staff and recent cover for the working school. Suggestions exclude the absent teacher and colleagues who are marked absent, timetabled for that period, or already covering it.
+- **Period Attendance** reopens the marks saved for the selected date and period. The register uses the learner’s school and counts a late arrival as attended in its percentage.
+- **Predictive** shows dropout indicators for the teacher’s learners and the teacher’s own effectiveness record. Historical predictions without a school ID are matched through the learner or teacher.
+- **Item Analytics** calculates each question’s success rate from completed responses to the selected paper. Choosing the first answer counts correctly. A grade comparison requires at least five responses per grade and at least two qualifying grades.
+- **Live Classes** saves scheduled classes under the signed-in teacher and school. A teacher can reload the class list to see the title, scheduled time and room. [UAT application release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/2534139c764d270d4b0b26d311f810e243ae6f41)
+
 ## Admissions, receipts and transport release (2026-11-24)
 
 - A public application is now created as one database operation: `admission_create_online_application` writes the enquiry and application, stores optional family contact details, and links both records before returning. The public Edge Function invokes it with its service role; browser clients do not receive write access to either table.

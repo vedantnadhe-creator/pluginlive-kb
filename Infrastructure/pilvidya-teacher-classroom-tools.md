@@ -1,6 +1,6 @@
 # PilVidya (aividya) — Teacher classroom tools: Teach Mode, Portion Tracker, Worksheets
 
-Live on UAT `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
+First released on UAT in `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
 `teacher.worksheets` are on for every plan. Migration `20261117160000_teach_portion_worksheets.sql`.
 
 ## Try an AI activity and share it with colleagues
@@ -13,14 +13,18 @@ On UAT, open **Teacher → Simulations → New simulation**, choose the curricul
 
 UAT release `79476473` uses `sim_approved_lessons` to recheck the source during generation and `assign_reviewed_sim` to verify the published version when assigning.
 
-## Teach Mode (`/teacher/teach`, optional `?class=&topic=<curriculum_topic_id>`)
+## Board selection and school lessons
+
+The teacher’s school board is the initial selection in Create Test, Assessments, My Lessons, Curriculum Mapping, foreign-language authoring, Simulations, Classroom Delivery and AI Paper Builder. A manual board selection persists while the teaching context loads. ICSE and ISC use the same stored board key, `icse`. A teacher-created curriculum topic inherits its school, so a published school lesson is available in Portion Tracker and Teach Mode. [UAT release, 26 December 2026](https://github.com/PluginLive-Technologies/eduspeak-india/commit/2534139c764d270d4b0b26d311f810e243ae6f41)
+
+## Teach Mode (`/teacher/teach`, optional class, section and topic)
 - Pick class, subject, topic. Slides: title (topic, textbook ref, subtopics) → published `curriculum_content.lesson_markdown`
   split at `##` headings → video (first approved video) → up to 5 approved `question_bank` questions for the topic
   (Show answer + explanation) → blank whiteboard.
 - No published lesson: calls `topic-lesson` (same generator students use, ~15–40 s) and uses its reading
   (intro, sections, key points, summary) and, if the bank has no topic questions, its 5-question quiz. AI-written, not teacher-approved.
 - Pen overlay on every slide (4 colours, eraser, clear), resets per slide (not saved). Arrow keys / PageUp/Down, F = full screen.
-- "Mark as taught" upserts `topic_portion` (section '') with today's date.
+- The Teach shortcut carries the class, section and topic from Portion Tracker. **Mark as taught** saves today’s date against that section in `topic_portion`. An empty section records whole-class coverage.
 
 - **Live poll** (on the Teach Mode setup screen): question + 2–6 options for a whole class level or one section; students answer on their dashboard (`LivePollCard`, polls every 10 s); teacher tally refreshes every 3 s. Edge function `class-polls`, tables `class_polls` / `class_poll_responses` (service-role only). See `pilvidya-teacher-content-sharing-qr.md`.
 
