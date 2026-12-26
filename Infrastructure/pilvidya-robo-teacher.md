@@ -2,6 +2,16 @@
 
 Robo Vidya teaches curriculum topics and foreign-language themes in one-to-one spoken classes. Students can also practise conversations in 14 Indian languages and English. The school language programmes include the Maharashtra and Karnataka pilots. [UAT Robo Teacher](https://pilvidya.uat.pluginlive.com/student/robo-teacher?course=r3)
 
+## Follow up on a learning gap
+
+On UAT, **Teacher → Robo Classes → Results → Learning gaps** groups students who gave the same wrong quiz answer on the same topic, or showed the same misconception during a completed class. Open a group to see each learner’s actual answer and the question that prompted it. Quiz groups also show the expected answer. Teachers see students in their school and teaching scope who have active AI learning consent. Historical classes need recorded answers to appear. [Robo Classes on UAT](https://pilvidya.uat.pluginlive.com/teacher/robo-classes)
+
+Select one or more students, edit the five-minute practice, and set the practice deadline and improvement-check opening time. The question bank can suggest a reviewed question from the same topic. Teachers can edit it or write their own multiple-choice question and mark the correct answer. The server checks it against the selected learners’ recorded Robo questions and school assessment assignments.
+
+The student receives the task in Robo Teacher. The check opens in Assessments at or after the practice deadline and stays open for seven days. **Results → Improvement checks** shows each learner as Scheduled, Awaiting answer, Improved, Needs practice or Missed. Withdrawing practice removes its outstanding checks and preserves completed assessment records.
+
+UAT release `79476473` introduced `teacher_robo_gaps`, `teacher_robo_gap_answers`, `assign_robo_gap` and `teacher_robo_checks`. The practice and assessment share one request ID and commit together. A retry with the same request and content reuses the existing assignment.
+
 ## Indian language programmes on UAT
 
 Schools can approve language offerings, record teacher qualifications and enrol each learner in their selected pathway. The programme catalogue includes 22 scheduled Indian languages. It supports CBSE R3 by class and academic year, CISCE third- and second-language pathways, school-specific state syllabuses, IB MYP and Diploma placement, senior electives and classical study. A principal records the reference from their school’s OASIS declaration for CBSE R3. The school register retains learner choices and transfers and can be downloaded as CSV.

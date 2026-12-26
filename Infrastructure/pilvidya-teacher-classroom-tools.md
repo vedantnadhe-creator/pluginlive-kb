@@ -3,6 +3,16 @@
 Live on UAT `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
 `teacher.worksheets` are on for every plan. Migration `20261117160000_teach_portion_worksheets.sql`.
 
+## Try an AI activity and share it with colleagues
+
+On UAT, open **Teacher → Simulations → New simulation**, choose the curriculum topic and select an approved lesson. Published and approved teaching material and principal-approved lesson plans can supply the source. The draft records the lesson used. An approved plan with a learning objective supplies the initial goal. Teachers can edit the goal, when to offer hints and the marking rubric. [Teacher Simulations on UAT](https://pilvidya.uat.pluginlive.com/teacher/simulations)
+
+**Publish for colleagues** asks the author to complete the content-safety checklist. An activity based on a school-specific lesson can be shared only within that school. In **Assign**, the teacher or a colleague can inspect the published lesson, goal, hint rule and rubric, choose the learners, and select **Try as student**. **Return to assignment** keeps the roster and dates. A staff rehearsal has its own preview record and contributes no student score. If the published version changes before assignment, the teacher must reopen it to review the new version.
+
+**Simulations → Simulation Builder → Open a saved activity** resumes the teacher’s own draft or opens a copy of a certified activity available to the school. **Preview as Student** opens the player for decision trees, written responses, interviews and worksheets. Spreadsheet calculations in a draft use the authenticated `preview_worksheet` action of `sim-teacher`. The older generation, student spreadsheet and grading functions remain on UAT’s hold list. Teachers can create new AI activities through the approved-lesson flow.
+
+UAT release `79476473` uses `sim_approved_lessons` to recheck the source during generation and `assign_reviewed_sim` to verify the published version when assigning.
+
 ## Teach Mode (`/teacher/teach`, optional `?class=&topic=<curriculum_topic_id>`)
 - Pick class, subject, topic. Slides: title (topic, textbook ref, subtopics) → published `curriculum_content.lesson_markdown`
   split at `##` headings → video (first approved video) → up to 5 approved `question_bank` questions for the topic
