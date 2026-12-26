@@ -464,6 +464,8 @@ recommendations, progress or consent was changed. This checks discovery and embe
 
 ## Complete topic preparation and student downloads (UAT + PROD)
 
+On UAT, **V1.1.185** keeps quiz questions that pass the evidence and duplicate checks. If the lesson, syllabus topic and simulation pass but the quiz has fewer than three valid questions, the generator makes one request for just the missing questions. It uses the same source pages and teaching language and excludes the accepted stems and questions already used in the course. If the quiz still falls short, the faculty member sees how many passed and why the others failed. The lesson is saved for review and video discovery can start only after all three pass. [UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/3b71ee9513fb5b5d0cbe82c90186b5b1d7f9ee65)
+
 Live on UAT at `405d5a499` (2026-11-22; original feature `8b6b31e24`, source-rights fix `e71af26f3`, shared video formatter fix `6cb0ca2ca`).
 Included in PROD `v1.1.30`. Original UAT snapshots: `20261121T170108Z`, `20261121T171019Z`. Migrations
 `20261121190000_academic_learning_packages.sql` and `20261121193000_academic_source_permission_snapshots.sql`
