@@ -457,7 +457,8 @@ PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no S
   @pluginlive.com recipients); gateway `pl/tts-azure` (speech relay) + `pl/corp-sheet-form-map` (helm litellm rev 7). Gateway OOM
   restart 20:33:05–20:33:47Z caused by a spend-log query run inside the pod.
 - Talent profiles fully rebuilt 20:42–21:05 UTC (118,913, 0 failed; see `talent-search.md`).
-- **Pending decision:** answer-facts AI backfill (~9.3k).
+- Answer-facts backfill ran by itself (corporate-node `answers.facts` job, every 60 s) from 19:30Z: 9,363 answers tagged, 0 left,
+  70 fact lists, 671 answers with facts; AI cost ≈ $0.5 (gemini-3.1-flash-lite total $0.54 incl. ATS search). No open decisions.
 - Rollback: `v2_release.py rollback <svc>`; LMS `helm -n pl-api rollback lmsv2-node 3`, `-n pl-web rollback lmsv2-web 2`.
 
 ## DB admin password `plprodadmin` (2026-12-18)
