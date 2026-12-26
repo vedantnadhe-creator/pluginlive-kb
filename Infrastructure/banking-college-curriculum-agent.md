@@ -11,6 +11,21 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Student topic activities for Finance and Mechanical Engineering on UAT, 26 December 2026
+
+UAT [V1.1.192](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/bc68320d135f6454de1ba2a0b9bbb3165a44d8e8) includes [student topic practice](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/94fb71e640fc5a615993974adee6f25ab25103a3). The six faculty-selectable activities cover present value, project net present value, the cash conversion cycle, the first law for a closed system, constant-pressure boundary work and steady heat conduction through a wall.
+
+- Faculty open **My Courses → Content → Topic materials**, choose a syllabus topic and select **Set up topic practice**. They can pair a numerical activity with a reviewed institutional lecture and an optional second perspective, set a viewing question and adapt a case they own or have permission to use. A different HOD or academic admin approves the activity for that offering.
+- An enrolled student opens **Today** or **My Progress → My semester progress → Topic activities**, or opens the topic in **Academic Curriculum**. The activity offers a timecoded lecture when configured, a short written explanation, a prediction and an experiment. The editable Excel worksheet can be downloaded, edited and reimported for the same activity.
+- The student inspects a case exhibit, submits a decision, reads the debrief and completes a follow-up. The four-slide PowerPoint includes the debrief after submission. A different question opens after 168 hours. Staff review results for their section. Students can resume a version already started after staff publish a replacement.
+- The case slides and numerical exercises are original or faculty-authorised. Links point to institutional sources. The six templates are available to faculty. An activity appears for a real class after its section approves it.
+
+The signed-in desktop MBA Finance and mobile B.E. Mechanical Engineering pilots completed all six activities on the public UAT release. Both students signed in through the candidate form and signed out. All 18 enabled menu destinations opened in each programme. One additional menu was locked by the fixture plan. Checks covered timecoded primary and alternate lectures, worksheet import, the case deck before and after a decision, resuming saved work, a new activity version and a different learner entering the replacement. The one-week test advanced only the temporary learner records by 169 hours. Both faculty views showed the resulting student evidence. Third-party streaming quality was outside the browser checks.
+
+A mobile interruption during the initial dashboard download could previously leave the page blank. V1.1.192 retries a failed startup once and offers a manual reload if the interruption persists. A signed-in UAT browser recovered the same saved activity in both cases. The app passed 318 automated checks and the database transaction suite. UAT served `index-BVYnsN2I.js` from deployment snapshot `20261226T195800Z`.
+
+The [database migration and release record](https://github.com/PluginLive-Technologies/DB-Scripts/blob/bc639950269fa76112678de94473b9339be300e6/Banking%20LMS%20College%20Mode/20261226T192024Z__college_topic_practice.sql) covers DEV and UAT. The UAT post-deployment grants hook preserves direct table restrictions after general grants. The two temporary institutes, their nine accounts and the practice records were removed after verification. The repository-wide TypeScript check reports the same 39 diagnostics as the previous release. Production promotion is pending.
+
 ## Faculty lecture previews and upload retries, 26 December 2026
 
 **Programme Curriculum → Preview student view** opens an approved lecture with the same institution, start time and end time as the enrolled student sees. A stored segment of 04:00–12:00 gives both players a start of 240 and an end of 720 seconds.
