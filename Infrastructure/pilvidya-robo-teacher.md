@@ -117,8 +117,16 @@ The original Gujarati and Marathi pilot checks completed all six activities and 
    - The LLM writes a summary, next steps and encouragement in the class language.
    - Writes `student_curriculum_progress` (`completed` at ≥ 60%, otherwise `needs_revision`; `metadata.source = robo_teacher`), so dashboards and Student 360 see it, and credits lesson XP via `daily_quests`.
 
+### Show my working
+
+During an active class before the assessment, students can open **Show my working**, take or choose a photo, draw on a blank board, or mark the latest class diagram or lesson image. They can circle a step, add a question and select **Get a hint**. Robo describes the visible work, gives one next step in the lesson language and points to the relevant area when it can locate it. The class transcript keeps the question, hint and optional pointer. Photos and drawings are used for the current board and are omitted from the class record. [Robo Teacher on UAT](https://pilvidya.uat.pluginlive.com/student/robo-teacher)
+
+The `working_hint` action requires the student's own session, school entitlement and current AI learning consent. It sends a JPEG of the visible board to `pl/robo-teacher`. The service-only database function `robo_save_working_hint` checks consent and lesson state again before saving. A request ID prevents a retry from adding a second exchange. A hint leaves the lesson stage, scored turns and mastery untouched. [Database migration](https://github.com/PluginLive-Technologies/DB-Scripts/commit/36536a92ac3bf5d5a8647d881c6898be231ac71b)
+
+UAT build `7a79e86b` was verified on 26 December 2026. In mobile Chromium, a demo student circled `2/5` in a photo of a handwritten fraction sum. Robo read the step and prompted the student to find a common denominator. The student could mark and undo part of a class diagram and reopen the saved hint. A repeated submission produced one exchange. A separate water-cycle image check returned a relevant hint through the configured fallback model. [Application release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/7a79e86b5324aecabc15be8514fb7cd60f5f03d9)
+
 ## Server
-- **Edge function `robo-teacher`:** actions `start`, `turn`, `prepare_quiz`, `quiz_submit`, `get`, `history`, `end`.
+- **Edge function `robo-teacher`:** actions `start`, `turn`, `working_hint`, `prepare_quiz`, `quiz_submit`, `get`, `history`, `end`.
   - Every call needs the student's session (`student_profile_id` + `session_token`).
   - The topic must belong to the student's board, class and school.
   - Foreign-language themes come from a fixed catalogue.
