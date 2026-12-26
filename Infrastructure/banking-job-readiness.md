@@ -13,6 +13,19 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Subscriptions by billing organisation (V1.1.187, 26 December 2026)
+
+Platform admins can filter all nine subscription views by College / Institute or Corporate. Effective access and candidate tier management use each learner’s assigned billing organisation. College of study remains available as a separate roster filter. [Subscriptions workspace guide](banking-org-type-access-plans.md#platform-admin-subscriptions-workspace-v11187)
+
+| Environment | Release | Public entry | Recovery snapshot |
+|---|---|---|---|
+| UAT | [`4cf268899`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/4cf26889981b86362aae1200369b5406f5a1dedf) | `index-BmO7TE3E.js` | `~/banking-sb/snapshots/20261226T052719Z` |
+| Production | [`v1.1.187`](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.187) · `eb9b2c151` | `index-07htBDVE.js` | `/data/backups/prod-v1187-20261226T053133Z` |
+
+Each environment built its own bundle. The release installs the reporting and administration functions in `20261226045922_subscription_billing_scope.sql`. The production snapshot includes a database dump and `restore-functions.sql`. A rolled-back rehearsal checked that restoring the previous function definitions also restored their original grants. The existing production payment configuration was used for the production release.
+
+A signed-in platform QA admin opened every tab for every filter at 390 and 1,440 pixels, including refresh and sponsor selection. All 54 combinations passed on each environment. Production showed 4,720 TNS India Foundation candidates across 95 colleges of study. All 4,720 appeared under their corporate sponsor and zero appeared in the college billing roster for that sponsor. The effective access report showed seven confirmed college customers and nine confirmed corporate customers. Ten other college directory records and four corporate records were flagged for review.
+
 ## Faculty simulation source mapping (V1.1.186, 26 December 2026)
 
 UAT serves `8816e9a41` with entry `index-DqjnaWh8.js`. Production serves `130f4f9c3` with entry `index-BLITwsOE.js` from the dedicated LMS v1 VM. Each bundle was built in its own environment. The public faculty routes, served application assets and six mounted Edge Function files were verified on both hosts. The UAT snapshot is `20261226T042459Z`. The production snapshot is `/data/backups/prod-v1186-20261226T042948Z`. This promotion required no database migration. [UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/8816e9a41fa74ca024215c392ff184394f209296) · [Production tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/releases/tag/v1.1.186)

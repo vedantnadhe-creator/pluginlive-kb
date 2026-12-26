@@ -7,6 +7,26 @@ the aividya lesson flow and other UAT-only commits are not in it), live 2026-11-
 Migration: `supabase/migrations/20261125130000_org_type_menu_access_and_plans.sql`
 (DB-Scripts: `Banking LMS Institute Plans/20261125T124134Z__org_type_menu_access_and_plans.sql`, applied DEV/UAT/PROD).
 
+## Platform admin subscriptions workspace (V1.1.187)
+
+The platform admin opens **Billing & Plans → Subscriptions**. One **Organisation type** filter applies across the nine tabs. The options are **All organisations**, **College / Institute** and **Corporate**. A copied URL, a reload and browser history preserve the selection through `billingScope` and `billingTab`. On phones, **Subscription section** selects the same nine views.
+
+| Tab | What an administrator can check or change |
+|---|---|
+| Plan catalogue | Edit plans offered to the selected audience. Shared plans appear for both audiences. |
+| Effective access by organisation | See the plan, effective tier, learner counts and enabled menus for each confirmed customer. |
+| Dashboard | See candidate totals, tier distribution and assignments that need review. |
+| Plan access summary by audience | Compare candidate, trainer, faculty and organisation-admin menu access by tier. |
+| Subscription plans | Review plans and prices available to the selected audience. |
+| Institute and corporate plan approvals | Review the relevant organisation’s application and activate its subscription. Pending applications remain visible. |
+| College renewals and academic coverage | Review college contract renewals and coverage requests. The Corporate view links to corporate plan approvals. |
+| Menu access controls | Manage the rules for the selected organisation type. |
+| Candidate tier management | Filter by billing organisation and college of study, page through candidates, and update a selection or all matching candidates. |
+
+For billing, the student’s assigned organisation takes precedence. The profile organisation provides a fallback when the student has no assignment. **College of study** is a separate academic affiliation. A directory entry qualifies as a billing customer when onboarding is active and records both completion and a designated contact, or when a subscription shows a current or historical contract. The All organisations view identifies unassigned candidates and organisations needing review. Onboarding a college requires independent customer evidence. Importing students’ college names does not onboard their colleges.
+
+For example, an administrator can choose **Corporate → Candidate tier management → Billing organisation → TNS India Foundation**, then select a college of study to narrow the roster. College billing totals include students whose billing organisation is a confirmed college customer.
+
 ## College plans and Robo Faculty coverage (v1.1.179, 25 December 2026)
 
 College administrators open **Plan & seats** in the Institute Admin journey to see their contract dates, student and faculty seat usage, and eligible plans. They can request a renewal after expiry. A platform administrator reviews the request and records the verified payment reference. Approval extends the existing contract and retains its coverage links.
@@ -78,7 +98,7 @@ Menus and plans can now differ by that type, and the decision is made on the ser
 | Server check | `public.has_menu_access(user, menu_key)` (service_role only). Never restricted: admin, super admin, taxonomy editor, and trainer / teacher / institute users **who are not also learners**. A trainer who is also a student/candidate follows their plan. Then the learner's menu list (`candidate_menu_permissions`), then the tier rule. Sections of a module (`module_tutor`, `module_quiz`, …) are plan rules only. Used by `ai-coach`, `ai-personal-coach` (menu `ai-coach`), `ai-practice-interview` (menu `practice-interview`) and API labs. The tutor inside a module sends `surface: "module_tutor"` with its assigned module, selected topic, catalogue and step, and is checked as `module_tutor`. The server resolves only that learner-visible, published topic before allowing an answer. Read-aloud through `ai-coach` is not checked. |
 | New learners' menu list | `seed_role_menu_permission_defaults` writes it. It now includes `simulations`, `robo_assistant`, `live_sessions`, `learning-swot`, `metabase` (it lacked them until 2026-12-11; existing lists were completed). Students enrolled in a college class have their own shorter menu (`COLLEGE_MENU_KEYS`), which does not show SWOT or BI Dashboard. **When adding a learner menu, add its key to this function too**, or every new learner will miss it. |
 | Enforcement | **On for UAT and PROD since 2026-12-11** (`PLAN_ACCESS_ENFORCE=true` in `functions-secrets.env`): a denial returns 403 and is logged as `plan_access_denied`. Not set on DEV (log only). To switch off: remove the line and recreate the functions container. A failing check never blocks (logged as `plan_access_check_failed`). |
-| Admin UI | Plan Menu Access has "Applies to" All / College / Corporate with an override badge and Reset. Plan catalogue: offered to, access tier, active, add plan. "Effective access by organisation" report (`effective_access_report()`). Institute plan pickers list only plans for that organisation's type; individual payments list all plans. |
+| Admin UI | Subscriptions uses one organisation filter for the nine views above. Effective access calls `billing_effective_access(scope)`. The legacy `effective_access_report()` returns the all-organisations report. Institute plan pickers offer plans for their organisation type. |
 
 ## UAT release check (2026-11-25)
 
