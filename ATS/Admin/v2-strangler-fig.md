@@ -17,13 +17,17 @@ vedantnadhe-creator) nor the MCP GitHub identity can `POST /orgs/.../repos` — 
 
 ## Status
 
-**The sidebar remains on v1.** `ADMIN_V2_MODULES` is empty on DEV and UAT. The legacy `/assessment` page redirects its Create Assessments action into v2; exiting creation returns to the original dashboard.
+**Sign-in lands on v2** wherever `ADMIN_V2_MODULES` is non-empty (all envs `'analytics'` since 2026-12-26); v1 screens open framed inside v2 without v1 chrome. The legacy `/assessment` page redirects its Create Assessments action into v2; exiting creation returns to the original dashboard.
 
 | Env | v2 app running | nginx `location /v2` | `ADMIN_V2_MODULES` |
 |---|---|---|---|
-| DEV | systemd :3013 | yes | `''` |
-| UAT | systemd :3013 | yes | `''` |
-| PROD | Outside this rollout | Verify separately | Verify separately |
+| DEV | systemd :3013 | yes | `'analytics'` |
+| UAT | systemd :3013 | yes | `'analytics'` (`.env.uat`) |
+| PROD | k8s `pl-web/admin-react-v2` | ingress `admin-react-v2-0-live` path `/v2` | `'analytics'` (Vault `pl-v2-build-env-admin-react` v3, 2026-12-26) |
+
+The switch is baked into the v1 bundle at build time. On PROD a Vault change needs a **new image tag**: `v2-release.sh` skips the
+build when `<ref>-<sha>` is already in OCIR and pods use `IfNotPresent`, so deploy from another ref at the same commit (12-26 used
+`release-v2.46`) or a new commit. Check: `checks/admin-v2-prod/landing.mjs` in `~/jev-qa`.
 
 ## Manage Assessments list + detail — real admin-node data (DEV + UAT 2026-10-14, PROD pending)
 

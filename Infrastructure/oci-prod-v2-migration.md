@@ -459,6 +459,9 @@ PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no S
 - Talent profiles fully rebuilt 20:42–21:05 UTC (118,913, 0 failed; see `talent-search.md`).
 - Answer-facts backfill ran by itself (corporate-node `answers.facts` job, every 60 s) from 19:30Z: 9,363 answers tagged, 0 left,
   70 fact lists, 671 answers with facts; AI cost ≈ $0.5 (gemini-3.1-flash-lite total $0.54 incl. ATS search). No open decisions.
+- **12-26 18:37Z:** admin sign-in now lands on admin v2 (`/v2/talent-search`): Vault `pl-v2-build-env-admin-react` v3
+  `ADMIN_V2_MODULES=analytics`, admin-react rebuilt as `release-v2.46-e0a17c90` (helm rev 8; same code). First redeploy from
+  `v2-release` did nothing (image tag already in OCIR → no rebuild, no pod change). Rollback: `v2_release.py rollback admin-react 6`.
 - Rollback: `v2_release.py rollback <svc>`; LMS `helm -n pl-api rollback lmsv2-node 3`, `-n pl-web rollback lmsv2-web 2`.
 
 ## DB admin password `plprodadmin` (2026-12-18)
