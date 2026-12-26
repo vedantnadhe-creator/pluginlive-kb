@@ -13,11 +13,13 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
-## College semester study, feedback and offline practice (V1.1.190, UAT, 26 December 2026)
+## College semester study and reassessment on UAT (26 December 2026)
 
-UAT serves `6dd8b2fab` with entry `index-DTIdqDXe.js`. A B.Tech Mechanical Engineering learner completed an assignment and reopened feedback after faculty closed it, opened the lesson and simulation linked to a missed outcome, and received a server score after practising offline. The download includes the approved reading and faculty PDF. Offline quiz choices survive an immediate reload on mobile Chromium and WebKit.
+The P0/P1 release introduced the four-week teaching plan, dated feedback and outcome-specific revision, downloadable approved units and server-scored practice after reconnect. Both response-recovery fixes reached UAT at `eff34b55c`. The subsequent V1.1.192 integration (`bc68320d1`) includes those fixes and serves `index-BVYnsN2I.js`. Mobile Chromium and WebKit keep offline quiz choices across an immediate reload. When a learner loses a response, the text simulation can recover its saved reply and score. The assignment form can verify the receipt for the exact submission through the learner's normal access.
 
-The production candidate is `b4b09d592`, prepared from production baseline `5348ce16e`. Production activation requires the college semester readiness, scheduled tests, course files, outcome mapping, section learning, section live classes and college study journey migrations, in timestamp order. Production remains on V1.1.189 pending operator application.
+The signed-in B.Tech Mechanical Engineering browser check covered assignment submission and faculty feedback, exact-outcome revision, a scored simulation, offline PDF access and a single practice score after reconnect. Dropping the responses after the server stored the assignment, simulation reply and simulation grade still returned the saved work. The UAT checks matched 15 public routes and assets. The integrated regression suite passed 401 tests and the separate startup suite passed all three.
+
+The dedicated V1.1.190 production candidate is `e6a5342a1`, staged at `/opt/banking/staged-v1190-e6a5342a1` on the LMS v1 VM. It builds on the production release `5348ce16e`. Production still serves V1.1.189. The release owner can run `./apply-schema.sh` in the staging directory to back up the database, apply seven ordered migrations and check the role permissions, followed by `./activate-prod.sh` to publish. The required migrations cover semester readiness, scheduled tests, course files, outcome mapping, section learning, live classes and the student study journey.
 
 ## College student quiz access and grading recovery (V1.1.189, 26 December 2026)
 

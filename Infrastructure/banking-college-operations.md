@@ -7,11 +7,11 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
-## College semester work and offline recovery on UAT (V1.1.190, 26 December 2026)
+## College semester work and offline recovery on UAT (26 December 2026)
 
 In **Today → Work due**, a learner can open the assigned brief, resume a draft in the same tab and submit it. Reviewed work remains accessible under **Recent faculty feedback** after the assignment closes. **My Progress → Practice by course outcome** links a missed outcome to its published lesson, mapped simulation and retry. The learner sees dated practice attempts alongside the formal mark. In **Academic Curriculum**, **Download this unit** saves reviewed materials and practice for the signed-in learner. Pending offline work receives its score when the learner reconnects.
 
-The UAT deployment snapshot is `20261226T193013Z`. The UAT post-deployment grants file `~/banking-sb/sql/05_sensitive_columns.sql` reapplies the migration’s table restriction on `public.college_study_events` after general grants. Student reads and writes go through the authenticated, scoped college functions. UAT returned the expected contents for the student routes, offline reader, service worker and public assets.
+UAT snapshot `20261226T195624Z` covers the recovery fixes at `eff34b55c`. The subsequent V1.1.192 deployment (`bc68320d1`, snapshot `20261226T195800Z`) includes them. A dropped simulation response can be recovered from the learner’s own saved transcript and debrief. Submission receipts let the editor confirm an assignment after a dropped response without submitting it twice. The UAT post-deployment grants file `~/banking-sb/sql/05_sensitive_columns.sql` reapplies the migration’s table restriction on `public.college_study_events` after general grants. Student reads and writes go through the authenticated, scoped college functions. UAT returned the expected contents for the student routes, offline reader, service worker and public assets.
 
 ## Semester quiz practice and assessment results for college students (V1.1.189, 26 December 2026)
 
