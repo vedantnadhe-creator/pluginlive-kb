@@ -86,6 +86,13 @@ The one exception is **going back to a version**, see below.
 4. A search makes one AI call to read the sentence into JSON (about $0.0016). Everything else is
    bound SQL composed from `talent.attribute_def`. The AI never writes SQL or sees student data.
    States are match, unknown and no. One person on several rows is listed once (`person_key`).
+5. The admin v2 Talent search header shows the real pool (since 2026-12-26; before it was a fixed mock
+   1,84,326 and a browser "now"): FDN `GET /api/talent/stats` (X-API-Key, X-Viewer-Id) → admin-node
+   `GET /meta-dashboard/talent-stats` (admin JWT only) → BFF `GET /api/analytics/talent-stats`. Count = people
+   search can return (one per person, deleted out, **test students only for testers**, so a tester admin sees
+   more: UAT 48,092 vs 20,362). "Updated" = newest `student_profile.updated_at`. Cached 60 s per viewer per FDN worker.
+   Live DEV + UAT 12-26 (FDN DEV a131e15 / UAT c15b0cc, admin-node 4a78c69 / 87fc303, admin-react-v2 76acd63 /
+   0fd94e7); **PROD pending**.
 
 ## Jobs, roles and skills
 
@@ -162,6 +169,10 @@ Then: `talent_seed` **before** starting the worker (otherwise its first events f
 (`talent_export` adds new ones), so a new environment does not pay for them again.
 
 ## Gotchas
+
+- admin v2 BFF calls to admin-node retry once on `EAI_AGAIN` / `ENOTFOUND` / `ECONNREFUSED`
+  (`src/lib/api/retryOnNoConnection.ts`): on PROD 12-26 a pod just scaled up by KEDA failed one search with
+  `getaddrinfo EAI_AGAIN admin-node.pl-api.svc.cluster.local`. Not retried: resets/timeouts (a write may have run).
 
 - `snapshot.debian.org` outages fail student-node builds in the apt layer. If only app files changed,
   build a small image `FROM student-node:api` with those files.
