@@ -13,6 +13,12 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College semester study, feedback and offline practice (V1.1.190, UAT, 26 December 2026)
+
+UAT serves `6dd8b2fab` with entry `index-DTIdqDXe.js`. A B.Tech Mechanical Engineering learner completed an assignment and reopened feedback after faculty closed it, opened the lesson and simulation linked to a missed outcome, and received a server score after practising offline. The download includes the approved reading and faculty PDF. Offline quiz choices survive an immediate reload on mobile Chromium and WebKit.
+
+The production candidate is `b4b09d592`, prepared from production baseline `5348ce16e`. Production activation requires the college semester readiness, scheduled tests, course files, outcome mapping, section learning, section live classes and college study journey migrations, in timestamp order. Production remains on V1.1.189 pending operator application.
+
 ## College student quiz access and grading recovery (V1.1.189, 26 December 2026)
 
 College students can open semester quizzes alongside their assigned modules and recover an interrupted multiple-choice assessment from their saved answers. AI Coach retains a question when a request limit is reached. [College student workflow](banking-college-operations.md#semester-quiz-practice-and-assessment-results-for-college-students-v11189-26-december-2026)
