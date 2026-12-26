@@ -13,6 +13,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College student quiz access and grading recovery (V1.1.189, 26 December 2026)
+
+College students can open semester quizzes alongside their assigned modules and recover an interrupted multiple-choice assessment from their saved answers. AI Coach retains a question when a request limit is reached. [College student workflow](banking-college-operations.md#semester-quiz-practice-and-assessment-results-for-college-students-v11189-26-december-2026)
+
+| Environment | GitHub revision | Public entry | Recovery snapshot |
+|---|---|---|---|
+| UAT | [6a2fb0077](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/6a2fb007775686db502d03363822af744a07a507) | `index-BJygHrOb.js` | `~/banking-sb/snapshots/20261226T082302Z` |
+| Production | [v1.1.189](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.189) · [5348ce16e](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/5348ce16e55278602c449af3c64a46caefabd550) | `index-DdcmOjWM.js` | `/data/backups/prod-v1189-20261226T083543Z` |
+
+Each environment built its own frontend and loaded the updated grading and assessment-report functions. This release requires no schema migration. The UAT revision passed 183 targeted tests. The production revision passed 177. Signed-in checks on both live sites recovered a 3/5 assessment score, displayed 60% against a 70% pass mark and verified the final report. The temporary assessment records and test accounts were removed.
+
 ## College faculty curriculum fixes (V1.1.188, 26 December 2026)
 
 | Environment | Published revision | Public entry at deployment | Rollback snapshot |

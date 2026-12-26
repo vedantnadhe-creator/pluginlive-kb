@@ -7,6 +7,16 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## Semester quiz practice and assessment results for college students (V1.1.189, 26 December 2026)
+
+In **Quiz Practice**, a college student who has a trainer-assigned module can also open **Practise your semester subjects**. Each subject links to its topic quizzes. Subjects with a question bank also offer a practice paper.
+
+After a student submits an assessment, **Submitted · Grading pending** shows their saved answers. If automatic grading was interrupted on an untouched multiple-choice submission, the student can select **Retry automatic grading**. The grader reads the stored answers and leaves completed grades and trainer-reviewed work intact. Once grading finishes, the student sees the result against the assessment’s configured pass mark. For written or other manually reviewed work, **Refresh grading status** checks for the reviewer’s result.
+
+If AI Coach reports a request limit, the learner’s question stays in the input for another attempt. A session rejection triggers one retry after authentication refresh. A completed reply appears in conversation history.
+
+A signed-in B.Tech Mechanical Engineering test student opened the assigned module and semester quizzes at 390 and 1,440 pixels on UAT. A normal assessment scored 5/5. An interrupted one recovered to 3/5 against a 70% pass mark. A private production test also verified the saved answers, recovered grade, repeated grading request and final report.
+
 ## College Candidate submissions, dates and transcript sharing (24 December 2026)
 
 The five College Candidate fixes reached UAT in V1.1.175 and production in V1.1.175. The subsequent Corporate Trainer V1.1.176 UAT build contains the same College changes. The production release was built from the V1.1.174 production branch. [College UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/e712eac8b33ec4030b1bf198ca044f299210ef66) · [Production tag](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.175) · [Subsequent UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/be617132fb5f4ee8514cf2cc3740419e673c7284)
