@@ -1,5 +1,17 @@
 # Banking LMS — College curriculum agent
 
+## Faculty bulk curriculum and lecture preparation, V1.1.196
+
+In **Faculty Portal → My Courses → Bulk academic curriculum and YouTube videos**, choose the degree and department. Faculty see their assigned subjects. Department heads can also review the other subjects in their department. Bulk preparation reuses existing topic drafts, including titles that differ only by final punctuation. After an interrupted request, it checks whether the lesson or video decision was saved before asking for a retry. A subject needing a source or a retry has its own result.
+
+Faculty can enter a start and end time when submitting a lecture segment for review. A student can open additional approved videos under **More lesson videos**. The existing maker, checker and source-evidence checks still govern publication.
+
+UAT serves `01bdf14d5` with entry `index-D-sNY9mR.js`. In a temporary MBA Finance programme, faculty uploaded a syllabus and two textbooks. A separate HOD published two three-credit subjects. Bulk discovery returned one Harvard Business Review lecture for Industry Analysis and four IIT Roorkee lectures for Business Statistics. A second run reused the same results. The UAT backup is `20261227T131401Z`. [UAT release](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/01bdf14d50a4722467221468e9f8983174344351)
+
+The same UAT run produced one lesson per subject with three evidence-checked questions each. An enrolled student could open both approved lessons and all eight video embeds. The reviewed Harvard Business Review and IIT Roorkee segments both opened at 02:00 and ended at 06:00 in the embedded player and the external link. The test removed its temporary college, accounts, uploaded files and generated lessons.
+
+The production candidate builds on V1.1.195, requires no database migration and passed 257 automated checks. At the time of UAT verification the dedicated production host still served V1.1.195. [Production candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/572883d1cc633cae647f8bea24312ffacf419aa8)
+
 ## Faculty textbook lessons, V1.1.195
 
 In **Faculty Portal → My Courses → Content → Lessons from textbook**, faculty can search by book title or subject and choose a matching, readable college copy. The selection carries through to lesson generation. A catalogue listing can supply a book reference. The generator needs readable pages from a permitted edition before it can create a draft. Faculty can specify the pages or let the generator locate them.
