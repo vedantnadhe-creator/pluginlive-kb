@@ -1,5 +1,13 @@
 # Banking LMS — College curriculum agent
 
+## Faculty textbook lessons, V1.1.195
+
+In **Faculty Portal → My Courses → Content → Lessons from textbook**, faculty can search by book title or subject and choose a matching, readable college copy. The selection carries through to lesson generation. A catalogue listing can supply a book reference. The generator needs readable pages from a permitted edition before it can create a draft. Faculty can specify the pages or let the generator locate them.
+
+The curriculum agent uses the shared AI gateway. Invalid replies use a bounded retry, and a short quiz can be repaired while retaining questions that passed the evidence checks. Each saved draft includes the source book, lesson citations, three questions and a simulation for independent review. A missing or unsuitable source returns a correction to the faculty member.
+
+UAT is on commit `35a2c9406`, served by `index-Bn6ff2-y.js`. The UAT snapshot is `20261227T091227Z`. A faculty test selected *OpenIntro Statistics* in the course and generated a draft on a temporary course with no offerings. Automatic page selection cited pages 18 and 32. A repeat request reused the draft. The test removed its course and generated records. A separate gateway check exercised the primary provider and a forced primary timeout with the backup provider. Both produced a cited draft. [UAT faculty courses](https://banking.uat.pluginlive.com/journey/trainer?tab=my-courses)
+
 LMS v1 learners can restart narration after interrupting playback in Read or Board. This narration fix shipped on UAT at `b96dff7e5` and on PROD at `4e3e3966b`. The subject-first curriculum originally shipped on UAT in `a6711bd2e` and on PROD in v1.1.80. [LMS v1 curriculum](https://lms.pluginlive.com/academic-curriculum) · [GitHub tag v1.1.81](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.81)
 
 SRM Python's 49 approved topic packages and their files are published in both environments.
