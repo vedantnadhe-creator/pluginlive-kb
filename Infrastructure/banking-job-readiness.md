@@ -13,6 +13,12 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College topic activities production release on 27 December 2026
+
+The dedicated LMS v1 VM activated V1.1.192 at 06:24 UTC. The production release branch and tag point to `9d70beca95e660792301cd2fc0d75f92099713d6`. The build includes the latest V1.1.190 student navigation fixes. The public entry is `index-BjMZQXGT.js`. The database has the six topic templates and the grant restrictions for the three new tables. [Release source](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.192) · [Student and faculty verification](banking-college-curriculum-agent.md#student-topic-activities-in-production-27-december-2026)
+
+The restore-tested pre-release backup is `/data/backups/prod-before-v1192-20261227T061120Z/`. Its private OCI copy is `pl-prod-lms-backups/deploy/prod-before-v1192-20261227T061120Z.tgz`, SHA-256 `101c330955bc33788e978905e6ed180d4ee86531fb356fe5f0b6f3c1c4e40a39`. Restore instructions and verification of 430 LMS tables and 176 Metabase tables are inside the archive. The release took a second database backup at `/data/backups/college-topic-before-schema-20261227T062244Z`. The application rollback snapshot is `/data/backups/prod-v1192-20261227T062312Z`. The active release controls are in `/opt/banking/staged-v1192-9d70beca9`. From that directory, `python3 publish.py verify` checks the live release and `python3 publish.py rollback` restores the preceding application while V1.1.192 is active.
+
 ## College Student production release on 27 December 2026
 
 The dedicated LMS v1 VM activated V1.1.190 from `/opt/banking/staged-v1190-e6a5342a1`. Its `./apply-schema.sh` applied seven migrations in one transaction for semester readiness, scheduled tests, course files, outcome mapping, section learning, live classes and the student study journey. The PostgreSQL checks confirmed all seven sets of functions, authenticated-only study access and row-level security. The recovery copy taken before the migrations is `/data/backups/college-study-before-schema-20261227T053922Z/banking_prod.dump`. [Database migration record](https://github.com/PluginLive-Technologies/DB-Scripts/commit/56f4176acb4aff5fe355fdc223abc15f2faddd81)
