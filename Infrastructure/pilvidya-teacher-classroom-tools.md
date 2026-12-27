@@ -3,6 +3,14 @@
 First released on UAT in `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
 `teacher.worksheets` are on for every plan. Migration `20261117160000_teach_portion_worksheets.sql`.
 
+## Teacher-generated lesson videos
+
+Teachers open **My Lessons → AI videos**, choose their lesson, optionally describe the scene and select **Generate video**. The clip is eight seconds. The video uses the board, class, subject and topic of the selected source lesson. [Teacher AI videos on UAT](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=videos)
+
+From UAT release `c6ae2c0c`, the form checks whether rendering is available. A platform administrator can configure the **Lovable Secret Key** under **Admin → Provider API Keys**. The renderer reads that platform setting and supports the existing runtime key. With the key missing, the teacher sees the setup message before submitting. **Check again** refreshes the setting and keeps the selected lesson and scene direction. **Open visual lessons** opens the narrated diagram lessons. During UAT verification the Lovable video key was absent and the teacher made no billable submission.
+
+The render job tracks queue progress. Its lesson video starts as a private draft, changes to rendering, then becomes ready for review after the MP4 is saved. Returning to AI videos reconnects the teacher to the pending request. Retrying a lost response with the same request key reuses the job. Reviewers preview via a signed, browser-accessible link at **Admin → Video Approval**. Students can play the clip after approval for the matching school, board and class.
+
 ## Visual lessons for ICSE Class 10 Science
 
 Teachers open **Plan & teach → My Lessons → Visual lessons**. The direct UAT entry is [Lesson Content](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=visual). The editor opens on ICSE, Class 10 and the Science subject group. The original starter lessons cover refraction in Physics, litmus in Chemistry and transpiration in Biology. Teachers can also select approved published school material with a board, class and subject.
