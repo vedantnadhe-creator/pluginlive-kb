@@ -13,6 +13,17 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Visual Learning on UAT, 27 December 2026
+
+Visual Learning V1.1.198 is live on UAT at Git revision `eef3780b0`. College Academic Curriculum and corporate Modules each open a reviewed guide for the selected topic. Reloading the corporate reader restores its topic and step. Opening a guide or checking its availability retries transient connection failures. [Learner access and admin setup](banking-org-type-access-plans.md#visual-learning-for-college-students-and-corporate-candidates) · [UAT revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/eef3780b0dc4b277b51982b256a772b4fc21d044)
+
+Both UAT browser tests signed in, opened an assigned lesson, requested a sponsored seat, answered a walkthrough exercise, resumed the saved scene, received a cited answer and signed out. The college student submitted the semester quiz and the corporate candidate recovered from a dropped status request. Playback controls used a test player. Individual payment fulfilment was exercised with database transactions. The release passed 123 automated checks on the UAT branch. The UAT public entry was `index-D6DAZDK9.js`. All 32 checked routes and assets and all seven changed Edge files matched the build. The UAT rollback snapshot is `~/banking-sb/snapshots/20261227T161712Z`. Both temporary organisations, four accounts and their course data were removed.
+
+The PROD candidate passed 79 branch-specific automated checks. The production VM built the release in `/opt/banking/staged-visual-v1198-7da0b8642`. Production remained on V1.1.197 at verification. The database operator must apply the two scripts below in order. Both were rehearsed on an isolated copy of the PROD schema. After applying them, the LMS release operator can run `bash /opt/banking/staged-visual-v1198-7da0b8642/activate-prod.sh` on the LMS v1 production VM. It verifies the schema and active version, takes a recovery snapshot, publishes the staged frontend and functions, and checks the served routes and assets. Repeat the signed-in learner checks after activation. [PROD candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/7da0b8642bc3753d6bb19cca8b69dd0138dc7feb)
+
+1. [Payment gateways](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20Payments/20261208T032401Z__payment_gateways.sql)
+2. [Visual Learning](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20Institute%20Plans/20261227T144821Z__visual_learning.sql)
+
 ## College topic activities production release on 27 December 2026
 
 The dedicated LMS v1 VM activated V1.1.192 at 06:24 UTC. The production release branch and tag point to `9d70beca95e660792301cd2fc0d75f92099713d6`. The build includes the latest V1.1.190 student navigation fixes. The public entry is `index-BjMZQXGT.js`. The database has the six topic templates and the grant restrictions for the three new tables. [Release source](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.192) · [Student and faculty verification](banking-college-curriculum-agent.md#student-topic-activities-in-production-27-december-2026)

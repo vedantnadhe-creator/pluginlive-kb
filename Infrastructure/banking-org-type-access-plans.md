@@ -7,6 +7,14 @@ the aividya lesson flow and other UAT-only commits are not in it), live 2026-11-
 Migration: `supabase/migrations/20261125130000_org_type_menu_access_and_plans.sql`
 (DB-Scripts: `Banking LMS Institute Plans/20261125T124134Z__org_type_menu_access_and_plans.sql`, applied DEV/UAT/PROD).
 
+## Visual Learning for college students and corporate candidates
+
+UAT V1.1.198 adds **Video Guide** and **Visual Walkthrough** to published, assigned lessons. A college student opens Academic Curriculum, their subject and a topic. A corporate candidate opens Modules, their assigned module and its topic content. Each reader shows the modes available for its own lesson. A learner can preview a guide, request a sponsored seat, or use a personal pass when their organisation enables purchases. A guide remembers the last scene opened. Video questions use the reviewed source and display a citation. Staff review and publish the guide before learners can open it.
+
+Platform administrators manage contracts and seats under **Billing & Plans → Subscriptions → Visual Learning seats**. The server uses the **Visual Learning** entry in **Admin LLM Config** for authoring, checking and answering. The migration seeds that entry from the environment's existing configured LMS gateway. UAT has an enabled entry and returned cited answers in both learner journeys.
+
+The UAT release and production prerequisites are recorded in the [LMS v1 release log](banking-job-readiness.md#visual-learning-on-uat-27-december-2026).
+
 ## Platform admin subscriptions workspace (V1.1.187)
 
 The platform admin opens **Billing & Plans → Subscriptions**. One **Organisation type** filter applies across the nine tabs. The options are **All organisations**, **College / Institute** and **Corporate**. A copied URL, a reload and browser history preserve the selection through `billingScope` and `billingTab`. On phones, **Subscription section** selects the same nine views.
