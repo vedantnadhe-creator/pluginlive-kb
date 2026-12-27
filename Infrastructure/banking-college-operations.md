@@ -7,6 +7,25 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## Bulk curriculum and institutional YouTube lectures in production, 27 December 2026
+
+Banking LMS v1 V1.1.193 adds degree and department filters for bulk academic curriculum preparation and institutional YouTube discovery. Faculty open **My Courses → Bulk academic curriculum and YouTube videos** for their assigned subjects. HODs can also open the same controls under **Programme Curriculum** for all subjects in their departments. Both roles can include draft curriculum versions explicitly. Access is checked on the server for every subject. [Faculty workspace](https://lms.pluginlive.com/journey/trainer?tab=my-courses) · [Programme Curriculum](https://lms.pluginlive.com/journey/trainer?tab=academic-curriculum) · [Release](https://github.com/PluginLive-Technologies/bankingjobreadiness/releases/tag/v1.1.193)
+
+The production run saved 313 suggestions across all 82 subject entries in the requested MBA and Mechanical Engineering curricula. A separate check read every subject back and confirmed that all 284 distinct YouTube videos had an available embed. Of the 313 suggestions, 223 match a syllabus unit, 85 are subject-level resources and five are orientations for internship, project work or the NCC community-service entry. Twelve additional matching degree and department records had no published or draft subject catalogue.
+
+| Institution and regulation | Curriculum status | Subjects with suggestions | Suggestions |
+|---|---|---:|---:|
+| SRM Easwari Engineering College, MBA AU R2025 | Published | 22 of 22 | 92 |
+| SRM Easwari Engineering College, B.E. Mechanical AU R2025 | Published | 35 of 35 | 134 |
+| SRM Easwari Engineering College, B.E. Mechanical AU R2021 | Published | 15 of 15 | 49 |
+| Shiv Nadar University Chennai, MBA R2026 Semester I | Draft | 10 of 10 | 38 |
+
+**Bulk academic curriculum** previews missing topics, available textbooks and syllabus validation. The author confirms the source and starts the run. Completed lessons are saved individually. A repeat run can continue outstanding work and retry the author's unfinished video checks.
+
+**Bulk YouTube videos** finds institutional references and verifies YouTube embed availability. Suggestions are stored in the private `academic-lecture-drafts` bucket under the institute, subject and syllabus fingerprint. Under **Review lectures by subject**, staff can check the video and the publisher's source, choose an approved topic and submit the mapping through the existing video review. The targeted subjects had zero approved topic packages at the time of the run. The suggestions are visible to staff for review.
+
+All 166 focused automated checks passed. Signed-in production Faculty and HOD accounts verified the menus, source preview, lecture discovery, saved suggestions and repeat runs. A student account had no access to the bulk workspace. The temporary college, test identities and test files were removed. The production backup is `/data/backups/prod-v1193-20261227T073543Z` on the Banking LMS v1 host. The database archive listing was verified before activation.
+
 ## College Student production smoke test on 27 December 2026
 
 LMS v1.1.190 passed signed-in production checks for a B.Tech Mechanical Engineering student on 27 December 2026. Verification finished at 06:03 UTC. The student signed in at `lms.pluginlive.com`. The site served `/assets/index-ByjlFP3R.js`. [GitHub release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/c2278a0888bd0a3d28652b6dc4148c86430975a3)
