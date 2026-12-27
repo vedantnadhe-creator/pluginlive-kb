@@ -3,6 +3,12 @@
 First released on UAT in `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
 `teacher.worksheets` are on for every plan. Migration `20261117160000_teach_portion_worksheets.sql`.
 
+## Ask AI Coach history
+
+Teachers open **My Lessons → Ask AI Coach → History** to reopen a saved answer or delete it. The list shows the teacher's 100 most recent saved questions. A failed history request shows **Reload history**. If the Coach answers but saving fails, the answer stays on screen with a warning. [Teacher Lesson Content on UAT](https://pilvidya.uat.pluginlive.com/teacher/lesson-content)
+
+UAT build `8218db4a` adds the private `teacher_coach_questions` table. The Coach service saves answers. Each teacher can read and delete only their own entries. [Database migration](https://github.com/PluginLive-Technologies/DB-Scripts/commit/780e89ffd43836ab1b5dd4a76e2a81b688be99e5)
+
 ## Teacher-generated lesson videos
 
 Teachers open **My Lessons → AI videos**, choose their lesson, optionally describe the scene and select **Generate video**. The clip is eight seconds. The video uses the board, class, subject and topic of the selected source lesson. [Teacher AI videos on UAT](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=videos)
@@ -10,6 +16,8 @@ Teachers open **My Lessons → AI videos**, choose their lesson, optionally desc
 From UAT release `c6ae2c0c`, the form checks whether rendering is available. A platform administrator can configure the **Lovable Secret Key** under **Admin → Provider API Keys**. The renderer reads that platform setting and supports the existing runtime key. With the key missing, the teacher sees the setup message before submitting. **Check again** refreshes the setting and keeps the selected lesson and scene direction. **Open visual lessons** opens the narrated diagram lessons. During UAT verification the Lovable video key was absent and the teacher made no billable submission.
 
 The render job tracks queue progress. Its lesson video starts as a private draft, changes to rendering, then becomes ready for review after the MP4 is saved. Returning to AI videos reconnects the teacher to the pending request. Retrying a lost response with the same request key reuses the job. Reviewers preview via a signed, browser-accessible link at **Admin → Video Approval**. Students can play the clip after approval for the matching school, board and class.
+
+For an older lesson with an empty board, UAT build `8218db4a` uses the board on the author's teacher profile when the author requests the clip. The request requires a board, class, subject and topic before it can reach the renderer.
 
 ## Visual lessons for ICSE Class 10 Science
 
@@ -24,6 +32,10 @@ Students open **Learn → Subjects & Topics → Visual lessons**. They can liste
 The UAT release is `729559cd`. The migration is `20261227143000_visual_lessons.sql`. The authoring and learner endpoints are `visual-lesson-author` and `visual-lesson-student`. The teacher's school and the pupil's device session, class, board, consent and assigned roster govern access. Teacher preview and whole-class projection do not write pupil responses.
 
 The release was checked on UAT with a synthetic Class 10 teacher and learner in all three science subjects. The learner’s incorrect refraction prediction led to targeted practice, a scheduled new question scored 1/1, and an **Improved** result for the teacher. A separate approved video test verified that returning from a diagram question restored the same playback position.
+
+In UAT build `8218db4a`, opening a scene label pauses its video. **Return to scene** resumes a video that was playing. If the learner immediately pauses again, the player respects that choice. A playback failure that needs a retry shows a message with the next action.
+
+On December 27, a signed-in UAT teacher reopened a saved Coach answer after reloading and deleted it. In a separate private visual draft the teacher played a signed clip, resumed it and paused it immediately. Seven teacher screens opened without an uncaught browser error or failed backend response. AI video generation still required the platform key.
 
 ## Try an AI activity and share it with colleagues
 

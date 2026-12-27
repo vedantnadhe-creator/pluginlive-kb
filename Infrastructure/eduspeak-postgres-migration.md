@@ -2563,9 +2563,9 @@ API checks, 21/21:
 
 Logins 10/10. The teacher sidebar and tab crawl is clean.
 
-**Open, upstream (no migration anywhere in the repo):** 17 tables or RPCs the frontend reads:
+The November 12 audit recorded 17 missing tables or RPCs used by the frontend. Later UAT releases addressed individual entries.
 - `goal_target`: student target scores (11-10) are silently not saved.
-- `teacher_coach_questions`: AI Coach history.
+- `teacher_coach_questions` was added to UAT on December 27 in build `8218db4a`. The Coach saves each teacher's private question history.
 - `service_health_checks` / `service_health_stats`.
 - `student_messages`, `daily_quests`, `live_class_chat`.
 - The attendance tables.
@@ -2677,14 +2677,14 @@ QA scripts are on the DEV box in `~/pilvidya-checks`:
   - **Anyone else:** refused.
   - Refusals are HTTP 200 with `{error}`, so the page can show them.
 
-**The 18 tables (+1 function) the frontend reads but no migration creates:** what they are for and what to do. The screens that read them show empty data or silently fail to save.
+The November audit listed 18 tables and one function that the frontend referenced without a matching migration. The table includes subsequent UAT fixes.
 
 | Table | Screen | Purpose | Suggested action |
 |---|---|---|---|
 | `goal_target` | Student Dashboard | Per-subject target score set by the student (since 11-10) | Create table (student-owned RLS) |
 | `student_messages` | Student → Messages | Inbox of messages to the student | Create, or read existing `parent_messages`/`counselor_messages` |
 | `live_class_chat` | Live classes (teacher + student) | Chat during a live class | Create (with Realtime off on UAT, poll) |
-| `teacher_coach_questions` | Teacher → Ask AI Coach | History of a teacher's coach questions | Create, or reuse `ai_coach_lesson_history` |
+| `teacher_coach_questions` | Teacher → Ask AI Coach | A teacher's saved questions and answers | Applied to `eduspeak_uat` on 2026-12-27. Teachers can reopen or delete their own entries. [Migration and environment status](https://github.com/PluginLive-Technologies/DB-Scripts/commit/780e89ffd43836ab1b5dd4a76e2a81b688be99e5) |
 | `daily_quests` | Student Curriculum | Records a completed daily quest | Repoint to existing `nova_quests` / `nova_quest_progress` |
 | `attendance_leave_types`, `attendance_leave_requests`, `attendance_condonations`, `attendance_shortage_alerts` | Admin Leave Management, Condonation & Shortage | Student leave and attendance-condonation workflow | Create (already requested upstream 11-09) |
 | `service_health_checks`, `service_health_stats` | Admin System Health | Service status list and stats | Repoint to existing `platform_health_checks`, `provider_health_checks`, `system_health_metrics` |
