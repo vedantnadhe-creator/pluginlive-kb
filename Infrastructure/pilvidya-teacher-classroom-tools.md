@@ -23,6 +23,8 @@ For an older lesson with an empty board, UAT build `8218db4a` uses the board on 
 
 UAT verification covered a signed-in Class 10 ICSE Science teacher, the saved-key test and Google model lookup. An eight-second private test MP4 played for the teacher and, after administrator approval, for the matching Class 10 student. The Class 12 student was denied access. These playback checks used a locally created fixture.
 
+On 27 December 2026 at 17:43 UTC, UAT rebuilt `a5744213`. The public build matched both GitHub branches. All 11 gateway and render-job tests passed. A signed-in UAT teacher saw **Google Gemini** and **Generate video** under **My Lessons → AI videos**. Google accepted the configured key for a read-only model lookup. The smoke test did not request a clip.
+
 ## Visual lessons for ICSE Class 10 Science
 
 Teachers open **Plan & teach → My Lessons → Visual lessons**. The direct UAT entry is [Lesson Content](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=visual). The editor opens on ICSE, Class 10 and the Science subject group. The original starter lessons cover refraction in Physics, litmus in Chemistry and transpiration in Biology. Teachers can also select approved published school material with a board, class and subject.
