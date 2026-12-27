@@ -3,6 +3,20 @@
 First released on UAT in `66fecda5` (2026-11-12). Menu items for teachers; plan keys `teacher.teach-mode`, `teacher.portion`,
 `teacher.worksheets` are on for every plan. Migration `20261117160000_teach_portion_worksheets.sql`.
 
+## Visual lessons for ICSE Class 10 Science
+
+Teachers open **Plan & teach → My Lessons → Visual lessons**. The direct UAT entry is [Lesson Content](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=visual). The editor opens on ICSE, Class 10 and the Science subject group. The original starter lessons cover refraction in Physics, litmus in Chemistry and transpiration in Biology. Teachers can also select approved published school material with a board, class and subject.
+
+A lesson has one goal, three to five named scenes, a source excerpt and page, section or timestamp for each scene, a prediction with a reveal and a distinct later question. Editable narration doubles as a caption. Teachers can translate an English draft, review the translation, save a draft and try it as a student. Publishing releases the reviewed version to matching board and class sections in that school.
+
+Students open **Learn → Subjects & Topics → Visual lessons**. They can listen, study stills, play an approved video with chapter captions, or tap the diagram or caption for a hint. Asking a free-text question requires active AI-processing consent and uses the approved excerpt for that scene. If the model cannot supply a supported answer, the player shows the teacher's hint. Returning to a video restores the paused position. A student can study without recording a prediction when consent is absent.
+
+**Project lesson** has a full-screen option and displays anonymous prediction counts. **Results** shows the recorded first answer for each eligible student and groups students by answer. The teacher can choose a subset of a wrong-answer group, edit the practice task, set its due date and schedule a fresh question. Students open their assigned scene in Visual lessons and take the later check in Assessments. A completed correct response shows **Improved**. Playing a scene creates no score.
+
+The UAT release is `729559cd`. The migration is `20261227143000_visual_lessons.sql`. The authoring and learner endpoints are `visual-lesson-author` and `visual-lesson-student`. The teacher's school and the pupil's device session, class, board, consent and assigned roster govern access. Teacher preview and whole-class projection do not write pupil responses.
+
+The release was checked on UAT with a synthetic Class 10 teacher and learner in all three science subjects. The learner’s incorrect refraction prediction led to targeted practice, a scheduled new question scored 1/1, and an **Improved** result for the teacher. A separate approved video test verified that returning from a diagram question restored the same playback position.
+
 ## Try an AI activity and share it with colleagues
 
 On UAT, open **Teacher → Simulations → New simulation**, choose the curriculum topic and select an approved lesson. Published and approved teaching material and principal-approved lesson plans can supply the source. The draft records the lesson used. An approved plan with a learning objective supplies the initial goal. Teachers can edit the goal, when to offer hints and the marking rubric. [Teacher Simulations on UAT](https://pilvidya.uat.pluginlive.com/teacher/simulations)
