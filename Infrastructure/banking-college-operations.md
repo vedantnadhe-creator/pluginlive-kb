@@ -26,6 +26,12 @@ The production run saved 313 suggestions across all 82 subject entries in the re
 
 All 166 focused automated checks passed. Signed-in production Faculty and HOD accounts verified the menus, source preview, lecture discovery, saved suggestions and repeat runs. A student account had no access to the bulk workspace. The temporary college, test identities and test files were removed. The production backup is `/data/backups/prod-v1193-20261227T073543Z` on the Banking LMS v1 host. The database archive listing was verified before activation.
 
+### UAT promotion on 27 December 2026
+
+UAT V1.1.193 includes the bulk controls at `713a1aa1f` and retains UAT's existing curriculum generation timeout handling. The Banking deployment took snapshot `20261227T074617Z`, rebuilt the frontend on the UAT host and synchronized the curriculum edge function. Seven public routes and assets matched the UAT build. [UAT faculty workspace](https://banking.uat.pluginlive.com/journey/trainer?tab=my-courses) · [UAT commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/713a1aa1f24bb911a6cca1e51ebe41974cba9ebe)
+
+All 194 focused automated checks passed. Signed-in UAT Faculty and HOD accounts opened the curriculum source preview and bulk video discovery, reviewed the same saved lecture and repeated discovery without duplicating it. Faculty saw their assigned subject and the HOD saw both subjects in the department. The temporary college, accounts and files were removed after verification. Production's tagged release was also verified, with 313 saved suggestions across 82 subject entries and 284 distinct YouTube videos.
+
 ## College Student production smoke test on 27 December 2026
 
 LMS v1.1.190 passed signed-in production checks for a B.Tech Mechanical Engineering student on 27 December 2026. Verification finished at 06:03 UTC. The student signed in at `lms.pluginlive.com`. The site served `/assets/index-ByjlFP3R.js`. [GitHub release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/c2278a0888bd0a3d28652b6dc4148c86430975a3)
