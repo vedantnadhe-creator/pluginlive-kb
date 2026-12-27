@@ -1,5 +1,11 @@
 # Banking LMS — College curriculum agent
 
+## Faculty recovery from an unsuitable textbook, V1.1.199
+
+In **My Courses → Content → Lessons from textbook**, faculty select a permitted edition for the course. If that edition lacks coverage of the subject, bulk preparation stops after one source check and lists every affected topic. **Find or import another textbook** focuses the source search. Faculty can supply a searchable PDF from their device when a publisher blocks retrieval and confirm its usage rights. A problem limited to one topic allows the batch to continue with the others. Completed drafts and their review history are retained.
+
+On UAT, a signed-in faculty member selected *OpenIntro Statistics* in the Generative AI elective and requested all five missing topics. The service returned one source correction, the screen listed all five topics, and no video request or draft change occurred. The four previously returned drafts retained their status. All four changed Edge files and 32 public routes and assets matched the deployed build. The UAT revision is `ba0505167`, the entry is `index-qoQQQ7aG.js` and the snapshot is `~/banking-sb/snapshots/20261227T174743Z`. [UAT revision](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/ba0505167e6381a7fca23c6b99797c62f12fa02f)
+
 ## Faculty bulk curriculum and lecture preparation, V1.1.196
 
 In **Faculty Portal → My Courses → Bulk academic curriculum and YouTube videos**, choose the degree and department. Faculty see their assigned subjects. Department heads can also review the other subjects in their department. Bulk preparation reuses existing topic drafts, including titles that differ only by final punctuation. After an interrupted request, it checks whether the lesson or video decision was saved before asking for a retry. A subject needing a source or a retry has its own result.
