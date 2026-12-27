@@ -7,6 +7,31 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## College Student production smoke test on 27 December 2026
+
+LMS v1.1.190 passed signed-in production checks for a B.Tech Mechanical Engineering student on 27 December 2026. Verification finished at 06:03 UTC. The student signed in at `lms.pluginlive.com`. The site served `/assets/index-ByjlFP3R.js`. [GitHub release commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/c2278a0888bd0a3d28652b6dc4148c86430975a3)
+
+| Menu group | Destinations checked at 390 px and 1,440 px |
+| --- | --- |
+| Today | Today |
+| Learn | Academic Curriculum, Robo Faculty, Learning Path, Foreign Language Practice |
+| Practice | Assessments, Quiz Practice, Interview Practice, My Simulations, AI Coach, API Learning and Practice |
+| Career | Job readiness, Share with employers, My Certificates |
+| Me | My Courses, My Progress, My SWOT Analytics, My Profile |
+| More | Reminders, Subscription & Plans |
+
+Both viewport sizes passed all 20 menu destinations and the nine My Courses tabs. The tabs covered This semester, Job readiness, Transcript & CGPA, Electives, Leave & on-duty, Internships, Exam prep, My recovery plans and Share with employers. Separate sign-in and sign-out checks verified that reopening the curriculum requires a new login on both sizes.
+
+- A student resumed an assignment draft, submitted it and reopened the closed assignment to read the faculty score and feedback. An interrupted submission recovered the same receipt and produced one saved row.
+- The outcome dashboard opened the matching approved lesson and simulation. Mobile Chromium opened the approved course PDF with YouTube blocked, retained the learner’s answer through an offline reload and synced one score on reconnect. Practice improved from 0/1 to 1/1. The formal coursework grade remained 3/10.
+- The student saved and resumed a scheduled weekly assessment. The review screen and the stored grade both showed 10/10. Robo Faculty reopened the enrolled classroom and completed a three-question assessment and debrief.
+- My Simulations opened the mapped course scenario and the module catalogue. A lost simulation reply and a lost grading response recovered one turn and one scored debrief. A class scheduled by faculty appeared on Today, its join action opened the test destination, and cancellation removed the join action.
+- Faculty set teaching and review dates for the same topic and previewed the student lesson.
+
+The initial smoke found a missing Robo Faculty route and missing links to course assessments and simulations. Production now includes the UAT menu wiring. The section-test link also renders while the wider assessment catalogue loads. In a fresh signed-in verification browser it was visible by 2.0 seconds, compared with 23.3 seconds in the initial timing check.
+
+The release passed 136 automated regression tests. The TypeScript checker reported the same 35 diagnostics as the unmodified release baseline. Production cleanup removed both test colleges, their eight temporary accounts and generated academic records. All 28 targeted residual-data checks returned zero for each test college.
+
 ## College semester work and offline recovery on UAT (26 December 2026)
 
 In **Today → Work due**, a learner can open the assigned brief, resume a draft in the same tab and submit it. Reviewed work remains accessible under **Recent faculty feedback** after the assignment closes. **My Progress → Practice by course outcome** links a missed outcome to its published lesson, mapped simulation and retry. The learner sees dated practice attempts alongside the formal mark. In **Academic Curriculum**, **Download this unit** saves reviewed materials and practice for the signed-in learner. Pending offline work receives its score when the learner reconnects.

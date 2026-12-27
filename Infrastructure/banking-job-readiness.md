@@ -13,13 +13,21 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College Student production release on 27 December 2026
+
+The dedicated LMS v1 VM activated V1.1.190 from `/opt/banking/staged-v1190-e6a5342a1`. Its `./apply-schema.sh` applied seven migrations in one transaction for semester readiness, scheduled tests, course files, outcome mapping, section learning, live classes and the student study journey. The PostgreSQL checks confirmed all seven sets of functions, authenticated-only study access and row-level security. The recovery copy taken before the migrations is `/data/backups/college-study-before-schema-20261227T053922Z/banking_prod.dump`. [Database migration record](https://github.com/PluginLive-Technologies/DB-Scripts/commit/56f4176acb4aff5fe355fdc223abc15f2faddd81)
+
+Live testing found three missing student navigation paths. Production commit `27cb372a1` restored the Robo Faculty route and links to college assessments and simulations. Commit `c2278a088` also makes the section-test link available while the assessment catalogue loads. Both follow-up deployments changed frontend files only. The production branch is `release/prod-v1.1.190`. Its final release snapshot is `/data/backups/prod-v1190-20261227T055842Z`. HTTPS checks matched 20 routes and assets to the staged contents. [Source commit](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/c2278a0888bd0a3d28652b6dc4148c86430975a3)
+
+Desktop and mobile smoke checks passed for all 20 College Student destinations, all nine My Courses tabs and sign-out. The transaction checks covered saved assignments, faculty feedback, scheduled tests, offline quiz scoring, simulations and class joining. [Detailed smoke results](banking-college-operations.md#college-student-production-smoke-test-on-27-december-2026)
+
 ## College semester study and reassessment on UAT (26 December 2026)
 
 The P0/P1 release introduced the four-week teaching plan, dated feedback and outcome-specific revision, downloadable approved units and server-scored practice after reconnect. Both response-recovery fixes reached UAT at `eff34b55c`. The subsequent V1.1.192 integration (`bc68320d1`) includes those fixes and serves `index-BVYnsN2I.js`. Mobile Chromium and WebKit keep offline quiz choices across an immediate reload. When a learner loses a response, the text simulation can recover its saved reply and score. The assignment form can verify the receipt for the exact submission through the learner's normal access.
 
 The signed-in B.Tech Mechanical Engineering browser check covered assignment submission and faculty feedback, exact-outcome revision, a scored simulation, offline PDF access and a single practice score after reconnect. Dropping the responses after the server stored the assignment, simulation reply and simulation grade still returned the saved work. The UAT checks matched 15 public routes and assets. The integrated regression suite passed 401 tests and the separate startup suite passed all three.
 
-The dedicated V1.1.190 production candidate is `e6a5342a1`, staged at `/opt/banking/staged-v1190-e6a5342a1` on the LMS v1 VM. It builds on the production release `5348ce16e`. Production still serves V1.1.189. The release owner can run `./apply-schema.sh` in the staging directory to back up the database, apply seven ordered migrations and check the role permissions, followed by `./activate-prod.sh` to publish. The required migrations cover semester readiness, scheduled tests, course files, outcome mapping, section learning, live classes and the student study journey.
+The production candidate `e6a5342a1` was activated on 27 December 2026. [The production release record](#college-student-production-release-on-27-december-2026) covers the seven migrations, menu fixes and signed-in checks.
 
 ## College student quiz access and grading recovery (V1.1.189, 26 December 2026)
 
