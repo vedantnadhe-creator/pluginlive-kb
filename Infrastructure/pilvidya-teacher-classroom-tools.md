@@ -13,11 +13,15 @@ UAT build `8218db4a` adds the private `teacher_coach_questions` table. The Coach
 
 Teachers open **My Lessons → AI videos**, choose their lesson, optionally describe the scene and select **Generate video**. The clip is eight seconds. The video uses the board, class, subject and topic of the selected source lesson. [Teacher AI videos on UAT](https://pilvidya.uat.pluginlive.com/teacher/lesson-content?tab=videos)
 
-From UAT release `c6ae2c0c`, the form checks whether rendering is available. A platform administrator can configure the **Lovable Secret Key** under **Admin → Provider API Keys**. The renderer reads that platform setting and supports the existing runtime key. With the key missing, the teacher sees the setup message before submitting. **Check again** refreshes the setting and keeps the selected lesson and scene direction. **Open visual lessons** opens the narrated diagram lessons. During UAT verification the Lovable video key was absent and the teacher made no billable submission.
+UAT release `20a399e16` prefers the platform **Gemini Secret Key** in **Admin → Provider API Keys**. The form displays **8-second clip with Google Gemini** after checking the key against Google's model catalog. Google charges the key's project when a teacher requests a clip. Google's paid video access and available quota are required. The admin's key test and the teacher's availability check use read-only model requests. Saving a replacement platform key takes effect on the next gateway request.
+
+Existing Lovable jobs continue through Lovable. An installation with only the Lovable Secret Key can still create lesson videos through that provider. A Google request keeps its original provider on refresh or retry. If the result of submitting a paid request is unknown, the renderer pauses for operator reconciliation. Teachers can use **Check again** without losing their lesson and scene direction or **Open visual lessons** for narrated diagrams.
 
 The render job tracks queue progress. Its lesson video starts as a private draft, changes to rendering, then becomes ready for review after the MP4 is saved. Returning to AI videos reconnects the teacher to the pending request. Retrying a lost response with the same request key reuses the job. Reviewers preview via a signed, browser-accessible link at **Admin → Video Approval**. Students can play the clip after approval for the matching school, board and class.
 
 For an older lesson with an empty board, UAT build `8218db4a` uses the board on the author's teacher profile when the author requests the clip. The request requires a board, class, subject and topic before it can reach the renderer.
+
+UAT verification covered a signed-in Class 10 ICSE Science teacher, the saved-key test and Google model lookup. An eight-second private test MP4 played for the teacher and, after administrator approval, for the matching Class 10 student. The Class 12 student was denied access. These playback checks used a locally created fixture.
 
 ## Visual lessons for ICSE Class 10 Science
 
@@ -35,7 +39,7 @@ The release was checked on UAT with a synthetic Class 10 teacher and learner in 
 
 In UAT build `8218db4a`, opening a scene label pauses its video. **Return to scene** resumes a video that was playing. If the learner immediately pauses again, the player respects that choice. A playback failure that needs a retry shows a message with the next action.
 
-On December 27, a signed-in UAT teacher reopened a saved Coach answer after reloading and deleted it. In a separate private visual draft the teacher played a signed clip, resumed it and paused it immediately. Seven teacher screens opened without an uncaught browser error or failed backend response. AI video generation still required the platform key.
+On December 27, a signed-in UAT teacher reopened a saved Coach answer after reloading and deleted it. In a separate private visual draft the teacher played a signed clip, resumed it and paused it immediately. Seven teacher screens opened without an uncaught browser error or failed backend response. That smoke test preceded the Gemini video release described above.
 
 ## Try an AI activity and share it with colleagues
 

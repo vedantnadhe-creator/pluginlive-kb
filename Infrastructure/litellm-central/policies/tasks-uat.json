@@ -1311,6 +1311,14 @@
         "gemini-3.8-flash": "medium"
       },
       "modality": "text"
+    },
+    "pl/aividya-lesson-video": {
+      "primary": "gemini-omni-1.2-flash",
+      "fallbacks": [],
+      "reasoning": {},
+      "timeout": 30,
+      "retries": 0,
+      "modality": "video"
     }
   },
   "version": 1

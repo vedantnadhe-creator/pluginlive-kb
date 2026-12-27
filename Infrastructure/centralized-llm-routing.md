@@ -392,3 +392,9 @@ The six `pl/lms-*` tasks and `pl/banking-video-check` are on the v2 PROD gateway
 task passed a normal call on three YouTube lessons. ConfigMap backup: `~/pl-v2-setup/backups/litellm-files-*-pre-lms-tasks.yaml`; values in
 `pl-oci-v2-infra` `458bd2e`. The app uses them since v1.1.126 (`abd8d271f`), the same day. That release also sends the 60 s video listening call through the gateway, a PROD-only
 commit, because UAT's version is part of the video checker work on PROD hold.
+
+### Aividya teacher lesson video on UAT
+
+Aividya release `20a399e16` sends new Google teacher clips to `pl/aividya-lesson-video`. The existing `aividya-app` virtual key has the task grant. The media relay at `/provider/aividya-lesson-video` maps an eight-second 720p lesson request to the Google Interactions API with background execution and a single `gemini-omni-1.2-flash` deployment. The task allows zero provider retries and has an empty fallback list. Availability reads the model catalog. Status and content reads use the same interaction ID. Both inline MP4s and Google file references are supported. The gateway records task, service, model, action and HTTP status. Google bills the Aividya project's account.
+
+The source for UAT gateway installation and relay tests is `scripts/litellm/` in eduspeak-india. The adapter resolves the current platform Gemini key on each request using a dedicated PostgREST credential stored in the gateway deployment. Database migration `20261227170234_gemini_lesson_video_credential.sql` restricts the reader to the single global Gemini setting and denies writes. Only the administrator manages the Google key. The gateway's own scoped reader token has a one-year lifetime. To renew it, rerun the existing installer with `--rotate-reader` in the UAT build slot. The production rollout is pending.
