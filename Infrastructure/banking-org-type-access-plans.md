@@ -9,11 +9,11 @@ Migration: `supabase/migrations/20261125130000_org_type_menu_access_and_plans.sq
 
 ## Visual Learning for college students and corporate candidates
 
-UAT V1.1.198 adds **Video Guide** and **Visual Walkthrough** to published, assigned lessons. A college student opens Academic Curriculum, their subject and a topic. A corporate candidate opens Modules, their assigned module and its topic content. Each reader shows the modes available for its own lesson. A learner can preview a guide, request a sponsored seat, or use a personal pass when their organisation enables purchases. A guide remembers the last scene opened. Video questions use the reviewed source and display a citation. Staff review and publish the guide before learners can open it.
+V1.1.198 on UAT and PROD adds **Video Guide** and **Visual Walkthrough** to published, assigned lessons. A college student opens Academic Curriculum, their subject and a topic. A corporate candidate opens Modules, their assigned module and its topic content. Each reader shows the modes available for its own lesson. A learner can preview a guide, request a sponsored seat, or use a personal pass when their organisation enables purchases. A guide remembers the last scene opened. Video questions use the reviewed source and display a citation. Staff review and publish the guide before learners can open it.
 
-Platform administrators manage contracts and seats under **Billing & Plans → Subscriptions → Visual Learning seats**. The server uses the **Visual Learning** entry in **Admin LLM Config** for authoring, checking and answering. The migration seeds that entry from the environment's existing configured LMS gateway. UAT has an enabled entry and returned cited answers in both learner journeys.
+Platform administrators manage contracts and seats under **Billing & Plans → Subscriptions → Visual Learning seats**. The server uses the **Visual Learning** entry in **Admin LLM Config** for authoring, checking and answering. The migration seeds that entry from the environment's existing configured LMS gateway. UAT and PROD each have an enabled entry. The college and corporate learner checks returned cited answers in both environments.
 
-The UAT release and production prerequisites are recorded in the [LMS v1 release log](banking-job-readiness.md#visual-learning-on-uat-27-december-2026).
+The [LMS v1 production release log](banking-job-readiness.md#visual-learning-on-prod-27-december-2026) records the applied migrations, checks and recovery backups.
 
 ## Platform admin subscriptions workspace (V1.1.187)
 
