@@ -7,6 +7,14 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## Faculty syllabus validation in production, 27 December 2026
+
+Banking LMS V1.1.194 is live on the dedicated production host. Faculty open **My Courses → Content → Lessons from textbook**. A faculty member can choose a passage from the official syllabus PDF, correct a mismatch in place and send the mapping for independent review. For a batch with a current approval, **Continue to lesson preparation** opens the topic section. Retrying a submission preserves the reviewed mapping, including when a HOD has just approved it. [Release source](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.194)
+
+A signed-in production test used an isolated MBA Finance course and a temporary PDF. The faculty member corrected the passage and submitted once. A separate HOD approved it. The faculty member reloaded, reached lesson preparation and retried the verification. The database retained the same approval, reviewer and evidence. The temporary course, identities and PDF were removed. The RGCMS MMS Finance approval records for the 2025 and 2026 admission batches also matched their pre-release values.
+
+All 266 focused tests passed. The public production site matched the staged build across 28 routes and assets, including the entry asset `index-C1nxalXk.js`. The pre-release backup is `/data/backups/prod-v1194-20261227T090729Z` on the Banking production host. The full database archive passed a read-through with `pg_restore`. The backup includes the prior database function, frontend and edge code.
+
 ## Bulk curriculum and institutional YouTube lectures in production, 27 December 2026
 
 Banking LMS v1 V1.1.193 adds degree and department filters for bulk academic curriculum preparation and institutional YouTube discovery. Faculty open **My Courses → Bulk academic curriculum and YouTube videos** for their assigned subjects. HODs can also open the same controls under **Programme Curriculum** for all subjects in their departments. Both roles can include draft curriculum versions explicitly. Access is checked on the server for every subject. [Faculty workspace](https://lms.pluginlive.com/journey/trainer?tab=my-courses) · [Programme Curriculum](https://lms.pluginlive.com/journey/trainer?tab=academic-curriculum) · [Release](https://github.com/PluginLive-Technologies/bankingjobreadiness/releases/tag/v1.1.193)
