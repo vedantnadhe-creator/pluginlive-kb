@@ -11,6 +11,19 @@ Code: `bankingjobreadiness` — `supabase/functions/college-curriculum-agent`, `
 live on **UAT** (`e89cd43bb` + `69cf6c3ae`, 2026-11-18) and **PROD** (`release/prod-v1.1` `b831175c2`, tag `v1.1.27`, 2026-11-18, backup
 `/data/backups/prod-20261118T045457Z`). Migration `20261118100000_curriculum_quality_controls.sql` is applied on DEV, UAT and PROD.
 
+## Student topic activities staged for production, 27 December 2026
+
+The [V1.1.192 production candidate](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/2a517195023e4cd0e3d0a7c56f661a012aa7cc79) is staged on the dedicated Banking LMS production VM at `/opt/banking/staged-v1192-2a5171950`. Production currently serves V1.1.190 (`e6a5342a1`, `index-BUvqiNg6.js`). The six topic activities and the startup recovery await activation. The release package checks the live baseline before it changes anything.
+
+The production build uses its own environment and its entry is `index-_X7VOVOi.js`. Both MBA Finance and Mechanical Engineering students completed all three activities in their programme using these staged files with isolated UAT accounts. The checks included independent review, section access, a timecoded lecture, worksheet import, the case deck before and after the decision, reopening saved work and a one-week check. Both temporary cohorts were removed. The production-branch automated run passed 289 checks. The topic-practice and college student database journeys passed in a rehearsal. An older, wider faculty semester test still stops at the syllabus-correction routine, which is absent on the production baseline.
+
+The seven V1.1.190 prerequisite migrations are installed on production. Only [the topic-practice migration](https://github.com/PluginLive-Technologies/DB-Scripts/blob/bc639950269fa76112678de94473b9339be300e6/Banking%20LMS%20College%20Mode/20261226T192024Z__college_topic_practice.sql) remains. It passed twice against a fresh schema-only copy of production V1.1.190. On the Banking production VM the release owner runs the following from the staged directory. The first step saves a database backup, applies the migration in one transaction and preserves the scoped table grants. Activation checks that schema, takes a release snapshot, switches the public bundle and checks its routes and assets.
+
+```bash
+cd /opt/banking/staged-v1192-2a5171950
+./apply-schema.sh && ./activate-prod.sh
+```
+
 ## Student topic activities for Finance and Mechanical Engineering on UAT, 26 December 2026
 
 UAT [V1.1.192](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/bc68320d135f6454de1ba2a0b9bbb3165a44d8e8) includes [student topic practice](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/94fb71e640fc5a615993974adee6f25ab25103a3). The six faculty-selectable activities cover present value, project net present value, the cash conversion cycle, the first law for a closed system, constant-pressure boundary work and steady heat conduction through a wall.
