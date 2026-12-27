@@ -7,6 +7,12 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## HOD approvals and faculty corrections, V1.1.197
+
+In **Faculty Portal → Approvals**, each pending curriculum item opens the submitted lesson, textbook unit, admission batch, file or practice activity. A department head can approve or return submitted results for a course they also teach. A reviewer who prepared a lesson sees why another authorised reviewer must approve it. A failed decision keeps the review note available for a retry. Faculty see the reason for return in **My Courses → Content** and can submit a correction. Students see the published lesson under **Academic Curriculum** after independent approval for their validated batch.
+
+UAT serves `ccec78f0e`. The migration `20261227103000_hod_approval_inbox.sql` added the submission-level inbox and the service-only textbook save operation. The deployed edge function matched the release source. Five database suites tested the faculty return, correction, approval and student access in transactions that rolled back. The signed-in RGCMS Finance HOD opened the live inbox and the selected Generative AI topic. At verification all 15 pending C2PE418 lessons on UAT belonged to that HOD and required an independent reviewer. UAT recovery snapshot `~/banking-sb/snapshots/20261227T132659Z`. [UAT approvals](https://banking.uat.pluginlive.com/journey/trainer?tab=approvals)
+
 ## Faculty syllabus validation in production, 27 December 2026
 
 Banking LMS V1.1.194 is live on the dedicated production host. Faculty open **My Courses → Content → Lessons from textbook**. A faculty member can choose a passage from the official syllabus PDF, correct a mismatch in place and send the mapping for independent review. For a batch with a current approval, **Continue to lesson preparation** opens the topic section. Retrying a submission preserves the reviewed mapping, including when a HOD has just approved it. [Release source](https://github.com/PluginLive-Technologies/bankingjobreadiness/tree/v1.1.194)
