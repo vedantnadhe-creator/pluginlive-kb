@@ -1539,6 +1539,15 @@ The role page's filter is a chat box (`FilterChat.tsx`, replaced the filter pane
   one to see each value with its candidate count; click a value to apply it, click again to remove (search box past
   12 values). Range filters put an example sentence in the box. Questions like "which colleges are they from?" /
   "how many different notice periods" / "what can I filter by" open that list without an AI call.
+- **A value nobody in the role has is still a filter (DEV + UAT 2026-12-28; PROD pending).** City, college, degree,
+  skill, form answer and passing year are applied as asked, so the list shows the chip, "0 results found" and **"No
+  candidates match"** with Clear all. "I couldn't find a filter in that" is only for things no filter covers ("who play
+  cricket"). Before, the AI saw only the role's own values and called "from Mumbai" unsupported when nobody was from
+  there. Stage, fitness, status and gender stay fixed lists. "Not from <city>" works (current city). "Freshers" =
+  under 1 year or no experience on record; the panel's experience slider follows the same rule when its top is under
+  12 months. "More than 3 years" is now 3y 1m and up (was 4y). "From <city>" checks the **current** city only.
+  corporate-node 6f20d958, 33a71f93 / UAT aea0e7c4, a799dfd0; corporate-react-v2 2cf40a96 / UAT b71e9e10. Deploy
+  corporate-node first.
 - **AI read**: other sentences go to `POST /corporates/:cid/roles/v2/:roleId/applicants/ask` (corporate-node
   `RoleAtsSearchService`, gateway task `pl/corp-ats-search`, corporate-node key). The browser sends the role's
   filters as an attribute list (built-ins, every custom form question, email/name/phone); the AI returns

@@ -103,10 +103,19 @@ The one exception is **going back to a version**, see below.
    admin-node (max 20) and again in FDN. The reply cache key includes the current filters; they are logged in
    `talent.query_log.timings.follow_up_on`. Before this, the AI read a follow-up alone and the browser merged by
    attribute + operator, so filters could never be removed and "only freshers" gave 1–0 years = nobody.
-7. **Job titles that are not a role group** go to the nearest one: DevOps, cloud engineer, SRE and system
-   administrator → role "IT Infrastructure". That group is broader than DevOps, and some DevOps-type titles sit in
-   Software Engineering or Default, so it is not an exact DevOps list. "More than 3" is `gt`, "at least 3" is `gte`.
-   Commits (DEV / UAT): FDN 7fa71f3 / 493f1be, admin-node a0d4898 / c268e62, admin-react-v2 7365eaf / ce11802.
+7. **Job titles (DEV + UAT 2026-12-28; PROD pending).** `role` is a broad family (Software Engineering, IT
+   Infrastructure...). A specific title goes to the **`job_title`** filter: the AI writes up to 10 phrases (the title's own
+   words plus other names for the same job: devops → "devops", "dev ops", "site reliability", "sre") and they are matched
+   against the titles candidates typed (`student_profile.role_keys`), from the start of a word; phrases of 3 letters or
+   fewer must be a whole word. No per-title mapping to maintain; any title works, and one nobody has gives 0 results with
+   the filter shown. A must-have title and family are never both applied (`one_job`): the newer one stands. Scan ~40 ms
+   on PROD's 119k profiles. Needs the `job_title` row in `talent.attribute_def` (DB script
+   `Talent Search/20261228T054933Z__talent_job_title_filter.sql`), applied **after** the FDN deploy.
+8. **Freshers (DEV + UAT 2026-12-28; PROD pending).** "Fresher" = under 1 year, **or** no experience recorded and no job
+   listed. A listed job without dates is not a fresher (PROD ~4,000 people, mostly real job titles). PROD before: only
+   305 people with exactly 0; now ~106,700 profiles. "More than 3" is `gt`, "at least 3" is `gte`.
+   Commits (DEV / UAT): follow-ups FDN 7fa71f3 / 493f1be, admin-node a0d4898 / c268e62, admin-react-v2 7365eaf / ce11802;
+   titles + freshers FDN ddcf026, 696b8b3 / a4de2b3, df6d243.
 
 ## Jobs, roles and skills
 
