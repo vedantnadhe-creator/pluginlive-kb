@@ -13,6 +13,14 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## College course workspace and lesson availability on UAT, 28 December 2026
+
+UAT is live at [`bc4325829`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/bc4325829a246bf0e709c19d11eefe9533d46537), public entry `index-Bwnsmay_.js`, with rollback snapshot `~/banking-sb/snapshots/20261228T102331Z`. My Courses now groups the college workspace into **Study**, **Academic record**, and **Career**. Share with employers is available only within Career alongside Job readiness, avoiding duplicate navigation. On small screens the same groups are available through a compact selector rather than wrapped tabs.
+
+College Today prioritises the nearest dated assessment, class, assignment, or lesson action. Academic Curriculum cards that do not yet contain learner-visible lessons now show the planned/review date and faculty where available, plus a learner-controlled notification option instead of a generic “Lessons coming soon” state.
+
+Migration `20261228055100_college_lesson_availability.sql` adds four authenticated-only functions: `my_academic_subjects()`, `set_my_college_lesson_watch(uuid, boolean)`, `my_college_lesson_alerts()`, and `dismiss_my_college_lesson_alert(uuid)`. They reuse the existing enrolment and approved-content rules, store a watch only on the signed-in student profile, create at most one unread readiness notification per subject, and discard obsolete watches. UAT verification confirmed all four functions exist and `/today`, `/my-courses`, and `/academic-curriculum` return HTTP 200.
+
 ## Visual Learning on PROD, 27 December 2026
 
 At 16:53 UTC the payment gateways migration committed first and the Visual Learning migration committed second on `banking_prod`. The permission checks passed for the credential table, payment settlement, learner access and private guide data. The Visual Learning entry in Admin LLM Config was enabled. Individual checkout requires an active payment gateway and a priced organisation contract. At release time PROD had zero active payment gateways. [Payment gateways SQL](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20Payments/20261208T032401Z__payment_gateways.sql) · [Visual Learning SQL](https://github.com/PluginLive-Technologies/DB-Scripts/blob/main/Banking%20LMS%20Institute%20Plans/20261227T144821Z__visual_learning.sql)
