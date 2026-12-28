@@ -13,6 +13,15 @@ tags: [service, frontend, uat, supabase, lovable]
 > **What the app is (roles, features, content model, AI layer, risks):** see
 > `Infrastructure/banking-application-overview.md`. This page is the deploy/incident log.
 
+## Corporate Candidate learning and reports on UAT, 28 December 2026
+
+**V1.1.201** is live on UAT at [a056b5125](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/a056b51257b7f9c75a30ffad805d01b5512ddd25). The public entry is `index-CwjGsfkq.js`. The UAT rollback snapshot is `~/banking-sb/snapshots/20261228T115227Z`.
+
+- **My learning** opens with **Continue where you left off** and brings together Learning path, Trainer curriculum, Module groups, Modules and Journey workspace. The lesson player owns the completion control. Topic progress displays the saved state.
+- **Reports** groups Assessments, My SWOT, BI dashboard, Practice history, Proctoring and Projects. Saved report links open the corresponding tab. Locked features show the access reason and the relevant upgrade or trainer request. AI practice shows progress, retry and completion feedback.
+- An isolated corporate candidate signed in on UAT and reached all five learning options and six report tabs. Practice history reopened from its old address and retained its selection after reload. The trainer contact link opened successfully. The temporary candidate was removed.
+- Production was still serving V1.1.200 when UAT verification finished. Its database and application backup is on the Banking production VM at `/data/backups/prod-before-v1201-20261228T115319Z`. Archive checksums and a full database archive read passed.
+
 ## College course workspace and lesson availability on UAT, 28 December 2026
 
 UAT is live at [`bc4325829`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/bc4325829a246bf0e709c19d11eefe9533d46537), public entry `index-Bwnsmay_.js`, with rollback snapshot `~/banking-sb/snapshots/20261228T102331Z`. My Courses now groups the college workspace into **Study**, **Academic record**, and **Career**. Share with employers is available only within Career alongside Job readiness, avoiding duplicate navigation. On small screens the same groups are available through a compact selector rather than wrapped tabs.
