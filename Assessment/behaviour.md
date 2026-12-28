@@ -38,6 +38,23 @@ e.g. `B.E. - Computer Science and Engineering`, `MBA - Finance`.
 136 were Expert, 112 Master and 3 Practitioner. Proportional attainment remains
 available for partial matches in the JSON response.
 
+## Score -> proficiency level (band matching)
+
+`calculateProficiancyScores` turns each competency score into a level using
+`assessment.behavior_competency_levels`. Bands are stored to 2 decimals (e.g.
+Beginner 0-41.00, Apprentice 41.01-47.00; edges differ per competency) while scores
+carry 4. **The score is rounded to 2 decimals before matching** (DEV + UAT
+2026-12-28, student-node `e91ad493` / `3b93c2e1`; PROD pending). Before that, a score
+between two bands, such as 41.0072, matched none, was saved as `Unknown` and was drawn
+as a 0 bar; it is now Apprentice. Test: `test/behaviorProficiencyBands.spec.js`.
+
+- Critical Approach and Sales Acumen (Management) have overlapping bands
+  (Apprentice to 46.50, Practitioner from 46.01). The lower band wins.
+- Levels are saved at scoring time, so rows saved as `Unknown` before the fix stay so
+  until they are corrected in the data.
+- **Known open issue:** a partly answered attempt is normed against full-paper means,
+  so its score can be negative and is still `Unknown`. Some dropouts are scored too.
+
 ## Suitable job role matching (current behaviour)
 
 `getSuitableJobRoles(assessment_assigned_id)` -- one argument.
