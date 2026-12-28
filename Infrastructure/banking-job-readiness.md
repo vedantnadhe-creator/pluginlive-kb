@@ -7342,3 +7342,11 @@ UI only, no migration.
   - `student_module_topic_progress`: **Quiz passed / not passed yet · best N% (k attempts)** (pass at 70%), plus "Lesson read" for topics finished in the classic view.
 - Logic: `src/lib/moduleProgressTimeline.ts`; test `src/test/moduleProgressTimeline.test.ts`. Read-only UAT check: `~/banking-checks/lms-todo-20261218/history.cjs <uid> "<card title>"` (`GROUP` env = section name).
 - The DEV deploy that carried this also applied 8 migrations already on `Development` (paged reports, trainer module group actions, roster analytics). 6 of them were already present on DEV; all were trial-run first.
+
+### Candidate module/topic completion consistency (UAT `30a300967`, 28 December 2026)
+
+**UAT only; no database migration.** In the classic Candidate Journey module page, the checklist row in `module_progress` and the topic-card row in `student_module_topic_progress` are now kept in step when a learner marks or clears a topic. The page writes both records for the same action and updates the displayed module state only after both writes succeed; a failed write keeps the visible state unchanged and shows the existing retry message.
+
+Existing checklist completion is also passed into the topic-progress card, so a topic completed before the canonical topic-progress row existed renders as **100% complete** rather than looking unfinished or inviting a duplicate mark. The card's **Mark complete** action delegates to the same page-level completion route, and direct card writes use the shared topic-progress upsert helper, so a missing row is created safely. The completed control has a real check icon and an accessible state label.
+
+The UAT deployment took rollback snapshot `~/banking-sb/snapshots/20261228T103117Z`, serves `index-C1PW1em6.js`, and ran on checkout `30a300967255f8ed6a8ab7a4c6094c341c2a320f`. All 53 focused progress and guided-module checks plus TypeScript validation passed before activation; public HTML and the entry bundle returned HTTP 200 afterwards. Production promotion requires a supported Banking LMS v1 release target; the current OCI v2 workflow does not list that service.
