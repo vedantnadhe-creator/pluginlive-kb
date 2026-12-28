@@ -7,6 +7,12 @@ migration; DEV app (`Development`) does not contain the College module. **PROD: 
 Migration `supabase/migrations/20261205150000_college_gaps.sql`; DB-Scripts `Banking LMS College Mode/20261205T143328Z__college_gaps_golive_import_recovery_examprep_transcript.sql`.
 DB check (rolls back): `supabase/tests/college-gaps.sql`; unit tests `src/test/collegeGaps.test.tsx`.
 
+## Trainer session reporting and faculty marking safeguards on UAT, 28 December 2026
+
+UAT runs [`0a4e0e500`](https://github.com/PluginLive-Technologies/bankingjobreadiness/commit/0a4e0e500a8d76c66fedbd60bc59a7cf8192f557) on the `UAT` branch. This frontend-only release follows the college coursework release and has no database migration. The trainer dashboard requests only scheduled or live sessions at the source, so cancelled and completed sessions do not reappear in the upcoming-session list or its export. College faculty see the Faculty Profile label, while corporate trainers retain the corporate candidate terminology.
+
+In Faculty Portal assignment review, marks are checked against the configured maximum before a save request. A corrected score accepts zero and decimal values within range, while negative and over-maximum scores stay on the form with an accessible error. Live-session module selectors use unique accessible labels, and candidate search exposes a clear reset action with a specific empty-state message. The UAT deployment rebuilt the browser bundle on the UAT host, synchronized the runtime, and retained the normal recovery snapshot at `~/banking-sb/snapshots/20261228T102853Z`. The active checkout, public site, and static asset all verified at the release revision; the bundle contains no DEV, staging, or design host.
+
 ## HOD approvals and faculty corrections, V1.1.197
 
 In **Faculty Portal → Approvals**, each pending curriculum item opens the submitted lesson, textbook unit, admission batch, file or practice activity. A department head can approve or return submitted results for a course they also teach. A reviewer who prepared a lesson sees why another authorised reviewer must approve it. A failed decision keeps the review note available for a retry. Faculty see the reason for return in **My Courses → Content** and can submit a correction. Students see the published lesson under **Academic Curriculum** after independent approval for their validated batch.
