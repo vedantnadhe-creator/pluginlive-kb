@@ -132,6 +132,24 @@ Industry evidence: worked 1.0, internship 0.7, skill 0.5, role 0.5 (only roles t
 employer, `ROLE_INDUSTRIES` in `talent_facts.py`), department 0.3; at least 0.5 to join an industry.
 One skill alone is enough today, which may be generous.
 
+## Applied and Assessment filters (DEV only since 2026-12-28; UAT and PROD pending)
+
+"Who applied to Meesho for sales roles in the last 3 days" and "scored above 70 in Communication for Meesho" are
+**relation** filters: one application, or one assessment attempt, on which every part must hold together.
+
+- `applied`: company, role, city, dates. Read live from `corporate.job_role_student_map` (`is_applied = 1`), date
+  `applied_date` or else `created_at`. City is the job's; a job that lists none uses its company's city. Role is matched
+  on words of the job title, with synonyms from the AI.
+- `assessment`: type, marks (0 to 100), company, dates. Submitted attempts, linked by email. Marks use the same SQL as the
+  corporate screens (`services/assessment_score_sql.py` is a copy of corporate-node `assessmentScoreSql.js`: change both)
+  and count only once released. With several attempts, the best one that fits is shown. Behaviour has levels, so no marks.
+- Company names: exact name or brand, then whole words, then a small typo. A name that is not on PluginLive gives 0
+  results and a note. Companies typed by colleges (`institute_company_master`) are not searched by name.
+- A plain "aptitude/communication above X" still uses the profile score, as before.
+- Code: FDN `services/talent_relations.py`; a new relation is one function, its fields, one `talent.attribute_def` row
+  (`data_type = 'relation'`) and prompt lines. Marks are worked out per search (about 0.6 s over all UAT attempts).
+- Release order: FDN, DB script `*__talent_relation_filters.sql`, admin-node, admin-react-v2.
+
 ## College tiers
 
 India has no official tiers. Ours: the brand list (IIT, NIT, IIIT, IIM, AIIMS, IISc, IISER, BITS, NLU)
