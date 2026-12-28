@@ -1,4 +1,4 @@
-# LMS v2 Course Builder (DEV 2026-12-23, UAT 2026-12-24, PROD pending)
+# LMS v2 Course Builder (DEV 2026-12-23, UAT 2026-12-24, PROD 2026-12-25)
 
 Admin UI `admin.<env>.pluginlive.com/v2/course-builder` (sidebar "LMS courses") → admin-react-v2 BFF `/v2/api/course-builder/*`
 (PluginLive admins only) → admin-node `/lms/course-builder/*` (`LMS_COURSE_API_URL`, `LMS_COURSE_BUILDER_KEY`) → lmsv2-node
@@ -20,6 +20,12 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
 - Old courses: `scripts/course-migrate.js list|dry-run|migrate|verify|switch|unswitch|rollback`. UAT 2026-12-24: all 39 module
   groups copied + verified exact (topics, learners, progress), **none switched** — learners stay on the old course until
   `switch --group <id>` (one at a time, on request only). Reports `~/lmsv2-db-merge/reports/course-migrate-*.txt` on UAT.
+- **PROD 2026-12-28:** the builder list was empty because old courses had never been copied. 37 of 38 module groups copied with
+  learners + progress and verified exact ("Banking Testing" is an empty draft, not copied); **none switched**. The PROD image has
+  no `scripts/`, so it ran `courseMigrationService` through `node -` in the lmsv2-node pod (`~/lmsv2-db-merge/course-copy-prod.js`).
+- **Gotcha, copied tasks:** a copied Workspace task holds only `task.legacy.packId`, which `isGenerated` (admin-react-v2
+  `builderData.ts`) counts as unwritten, so opening the course in the builder auto-writes a new AI task over the copy's link to the
+  original. PROD: Client Relationship Associate (20 tasks), Wealth Management Trainee — Private Banking (14). Old courses unaffected.
 - admin-react-v2 on UAT got `src/lib/jev/adminGate.ts` (shared admin gate) and `AuthProfile.admin_role_id/is_active` without the
   Oli assistant; the design-round commit also made the floating bulk bar a pill (assessment detail, talent search).
 
