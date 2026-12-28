@@ -94,6 +94,20 @@ The one exception is **going back to a version**, see below.
    Live DEV + UAT 12-26 (FDN DEV a131e15 / UAT c15b0cc, admin-node 4a78c69 / 87fc303, admin-react-v2 76acd63 /
    0fd94e7); **PROD pending**.
 
+6. **Follow-ups (DEV 2026-12-26, UAT 2026-12-28; PROD pending).** With filters on screen, the page sends
+   `{query, current: [filters on screen]}`. The AI gets both and answers with the **complete new list**: untouched
+   filters stay, "X instead" / a new value replaces, "remove the ... filter" drops, a contradiction replaces ("only
+   freshers" replaces experience ≥ 1), a full new question replaces everything. The page shows that list as
+   returned (no merging in the browser). Nothing understood → current filters stay and the band says
+   "Not searchable yet: ...". "Remove all filters" goes back to the start. `current` is validated in the BFF and
+   admin-node (max 20) and again in FDN. The reply cache key includes the current filters; they are logged in
+   `talent.query_log.timings.follow_up_on`. Before this, the AI read a follow-up alone and the browser merged by
+   attribute + operator, so filters could never be removed and "only freshers" gave 1–0 years = nobody.
+7. **Job titles that are not a role group** go to the nearest one: DevOps, cloud engineer, SRE and system
+   administrator → role "IT Infrastructure". That group is broader than DevOps, and some DevOps-type titles sit in
+   Software Engineering or Default, so it is not an exact DevOps list. "More than 3" is `gt`, "at least 3" is `gte`.
+   Commits (DEV / UAT): FDN 7fa71f3 / 493f1be, admin-node a0d4898 / c268e62, admin-react-v2 7365eaf / ce11802.
+
 ## Jobs, roles and skills
 
 `talent.student_profile.jobs` keeps every job from `student.resume.work_experience` with the title and
