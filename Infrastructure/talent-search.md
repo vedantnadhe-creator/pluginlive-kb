@@ -132,7 +132,7 @@ Industry evidence: worked 1.0, internship 0.7, skill 0.5, role 0.5 (only roles t
 employer, `ROLE_INDUSTRIES` in `talent_facts.py`), department 0.3; at least 0.5 to join an industry.
 One skill alone is enough today, which may be generous.
 
-## Applied and Assessment filters (DEV only since 2026-12-28; UAT and PROD pending)
+## Applied and Assessment filters (live on DEV since 2026-12-28; code on the UAT branches but not deployed there; PROD pending)
 
 "Who applied to Meesho for sales roles in the last 3 days" and "scored above 70 in Communication for Meesho" are
 **relation** filters: one application, or one assessment attempt, on which every part must hold together.
@@ -143,8 +143,11 @@ One skill alone is enough today, which may be generous.
 - `assessment`: type, marks (0 to 100), company, dates. Submitted attempts, linked by email. Marks use the same SQL as the
   corporate screens (`services/assessment_score_sql.py` is a copy of corporate-node `assessmentScoreSql.js`: change both)
   and count only once released. With several attempts, the best one that fits is shown. Behaviour has levels, so no marks.
-- Company names: exact name or brand, then whole words, then a small typo. A name that is not on PluginLive gives 0
-  results and a note. Companies typed by colleges (`institute_company_master`) are not searched by name.
+- Company names: exact name or brand, then whole words, then spelling, word by word. 83% alike or more, and only one such
+  company, is used. 65% to 83%, or a tie, gives 0 results with "Did you mean Netflix?" buttons (`unknown_companies` in the
+  response). Below that the page says the company is not on PluginLive. Vector search was tested for this and is worse:
+  it put "amazon" nearer to Netflix than "netflx". The company list is never sent to the AI. Companies typed by
+  colleges (`institute_company_master`) are not searched by name.
 - A plain "aptitude/communication above X" still uses the profile score, as before.
 - Code: FDN `services/talent_relations.py`; a new relation is one function, its fields, one `talent.attribute_def` row
   (`data_type = 'relation'`) and prompt lines. Marks are worked out per search (about 0.6 s over all UAT attempts).
