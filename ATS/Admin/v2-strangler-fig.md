@@ -359,3 +359,7 @@ Full UAT topology:
 ## Shared creation package
 
 The creation wizard now comes from `design-system` as `@pluginlive-technologies/assessment-creation` 0.1.2 in Admin and Corporate v2. Legacy Admin redirects into v2 and does not install the package. See [shared assessment architecture and release](../../Assessment/shared-assessment-creation.md). Institute is excluded.
+
+## Mobile side menu (below 1024px)
+
+Below 1024px the v2 sidebar is a drawer opened from the top-bar menu button. When open it uses `--z-overlay` (50), above the scrim (45) and the top bar (40); at the default `--z-sticky` the scrim swallows every tap on the menu. It closes on a tap outside, or on picking a v2 item: the shell stays mounted across client-side navigation, so `Sidebar.tsx` `Leaf` closes it itself. Status 2026-12-28: live on DEV, merged to the `UAT` branch but not yet built there, PROD pending.
