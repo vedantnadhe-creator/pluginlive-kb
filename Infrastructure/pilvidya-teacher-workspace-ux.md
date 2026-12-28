@@ -1,6 +1,15 @@
 # aividya — Teacher workspace UX (UAT, feat/chat-simulations 104a20c9)
 
-The teacher workspace is organized around a daily teaching loop rather than a long catalogue of screens. This is a frontend-only release; it adds no tables, migrations, or new RPC contracts.
+The teacher workspace is organized around a daily teaching loop rather than a long catalogue of screens. The initial release was frontend-only. Later UAT revisions add scoped teacher RPCs for daily actions and review queues.
+
+## Daily actions, review queues and operations shortcuts (UAT `c20656a4`, 28 December 2026)
+
+- **My Day** now begins with three count-based actions. **Take attendance** opens the next incomplete period or daily register, **Mark submissions** opens Homework filtered to work needing marking, and **Follow up students** opens the relevant My Class attention cohort. The attendance choice prefers the current period, then an earlier unfinished register, then a daily register before future periods. Saving attendance refreshes its action count.
+- Follow-up totals use `teacher_day_follow_ups()`. It returns only the teacher's homeroom and assigned subject classes, counts a learner once even when the teacher teaches more than one subject, and uses the same attention flags as My Class. It is executable by `authenticated` and revoked from `anon`.
+- **Progress Cards** has a clear **Choose a student to begin** state. `teacher_progress_card_roster(...)` gives the signed-in teacher a paged roster, count of unfinished six-domain ratings, and up to five Start review or Continue review shortcuts for the selected class, academic year, and term. A teacher's own completed ratings decide the queue. Another teacher's ratings do not complete it.
+- **My workload** is available to every teaching staff member at `/teacher/my-workload`. It shows their own timetable, cover periods, homework to mark, lesson plans awaiting review, and leave requests with links to the relevant queues. Leaders retain the school-wide `/teacher/workload` comparison. Operations-only staff are sent to School Operations.
+- **School Operations** keeps its searchable full catalogue. Its home also gives each role up to three permitted pinned tasks and retains five recent permitted tasks in browser storage, scoped by account, school, and role. A search does not replace the active task until the user chooses a result.
+- Applied UAT migrations are `20261228100000_teacher_progress_review_queue.sql`, `20261228101000_teacher_homework_filters.sql`, and `20261228102000_teacher_day_follow_ups.sql`. They create or replace functions only and do not change tables or school data.
 
 ## P0 — start with today's work
 

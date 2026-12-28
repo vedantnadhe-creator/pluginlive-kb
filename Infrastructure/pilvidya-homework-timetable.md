@@ -16,6 +16,13 @@ it or returns it for a redo. Students also see their own periods for the day and
 - Parents can open **Class homework** on Today or This Week for the selected, verified child. The open and overdue counts include returned assignments. Submitted counts work awaiting marking. Marked work shows the teacher's score. Each list previews up to five assignments. **Refresh homework** updates these figures independently of the daily AI digest. [Family home on UAT](https://pilvidya.uat.pluginlive.com/parent)
 - The live parent query is restricted to the parent dashboard service. It checks the verified family link and uses the child's school, class and section to find assignments. Its response contains summaries and marks. The student's answers, attachments and written teacher feedback stay in the student and teacher journeys. [Application release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/441f4e5d2680fe45d87a9b3052eaa44f4cba31f5)
 
+## Teacher homework action filters on 28 December 2026
+
+- `/teacher/homework` combines a title or subject search, class picker, and **Needs marking**, **Due today**, and **Overdue** filters. The query and counts are filtered on the server before pagination, and changing a filter resets the page.
+- **Needs marking** contains assignments with submitted work. **Due today** uses the Asia/Kolkata calendar day. **Overdue** contains an assignment past its deadline when an eligible learner in the assigned class or section has not submitted it or has work returned for revision. An assignment with every eligible submission recorded does not appear as overdue.
+- `teacher_homework_history_page(search, page, size, filter, class)` limits a page to 50 assignments and returns the page, filtered total, and marking counts together. The older three-argument function remains and delegates to the unfiltered view for existing callers.
+- Migration `20261228101000_teacher_homework_filters.sql` is applied on UAT. Both signatures are executable by `authenticated` and revoked from `anon`.
+
 ## Teacher timetable validation (2026-11-18)
 - `/teacher/ops#timetable` keeps each period's mapped subject teacher rather than stamping the saving teacher on every period.
 - UI and `teacher_replace_timetable_slots(uuid,jsonb)` reject assigning the same teacher to another class at the same day/period in that school. Duplicate day/period slots and invalid periods are rejected; selected teachers must belong to the school.
