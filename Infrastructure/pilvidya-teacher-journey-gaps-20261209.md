@@ -20,6 +20,26 @@ Audit kit: `~/pilvidya-checks/teacher-agent/` (inventory/walk/mobile); UAT E2E: 
 
 Sign-in was not slow: real time from submit to My Day periods is ~2.3 s (the 13 s in the audit was the test kit's fixed waits).
 
+## Daily operations follow-up (UAT `bf2c4a96`, 2026-12-28)
+
+- **Plan reviews are leadership-only in the application.** The page waits for the membership-role lookup before loading
+  its review queue. A non-leader who opens the route directly gets an explanatory state and a link to their own lesson
+  plans; a principal's authenticated application role remains sufficient while the institute membership lookup is pending.
+- **My Day now counts the whole teaching remit.** `teacher_day_follow_ups()` combines class-teacher and assigned teaching
+  classes, deduplicates learners, and returns the flagged-student total plus per-class low-attendance (<75%), missing
+  homework and low-mark (<40%) counts. The My Day action opens the matching **My Class → Needs attention** filter instead
+  of leaving the teacher at an unfiltered roster.
+- **Progress-card review is usable for large classes.** `teacher_progress_card_roster(...)` verifies the teacher's school,
+  pages 25 learners at a time, supports search, returns a pending-review count and provides five unfinished review
+  shortcuts. It only reads the caller's teacher-authored HPC entries for the selected term.
+- **Homework history is filterable.** Teachers can search or constrain their own active assignments by class and by
+  **Needs marking**, **Due today**, or **Overdue**. The RPC caps a page at 50 rows and retains the three-argument
+  `teacher_homework_history_page` compatibility wrapper for older clients.
+- These are function-only UAT migrations: `20261228100000_teacher_progress_review_queue.sql`,
+  `20261228101000_teacher_homework_filters.sql` and `20261228102000_teacher_day_follow_ups.sql`. They are applied on
+  UAT; PROD remains out of scope. See the
+  [combined UAT release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/bf2c4a9668847bdf15e3769501b6e801676a76e4).
+
 ## Gotchas
 - React Query keys: My Class caches `[overview, targets]` under `class_teacher_overview`; My Day / Insights use
   `class_overview_students` for the bare overview. Sharing the key crashed My Day → My Class ("This screen needs to restart").

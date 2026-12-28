@@ -15,11 +15,33 @@ On UAT, **Messages → School messages** loads notices for the signed-in student
 
 After an assessment, **Your progress so far** includes earlier answers and totals recorded under the subject’s identifier or board-specific name. **My Progress** uses the same subject names for recent tests and trends. For ICSE learners, work saved as `computer` appears under **Computer Applications**. The trend chart groups up to the latest 50 tests into eight seven-day periods or six calendar months. Each test contributes to one period per chart, and accuracy uses the number of questions answered correctly divided by the total number of questions in the period’s tests. [Student progress](https://pilvidya.uat.pluginlive.com/student/progress)
 
-**My Progress** labels all six views on phones and shows which view is selected. Small screens use two rows so students can reach **Trends**, **History** and **Rankings** by name. [26 December UAT release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/7bdb657f3c9a2c57641c5296cc9ca795b2f53164)
+**My Progress** labels all six views on phones and shows which view is selected. Small screens use two rows so students can reach **Trends**, **History** and **My subjects** by name. [26 December UAT release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/7bdb657f3c9a2c57641c5296cc9ca795b2f53164)
 
 The release check used a dedicated Class 10 ICSE student. All 32 student destinations opened on desktop Chromium and emulated Android. The student reopened a completed school lesson, its subject catalogue and the expected saved assessment result for each of 16 subjects. A newly submitted Computer Applications paper scored 100%, and the scheduled Foundation mock showed 20%. The weekly and monthly accuracy charts matched the underlying test history. The student also reopened a school teacher’s reply on both devices.
 
 The UAT catalogue has 72 globally mapped ICSE Class 10 topics across nine subjects. On 26 December 2026, those topic IDs had zero linked published curriculum lessons and zero linked global question-bank items. The subject checks used the test school’s published lessons and assessments.
+
+## Student privacy and resilient AI requests (UAT `bf2c4a96`, 2026-12-28)
+
+- **Test Series is private for learners.** `test_series_results(item_id)` returns a signed-in student only their own
+  `{ score }`. It does not return a class rank, cohort size, percentile, another learner's id or name. School staff keep
+  their scoped result board, including those fields, for academic follow-up. `/student/test-series` therefore shows the
+  learner's own best score only.
+- **The former comparison deep link is safe.** `/student/progress#compare` remains supported for bookmarks but is labelled
+  **My subjects** and is built only from the learner's already-loaded subject progress. It makes no peer-result query and
+  has no ranking or comparison language.
+- **Ask AI has a hard client deadline.** AI Coach aborts the browser request after 35 seconds through `invokeEdge`'s
+  authenticated direct transport (the Supabase functions SDK does not honour an `AbortSignal`). The selected subject and
+  topic remain in place and the learner gets a plain retry message rather than a raw Edge Function error. The service
+  keeps its 12-second provider-attempt and 30-second interactive-request budgets; question generation has the same
+  bounded interactive request path.
+- **Robo board payloads are provider-compatible.** The generated board response uses one display-content shape with
+  optional table rows rather than a strict JSON-schema `oneOf`, which some providers reject.
+- **Small-screen fixes:** curriculum cards may shrink without horizontal overflow, the Due Today refresh control retains
+  its label, and the Today primary touch target is at least 44 px.
+- **Release check:** the deployed student privacy screen contained no ranking language; when the lesson service was
+  unavailable, AI Coach showed its retry state in about 3.5 seconds with no raw function error. See the
+  [UAT release](https://github.com/PluginLive-Technologies/eduspeak-india/commit/bf2c4a9668847bdf15e3769501b6e801676a76e4).
 
 ## Assigned MCQ assessment integrity (UAT `015cca3e`, 2026-11-30)
 
