@@ -559,6 +559,7 @@ Chapter 7 voice call and Final Part D open directly, no page errors.
 - admin-react-v2 UAT `f884c63`: Course Builder format toolbar, Add section menu, copied tasks are never auto-written.
 - lmsv2 UAT `5e29732d` + migration `20261229040000_video_watch_gate_60` (applied): 60% video rule, chapter / sub-chapter wording,
   mobile fixes.
-- **Open:** after this deploy `/lms/` and `/lms/candidate/` on UAT answer 403 for every file. The code builds cleanly, so the likely
-  cause is file permissions on the published folder `/var/www/lmsv2-uat/{admin,candidate}` (web server cannot read it).
+- **Fixed 29 Dec:** after this deploy `/lms/` and `/lms/candidate/` on UAT answered 403 for every file, because the deploy created the two
+  published folders readable by their owner only. Fix, on UAT: `sudo chmod -R a+rX` on both folders under `/var/www/lmsv2-uat`. Both pages load
+  again (they go to sign-in). It can come back on the next `lmsv2-react` deploy until that deploy sets `umask 022`.
 - Not released: Google Meet links.
