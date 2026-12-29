@@ -54,4 +54,10 @@ When working on a feature, check the relevant file here **before asking the user
 - `Infrastructure/pilvidya-schools-staff-and-operations.md` — aividya (EduSpeak) admin Institutes / Teachers / Institute Users (staff roles) and **School Operations working-school access rules** (staff vs admin school picker, sensitive-module gates, ops function caller checks)
 - `Infrastructure/uat-docker-build.md` — UAT image builds failing on apt (`exit code: 100`), the deb.debian.org HTTP stall, why the package layer rebuilds every deploy, rollback tagging
 
+## Rules for new apps
+
+- **New UI app built with Vite: the Vite version must be above 7.3.8** (Kushal, 2026-12-29). Set the lower limit in
+  `package.json` (for example `"vite": ">7.3.8"` or a caret range on a newer release), commit the lock file, and check the
+  installed version with `npm ls vite`. This also applies when an app is started from a template or copied from an older one.
+
 Read only what's relevant to the current task. Do not read all files upfront.
