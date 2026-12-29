@@ -2373,4 +2373,5 @@ Ticket ISS-mxn70ppn4b463c. LIVE DEV (FDN + corp-node, 2026-12-16) and UAT (2026-
 
 Certificates, projects, internships and jobs from the form are kept next to the resume's; the resume wins only on the same item.
 `services/resume_precedence.py`, `workers/normalization_worker.py`. UAT `bb604fcd` (`ea7ed51` + `30c04fb`, never ship the first alone).
-The API was deployed on UAT; **confirm the worker containers were recreated**, the fix runs in `datanormalization-worker`.
+UAT: API deployed 06:30Z, all four worker containers recreated 07:18Z on 29 Dec. The fix runs in `datanormalization-worker`, and a normal
+deploy replaces only the API, so recreate the workers after every deploy.
