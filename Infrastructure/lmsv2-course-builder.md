@@ -76,7 +76,7 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
   (submission collapsed). Verified on DEV with a temporary attempt row (DEV/UAT have no new-format scored tasks yet).
 - **Corporate course index (#14, #16)**: see `ATS/Corporate/trainings-v2.md` "Course index states".
 
-## Google Meet links for live sessions — DEV 2026-12-28, UAT 2026-12-29 (switched ON on both 2026-12-29, Google account not connected yet; PROD pending)
+## Google Meet links for live sessions — DEV 2026-12-28, UAT 2026-12-29 (switched ON on both 2026-12-29, connected on DEV, UAT still needs the Connect click; PROD pending)
 - **Now, on DEV and UAT:** the four `GOOGLE_MEET_*` settings are set (client "Course Builder Meet", project `pluginalex`). Until an admin clicks Connect Google the form shows that button; pasting a link always works. Events saved with the old made-up links need a real link and a publish.
 - **When switched on:** an admin clicks **Connect Google** once per environment (popup), then **Generate** creates a Meet space owned by that account. `accessType: OPEN`, so anyone with the link joins without waiting. A space has no date: moving a session keeps its link.
 - **Flow:** admin v2 `/api/course-builder/google/*` → admin-node `/lms/course-builder/google/*` → lmsv2-node `/course/builder/google/{status,start,complete,meet-link}` (`app/services/courseMeetService.js`). Google returns to `/v2/api/course-builder/google/callback`, which hands the code to `/v2/google-connected`. The state is encrypted, tied to the admin who started, and lasts 10 minutes.
