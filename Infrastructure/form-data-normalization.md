@@ -2368,3 +2368,9 @@ Ticket ISS-mxn70ppn4b463c. LIVE DEV (FDN + corp-node, 2026-12-16) and UAT (2026-
   deactivated yet. Students already ingested are not backfilled; only new ingests get the fix.
 - UAT deploy note: `auto_deploy.sh form-data-normalization` recreated only the API container. The worker, cron,
   export-worker and talent-worker were recreated by hand from their `docker inspect` Env and Cmd on the new `datanormalization:api`.
+
+## Resume and form lists both kept (DEV + UAT 2026-12-29; PROD pending)
+
+Certificates, projects, internships and jobs from the form are kept next to the resume's; the resume wins only on the same item.
+`services/resume_precedence.py`, `workers/normalization_worker.py`. UAT `bb604fcd` (`ea7ed51` + `30c04fb`, never ship the first alone).
+The API was deployed on UAT; **confirm the worker containers were recreated**, the fix runs in `datanormalization-worker`.

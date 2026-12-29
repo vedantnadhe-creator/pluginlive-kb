@@ -26,7 +26,7 @@ as old courses). PRD: pl-uat-public-docs/prds/PRD-course-builder-backend.html.
 - **Gotcha, copied tasks:** a copied Workspace task holds only `task.legacy.packId`, which `isGenerated` (admin-react-v2
   `builderData.ts`) counts as unwritten, so opening the course in the builder auto-writes a new AI task over the copy's link to the
   original. PROD: Client Relationship Associate (20 tasks), Wealth Management Trainee — Private Banking (14). Old courses unaffected.
-  **Fixed on DEV 2026-12-28** (admin-react-v2 49c64d1; UAT/PROD pending): `isCopied` / `pregenWork` leave copied tasks alone, and the
+  **Fixed on DEV 2026-12-28** (admin-react-v2 49c64d1; UAT 2026-12-29 f884c63; PROD pending): `isCopied` / `pregenWork` leave copied tasks alone, and the
   block and Publish dialog say they are copied. Publish stays blocked for them (server `TASK_NOT_WRITTEN`) on purpose: the new
   course player can't run `task.legacy`, it only shows the topic as a page. Each one needs a new task before publishing.
 - admin-react-v2 on UAT got `src/lib/jev/adminGate.ts` (shared admin gate) and `AuthProfile.admin_role_id/is_active` without the

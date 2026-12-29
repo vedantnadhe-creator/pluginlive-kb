@@ -551,3 +551,14 @@ Data on PROD the same day: Client Relationship Associate course copied from DEV 
 `open_navigation = true` on it, Jershini enrolled (learner account `bc114f47` and her admin-side account `96823b8f`, where a
 PluginLive admin's sign-in lands). Checked on PROD as both accounts: index without dates ("Chapter 1 of 11"), Chapter 4, the
 Chapter 7 voice call and Final Part D open directly, no page errors.
+
+## UAT release 2026-12-29 (PROD pending)
+
+- lmsv2-node UAT `1f8dcec`: simulation client rules, optional one-attempt quizzes (`metadata.lms.quiz_attempts = 1`), stored chapter
+  quiz questions first, 60% video rule, Course Builder AI follows the course skill, publishing a copied course moves its learners.
+- admin-react-v2 UAT `f884c63`: Course Builder format toolbar, Add section menu, copied tasks are never auto-written.
+- lmsv2 UAT `5e29732d` + migration `20261229040000_video_watch_gate_60` (applied): 60% video rule, chapter / sub-chapter wording,
+  mobile fixes.
+- **Open:** after this deploy `/lms/` and `/lms/candidate/` on UAT answer 403 for every file. The code builds cleanly, so the likely
+  cause is file permissions on the published folder `/var/www/lmsv2-uat/{admin,candidate}` (web server cannot read it).
+- Not released: Google Meet links.

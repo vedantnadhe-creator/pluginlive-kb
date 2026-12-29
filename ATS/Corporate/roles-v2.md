@@ -1616,7 +1616,7 @@ Per role `job_roles.intake_mode` — `queue` is the default and every role is on
 form-data-normalization through `corporate.application_intake_jobs` + BullMQ `intake.dispatch`
 instead of the Google Sheet (apply → searchable ~20 s vs minutes). See `application-intake-queue.md`.
 
-## Education timeline: certifications and Class 10/12 years (DEV 2026-12-28; on the UAT branch, not deployed yet; PROD pending)
+## Education timeline: certifications and Class 10/12 years (DEV 2026-12-28, UAT 2026-12-29; PROD pending)
 
 The role page's Educational Qualification cell / hover timeline reads `profile.certifications` and `profile.levelYears`;
 corporate-node never sent either, so certifications never showed. `profileOf` (`app/models/RoleApplicantsV2.js`) now sends:
@@ -1627,3 +1627,14 @@ corporate-node never sent either, so certifications never showed. `profileOf` (`
 
 No schema change, but PROD must have `student.role_application_resume` (its DB-Scripts header still says PROD pending): check before release.
 Commits: corporate-node Development b96ca2f1, UAT a0b70c99.
+
+## UAT release 2026-12-29 (PROD pending)
+
+- corporate-node UAT `5fa1953a`, corporate-react-v2 UAT `51faf5d7`: edit a candidate (this application only, email locked once an
+  assessment or training was sent), delete own note, notes for up to 50 candidates, screening status, Add candidates › Invited
+  (emails the application link), undated certificates above the school entries.
+- student-node UAT `f2a8ea16`: an existing student's new application fills blanks in their profile (off switch
+  `EXISTING_PROFILE_MERGE=false`); proctoring finalize is skipped when proctoring was off.
+- fastapi-ai-engine UAT `a330cd4b`: the CV parser reads each certificate's issuer.
+- form-data-normalization UAT `bb604fcd`: see `Infrastructure/form-data-normalization.md`.
+- Not released: Google Shared Drive changes, Job Readiness changes.
