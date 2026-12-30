@@ -362,4 +362,6 @@ The creation wizard now comes from `design-system` as `@pluginlive-technologies/
 
 ## Mobile side menu (below 1024px)
 
-Below 1024px the v2 sidebar is a drawer opened from the top-bar menu button. When open it uses `--z-overlay` (50), above the scrim (45) and the top bar (40); at the default `--z-sticky` the scrim swallows every tap on the menu. It closes on a tap outside, or on picking a v2 item: the shell stays mounted across client-side navigation, so `Sidebar.tsx` `Leaf` closes it itself. Status 2026-12-28: live on DEV, merged to the `UAT` branch but not yet built there, PROD pending.
+Below 1024px the v2 sidebar is a drawer opened from the top-bar menu button. When open it uses `--z-overlay` (50), above the scrim (45) and the top bar (40); at the default `--z-sticky` the scrim swallows every tap on the menu. It closes on a tap outside, or on picking a v2 item: the shell stays mounted across client-side navigation, so `Sidebar.tsx` `Leaf` closes it itself. The drawer is `100dvh` tall so the phone browser's address bar doesn't hide the account row. PROD pending (2026-12-30).
+
+At every width only the main menu (`.side-nav-main`) scrolls when the window is short; the logo and account row stay in view. The collapsed 72px rail hides its scrollbar until it expands. The account menu opens beside its row, or above it when there is no room (phones).
