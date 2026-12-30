@@ -168,7 +168,8 @@ Branch `feat/talent-candidate-details` in form-data-normalization, student-node,
 - **Resume**: admin-node `GET /meta-dashboard/talent-students/:id/resume` sends the file, never its link, and opens only known
   file stores. Files in the private Oracle bucket need the storage key (off on new DEV).
 - **Notes**: `admin.candidate_notes`, PluginLive admins only. Needs the DB-Scripts file
-  `Talent Search/20261230T062630Z__candidate_notes_and_round_grants.sql`; until then: "Notes are not set up on this server yet".
+  `Talent Search/20261230T062630Z__candidate_notes_and_round_grants.sql`
+  (DEV done 2026-12-30; UAT and PROD pending); without it: "Notes are not set up on this server yet".
 - **Edit**: admin-node passes the admin's own token to student-node `GET / PATCH /students/:id/admin-profile`. Name, phone,
   own city/state, education (year, marks, degree + department from the master list) and jobs. Only sent fields change. Email is
   not editable and the phone is the contact number, not the sign-in number. Every edit makes a version and an audit row.
