@@ -153,6 +153,27 @@ One skill alone is enough today, which may be generous.
   (`data_type = 'relation'`) and prompt lines. Marks are worked out per search (about 0.6 s over all UAT attempts).
 - Release order: FDN, DB script `*__talent_relation_filters.sql`, admin-node, admin-react-v2.
 
+## Candidate details, sorting and drawer actions (live on DEV since 2026-12-30; UAT and PROD pending)
+
+Branch `feat/talent-candidate-details` in form-data-normalization, student-node, admin-node and admin-react-v2 (not merged).
+
+- **Details on every result** (`services/talent_details.py`, one query per table for a page): email, phone, gender, age,
+  registered date, own city, skills, certifications, education by level, assessment count and average per type, overall
+  average, applications with rounds, last 20 activities. `null` = not on record, never 0; `[]` = none. If the read fails the
+  fields are left out and the search still answers.
+- **Average score** = mean of every released score of submitted, non-practice attempts. The table and the sort use the same one.
+- **Rounds** come from `corporate.stage_dispatches` when the service may read it, else from `stage_history` (names only, no
+  dates or scores). Below / cleared needs the round's `passBar`.
+- **Sort**: `sort` = match | marks | experience | avg_score, `direction` = asc | desc. It orders the whole result; blanks last.
+- **Resume**: admin-node `GET /meta-dashboard/talent-students/:id/resume` sends the file, never its link, and opens only known
+  file stores. Files in the private Oracle bucket need the storage key (off on new DEV).
+- **Notes**: `admin.candidate_notes`, PluginLive admins only. Needs the DB-Scripts file
+  `Talent Search/20261230T062630Z__candidate_notes_and_round_grants.sql`; until then: "Notes are not set up on this server yet".
+- **Edit**: admin-node passes the admin's own token to student-node `GET / PATCH /students/:id/admin-profile`. Name, phone,
+  own city/state, education (year, marks, degree + department from the master list) and jobs. Only sent fields change. Email is
+  not editable and the phone is the contact number, not the sign-in number. Every edit makes a version and an audit row.
+- **Not included**: LMS activity (enrolments do not link to students on DEV); the files button in the search bar (parked).
+
 ## College tiers
 
 India has no official tiers. Ours: the brand list (IIT, NIT, IIIT, IIM, AIIMS, IISc, IISER, BITS, NLU)
