@@ -88,6 +88,16 @@ Deepgram, ElevenLabs, Sarvam, Azure Speech, Gemini TTS, Veo and Runway calls fro
   OOM-killed 2026-12-25 20:33Z (42 s down).
 - **PROD (still pending):** the other speech/media relays: add both relay files to the `litellm-files` ConfigMap and the custom provider to the PROD config, register deployments with PROD keys, add tasks and key grants; fast-api via the v2 release workflow with the flag; LMS v2 PROD after its Supabase exit.
 
+## Provider keys kept in the gateway (stored credentials) - DEV + UAT 2026-12-30; PROD pending
+
+Every AI provider key belongs in its environment's gateway, including keys no app uses. Unused keys are LiteLLM **credentials** (`GET /credentials`, encrypted): stored with a status, not attached to any model.
+
+- **UAT (13):** names start with `in-use--`, `switched-off--` (OpenAI, DeepSeek, GLM, NVIDIA, Wan, custom video from LMS settings) or `leftover--` (Gemini x2, Groq, OpenAI resume parser, OpenRouter, Chroma). The description has the result of the 2026-12-30 key check.
+- **DEV (2):** `gemini-oli`, `openai-resume-parser`, in `config.yaml` `credential_list` (DEV has `store_model_in_db: false`), values in `gateway.env`.
+- **Guard:** `pl_openai_fallback.py` refuses (403) a request that names a `litellm_credential_name`; without it an unrestricted app key could use a stored key.
+- **TypeSafe (Jev):** relay `/provider/typesafe/v1/systemone`, deployment `typesafe-jev`; the UAT phone worker's `jev.py` uses it when `SPEECH_VIA_GATEWAY` is on (about 35 ms slower).
+- **Eduspeak (`eduspeak-india-node`, UAT):** task `pl/eduspeak-questions`, own gateway key; the OpenAI SDK reads `OPENAI_BASE_URL`, so only env changed. Its old OpenAI key was already rejected (401), so questions had been coming from the stored bank. `mandate-node` has the same key in env but its code makes no OpenAI call.
+
 ## Changing a model without restarting services or LiteLLM
 
 Policy directory is bind-mounted read-only at `/app/policies`, so an atomic host file replacement is visible immediately. Copy the environment's active policy, edit the chosen task, and validate before applying:
