@@ -151,6 +151,11 @@ One skill alone is enough today, which may be generous.
 - A plain "aptitude/communication above X" still uses the profile score, as before.
 - Code: FDN `services/talent_relations.py`; a new relation is one function, its fields, one `talent.attribute_def` row
   (`data_type = 'relation'`) and prompt lines. Marks are worked out per search (about 0.6 s over all UAT attempts).
+- **"Did you mean" for job names** (`services/talent_roles.py`, rule set by Kushal 2026-12-30, live on DEV and UAT): only when a
+  job name could be the applied **or** the experience filter ("sales executive in Pune"). Words like "applied" / "applicants"
+  or "worked" / "ex" / "2 years" settle it without a question. Options are "Applied for this role" / "Worked as this before",
+  never a list of roles or companies. A short form alone ("GET") is asked before searching. A role nobody applied for still
+  gets close role names.
 - Release order: FDN, DB script `*__talent_relation_filters.sql`, admin-node, admin-react-v2.
 
 ## Candidate details, sorting and drawer actions (live on DEV and UAT since 2026-12-30; PROD pending)
