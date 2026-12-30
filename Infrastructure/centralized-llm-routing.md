@@ -412,3 +412,21 @@ commit, because UAT's version is part of the video checker work on PROD hold.
 Aividya release `a5744213` sends new Google teacher clips to `pl/aividya-lesson-video`. The existing `aividya-app` virtual key has the task grant. The media relay at `/provider/aividya-lesson-video` maps an eight-second 720p lesson request to the Google Interactions API with background execution and a single `gemini-omni-1.2-flash` deployment. The task allows zero provider retries and has an empty fallback list. Availability reads the model catalog. Status and content reads use the same interaction ID. Both inline MP4s and Google file references are supported. The gateway records task, service, model, action and HTTP status. Google bills the Aividya project's account.
 
 The source for UAT gateway installation and relay tests is `scripts/litellm/` in eduspeak-india. The adapter resolves the current platform Gemini key on each request using a dedicated PostgREST credential stored in the gateway deployment. Database migration `20261227170234_gemini_lesson_video_credential.sql` restricts the reader to the single global Gemini setting and denies writes. Only the administrator manages the Google key. The gateway's own scoped reader token has a one-year lifetime. To renew it, rerun the existing installer with `--rotate-reader` in the UAT build slot. The production rollout is pending.
+
+## All environments on the gateway - 2026-12-30 (evening)
+| App | DEV | UAT | PROD |
+|---|---|---|---|
+| fast-api speech | on | on | on (helm rev 16) |
+| LMS v2 speech/video | on | on | on (helm `lmsv2-node` rev 5, infra `release-v2` `ac4c6d6`) |
+| LMS v1 text | on (`banking-app` key, rows in `banking_dev`) | on | on |
+| LMS v1 speech/video | code not there yet | on (`83d182037`) | direct, needs its own release |
+| Phone interview | not running | on | direct, branches ready, needs an administrator |
+| Aividya | - | direct (own release needed) | not checked |
+
+- **LMS v1:** `PROVIDERS_VIA_GATEWAY=true` in `functions-secrets.env`; address + key = the `litellm`/`global` row in LLM Settings. `_shared/provider-gateway.ts`; `providerFetch` and `openDeepgramLive` in `_shared/llm.ts`. Missing row = error, never a direct call. Interview recordings use `pl/role-transcription` (audio is refused on text tasks such as `pl/lms-general`). Its gateway key needs: `pl/role-transcription`, `deepgram-listen`, `lmsv2-elevenlabs`, `lmsv2-elevenlabs-video`, `lmsv2-sarvam`, `lmsv2-gemini-tts`, `lmsv2-veo`, `lmsv2-runway`.
+- `uat request banking` only restarts the functions container: after an env change run `docker compose up -d --no-deps functions` in `/home/ubuntu/banking-sb`. On DEV always add `--env-file /etc/pluginlive/banking/stack.env`, else the container starts with blank keys.
+- **Live listening:** the gateway also takes its key as Deepgram does (WebSocket sub-protocols `token, <key>`); live on DEV, UAT and PROD (gateway helm rev 10).
+- **Gemini hangs:** LiteLLM's default aiohttp transport sometimes hung on Gemini 3.8 with medium thinking. `DISABLE_AIOHTTP_TRANSPORT=True` on DEV + UAT: 0 slow of 36 on UAT. PROD never showed it, not set there.
+- **DEV fast-api** holds `via-gateway` placeholders for Sarvam/ElevenLabs/Azure: the app skips a provider whose variable is empty.
+- Route test: `route_test.py` (all tasks, speech, relays). Remaining failures are accounts: ElevenLabs 0 credits until 2027-01-12, Veo key invalid, no DEV keys for Veo, Runway, TypeSafe, Gemini API voice.
+- **Way back:** LMS v2 PROD `helm rollback lmsv2-node 4 -n pl-api`; LMS v1 UAT: remove the flag, recreate `functions`.
