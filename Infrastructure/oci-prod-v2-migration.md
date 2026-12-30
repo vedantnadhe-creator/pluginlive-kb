@@ -472,3 +472,10 @@ PROD-only commits). Deployed 19:23–20:23 UTC with `v2_release.py deploy` (no S
 - **Backup: OCI Vault secret `pl-v2-db-plprodadmin`** (created 2026-12-18, not yet in `terraform/vault.tf`).
 - 2026-12-18: an agent session ran `rm -f ~/.pgadmin` while querying PROD; there was no other copy. Kushal restored the file by hand (password never pasted into chat), then it was copied to Vault and verified (login + Vault/file hash match).
 - Rule: never `rm` `~/.pgadmin`; pass the password via stdin, not by copying the file to `/tmp`. If the file is lost, restore it from the Vault secret.
+
+## Sprint 45.3 hotfix — LIVE 2026-12-30 16:06-16:40 UTC
+student-node 6dcfd6d4, form-data-normalization 393a0e0e, corporate-node 76af9f62, admin-node 70c8f7a5, admin-react-v2 44b4d416,
+corporate-react-v2 eb83ab48 (GitHub release), lmsv2-node 28e983f3 + lmsv2-web b7719d50c (helm). Six DB scripts (DB-Scripts 444a798).
+- `talent.attribute_def` rows job_title/applied/assessment need form-data-normalization 393a0e0e or newer: delete them before rolling it back.
+- LMS v2 images: pl-oci-v2-infra branch `lmsv2-build`, edit `deploy/lmsv2/build-refs.env` and push while pl-v2-runner is on.
+- Open: `GOOGLE_MEET_*` settings for lmsv2-node.
