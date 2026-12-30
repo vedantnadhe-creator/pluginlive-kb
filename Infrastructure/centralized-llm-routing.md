@@ -88,11 +88,13 @@ Deepgram, ElevenLabs, Sarvam, Azure Speech, Gemini TTS, Veo and Runway calls fro
   OOM-killed 2026-12-25 20:33Z (42 s down).
 - **PROD (still pending):** the other speech/media relays: add both relay files to the `litellm-files` ConfigMap and the custom provider to the PROD config, register deployments with PROD keys, add tasks and key grants; fast-api via the v2 release workflow with the flag; LMS v2 PROD after its Supabase exit.
 
-## Provider keys kept in the gateway (stored credentials) - DEV + UAT 2026-12-30; PROD pending
+## Provider keys kept in the gateway (stored credentials) - DEV + UAT 2026-12-30, PROD 2026-12-30
 
 Every AI provider key belongs in its environment's gateway, including keys no app uses. Unused keys are LiteLLM **credentials** (`GET /credentials`, encrypted): stored with a status, not attached to any model.
 
 - **UAT (13):** names start with `in-use--`, `switched-off--` (OpenAI, DeepSeek, GLM, NVIDIA, Wan, custom video from LMS settings) or `leftover--` (Gemini x2, Groq, OpenAI resume parser, OpenRouter, Chroma). The description has the result of the 2026-12-30 key check.
+- **PROD (17, 2026-12-30):** helm `litellm` rev 8 (infra `release-v2` `3bfadb0`: stored-key guard, `typesafe` relay, tasks `pl/stt-deepgram`, `pl/stt-scribe`, `pl/tts-deepgram`, `pl/tts-elevenlabs`; 91 tasks). 10 `in-use--*`, 7 `switched-off--*-lms`. Deployments added: `deepgram-listen/-speak`, `elevenlabs-stt/-tts`, `typesafe-jev`, `lmsv2-elevenlabs/-elevenlabs-video/-sarvam/-veo/-runway`. **No PROD app uses them yet and no app key was granted the new tasks**; apps still hold their own copies. Tested through the gateway: Deepgram both ways, Jev, Sarvam, Runway auth. Veo key invalid (Google 400), ElevenLabs keys accepted but account at 0 credits until 2027-01-12.
+- A ConfigMap change through helm does not restart the PROD pod: run `rollout restart deploy/litellm` after `helm upgrade`. Way back: `helm rollback litellm 7 -n pl-ai` + restart (rev 7 copy in `/home/oli-shell/gw-backup-20261230` on `pl-v2-app`).
 - **DEV (2):** `gemini-oli`, `openai-resume-parser`, in `config.yaml` `credential_list` (DEV has `store_model_in_db: false`), values in `gateway.env`.
 - **Guard:** `pl_openai_fallback.py` refuses (403) a request that names a `litellm_credential_name`; without it an unrestricted app key could use a stored key.
 - **TypeSafe (Jev):** relay `/provider/typesafe/v1/systemone`, deployment `typesafe-jev`; the UAT phone worker's `jev.py` uses it when `SPEECH_VIA_GATEWAY` is on (about 35 ms slower).
